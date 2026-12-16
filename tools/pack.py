@@ -5,7 +5,7 @@ root=Path('dist/v3')
 read=lambda p: (root/p).read_text(encoding='utf-8')
 assets={p.relative_to(root).as_posix():'data:image/webp;base64,'+base64.b64encode(p.read_bytes()).decode() for p in sorted(root.rglob('*.webp'))}
 assert len(assets)==52
-html=read('index.html').replace('?v=330','').replace('<link rel="stylesheet" href="duel.css">','').replace('<script src="duel.js"></script>','').replace('<title>天倾 · 山海拓疆 v3.3</title>','<title>天倾 · 山海拓疆 v3.3 | 离线单人版</title>').replace('<a id="classic" href="../v0.2/">旧版 v0.2</a>', '')
+html=read('index.html').replace('?v=331','').replace('?v=330','').replace('<link rel="stylesheet" href="duel.css">','').replace('<script src="duel.js"></script>','').replace('<title>天倾 · 山海拓疆 v3.3</title>','<title>天倾 · 山海拓疆 v3.3 | 离线单人版</title>').replace('<a id="classic" href="../v0.2/">旧版 v0.2</a>', '')
 html=html.replace('<script src="wire.js"></script>','').replace('<script src="cloud.js"></script>','')
 html=html.replace('<button id="online" class="red">联网对战</button>', '')
 for name in ('hud.css','tactics.css'):

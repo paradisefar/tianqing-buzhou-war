@@ -121,8 +121,9 @@ const Soundscape=(()=>{
   return beat
  }
  function musicTick(){
-  if(!sound||!audioCtx||audioCtx.state==='suspended')return;
-  init(audioCtx);
+  // app.js supplies the live AudioContext only after a user gesture.
+  // During a slow navigation its globals may not exist yet.
+  if(!ctx||!sound||ctx.state!=='running')return;
   const m=playing&&game?game.map:8,now=ctx.currentTime;
   if(m!==scene){index=0;scene=m;scheduled=now+.04;heat=0}
   if(scheduled<now)scheduled=now+.016;

@@ -6,6 +6,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  try{
   p.setDefaultTimeout(20000);
+  // Make sure the score timer can run before the UI bundle arrives.
+  await p.route('**/app.js*',async route=>{
+   await new Promise(done=>setTimeout(done,550));await route.continue()
+  });
   await p.goto(process.argv[2]||'http://127.0.0.1:18533/v3/');
   // This suite drives real DOM events. Separate render tests cover the GPU.
   await p.evaluate(()=>{render=()=>{};viewport()});
