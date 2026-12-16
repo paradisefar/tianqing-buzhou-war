@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),{War,arts,troops}=require('../dist/war.js');
+const assert=require('node:assert/strict'),{War,arts,troops}=require('../dist/v0.2/war.js');
 const pass=(g,s,cpu=false)=>{for(let i=0;i<s*30;i++)g.tick(1/30,cpu)};
 for(let f=0;f<2;f++){
  for(let k of troops){

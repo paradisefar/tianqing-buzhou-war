@@ -1,0 +1,15 @@
+{
+  "nodeVersion": "22.21.1",
+  "installCommand": "echo no-install",
+  "buildCommand": "node tests/site.cjs",
+  "outputDirectory": "./dist",
+  "headers": [
+    {
+      "source": "/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
+}
