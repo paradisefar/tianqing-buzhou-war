@@ -43,7 +43,7 @@
    <div class="two"><button id="atlas"><svg><use href="#banner"/></svg>阵营图鉴</button><i></i><button class="instructions"><svg><use href="#book"/></svg>战场指南</button></div>
    </div>
  </div>
- <div class="version"><i></i> 单人遭遇战 &nbsp; / &nbsp; v0.1</div>
+ <div class="version"><i></i> 单人遭遇战 &nbsp; / &nbsp; 山海新篇　·　v0.2</div>
 </div>
 <div id="play" hidden>
  <header class="top">
@@ -62,6 +62,7 @@
   </div>
  </header>
  <div id="world">
+   <canvas id="mountain" aria-hidden="true"></canvas>
    <canvas id="land" aria-label="不周山战场"></canvas>
    <div id="objective"><span>攻破敌营</span><i>或</i><span>全占三渡 40 秒</span></div>
    <div id="toast"></div>
@@ -69,6 +70,9 @@
    <div id="targetMsg" hidden></div>
    <div id="zoom"><button id="zplus" aria-label="放大战场">＋</button><button id="zreset" aria-label="复原视野"><svg><use href="#focus"/></svg></button><button id="zminus" aria-label="缩小战场">−</button></div>
    <canvas id="mini" width="252" height="142" hidden></canvas>
+   <span id="fallback" hidden>兼容画面 · 3D 需 WebGL 2</span><div id="strategy"><button id="study"><svg><use href="#book"/></svg><span>天工谱</span><kbd>T</kbd></button><button id="formation" title="切换阵形 · V">方阵</button></div>
+   <div id="skills"></div>
+   <button id="angle" title="切换镜头俯角 · C">俯角</button>
    <div id="trainQ"></div>
  </div>
  <footer id="dock">
@@ -83,4 +87,6 @@
 <script src="war.js"></script>
 <script src="drawing.js"></script>
 <script src="app.js"></script>
+<script src="orders.js"></script>
+<script type="module" src="mountain.js"></script>
 </body></html>

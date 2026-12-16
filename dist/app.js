@@ -1,6 +1,6 @@
 "use strict";
-const svg=n=>'<svg aria-hidden="true"><use href="#'+n+'"/></svg>',pic=(f,k)=>'<img src="art/'+icon(f,k)+'.webp" alt="">';
-const money=['Q','W','E','R','B','F'];
+const svg=n=>'<svg aria-hidden="true"><use href="#'+n+'"/></svg>',pic=(f,k)=>'<img src="art/'+icon(f,k)+(k>5?'.svg':'.webp')+'" alt="">';
+const money=['Q','W','E','R','B','F','D','G'];
 let faction=0,difficulty=0,rate=1,groups={},returnDialog='',hoverTimer=0,toastEnd=0,lastPicked=0,lastAt=0,lastFrame=0,lag=0,uiTime=0,lastSel='',lastQueue='',keyMove=new Set(),sound=false,audioCtx,melody=0,begun=0;
 const el=document.querySelector.bind(document);
 const clock=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>('0'+n).slice(-2)).join(':');
@@ -62,8 +62,8 @@ function home(){
  $('scene').hidden=$('home').hidden=false;$('play').hidden=true;hidePanel();chime([3,0])
 }
 function setup(){
- showDialog('start','择一方而战','<p class="lore">不周山折，天河倒灌。补上天裂，水族将失去故乡。<br>若留住天河，人间的最后一座城就要沉没。</p><div class="pair">'+[0,1].map(f=>'<button data-side="'+f+'" class="side '+(f?'fire':'')+'"><i class="pick"></i>'+pic(f,3)+'<div><strong>'+teams[f]+'</strong><small>'+(f?'逐水而居，借洪峰奔袭。涨水时可从任意河段渡河，绕过敌军。':'炼石补天，结阵守渡。麒麟能持续治愈友军，补天阵可抵消洪水减速。')+'</small></div></button>').join('')+'</div><div class="difficulty"><span>对手难度　</span>'+levels.map((n,i)=>'<button class="tab" data-level="'+i+'">'+n+'</button>').join('')+'</div><button id="start" class="red">进入战场</button>');
- let highlight=()=>{
+ showDialog('start','择一方而战','<p class="lore">不周山折，天河倒灌。补上天裂，水族将失去故乡。<br>若留住天河，人间的最后一座城就要沉没。</p><div class="pair">'+[0,1].map(f=>'<button data-side="'+f+'" class="side '+(f?'fire':'')+'"><i class="pick"></i>'+pic(f,3)+'<div><strong>'+teams[f]+'</strong><small>'+(f?'逐水而居，借洪峰奔袭。涨水时可从任意河段渡河，绕过敌军。':'炼石补天，结阵守渡。麒麟能持续治愈友军，补天阵可抵消洪水减速。')+'</small></div></button>').join('')+'</div><div class="difficulty"><span>对手难度　</span>'+levels.map((n,i)=>'<button class="tab" data-level="'+i+'">'+n+'</button>').join('')+'</div><p id="intel"></p><button id="start" class="red">进入战场</button>');
+ let highlight=()=>{$('intel').textContent=difficulty?'战争迷雾开启 · 用骑兵探路，灵台提供前线视野':'全图可见 · 适合熟悉兵种与技能';
   document.querySelectorAll('[data-side]').forEach((b,i)=>{b.classList.toggle('chosen',i===faction);b.setAttribute('aria-pressed',faction===i);b.onclick=()=>{faction=i;highlight();tone(pitch[i+2])}});
   document.querySelectorAll('[data-level]').forEach((b,i)=>{b.classList.toggle('on',i===difficulty);b.setAttribute('aria-pressed',difficulty===i);b.onclick=()=>{difficulty=i;highlight();tone(pitch[i])}})
  };highlight();$('start').onclick=startGame;chime([2,3])
@@ -72,24 +72,36 @@ $('begin').onclick=setup;
 function book(f=faction){
  showDialog('book','阵营图鉴','<div class="tabs">'+teams.map((n,i)=>'<button class="tab '+(i===f?'on':'')+'">'+n+'</button>').join('')+'</div><div class="feature"><b>神通 · '+gods[f]+'　</b>'+spellInfo[f]+'</div><div class="sheet">'+names[f].map((n,k)=>{
   let [hp,v,d,r,cd,cost,sec,pop]=kinds[f][k];
-  return '<div class="entry">'+pic(f,k)+'<div><strong>'+n+'</strong><p>'+blurbs[f][k]+'</p><small>生命 '+hp+(d?'　攻击 '+d:'')+(cost?'　灵玉 '+cost:'')+'</small></div></div>'
+  return '<div class="entry">'+pic(f,k)+'<div><strong>'+n+'</strong><p>'+blurbs[f][k]+(arts[f][k]?'<br>'+arts[f][k][0]+' · '+arts[f][k][4]:'')+'</p><small>生命 '+hp+(d?'　攻击 '+d:'')+(cost?'　灵玉 '+cost:'')+'</small></div></div>'
  }).join('')+'</div><div class="data">'+(f?'共工氏借洪水提速，能绕开渡口。赤虬吐息会波及目标附近的部众。':'麒麟每秒为周围的采玉人、玄甲卫和灵巫恢复 4 点生命。涨水时，中渡仍可正常通行。')+'</div><button id="bookBack" class="quiet">返回'+(playing?'暂停菜单':'主界面')+'</button>');
  document.querySelectorAll('.tab').forEach((b,i)=>b.onclick=()=>book(i));$('bookBack').onclick=closeDialog
 }
 function guide(){
  let rules=[
  ['如何获胜','攻破敌方本营，或同时占领北、中、南三渡并保持 40 秒。派战斗部众进入渡口圆圈，单方驻留 4 秒可占中立渡口。双方都在圈内时进度暂停。'],
+ ['侦察','交锋和鏖战开启战争迷雾。灵台照亮前线，骑兵拥有最远的机动视野。两军本营和三渡归属始终可见。标记会暴露目标。'],
+ ['开局路线','天工谱独立于招募队列。琢玉配采玉人、南矿灵台可扩张经济。疾行配骑兵能跳河袭矿。通灵配阵师可控渡积蓄神力。另可直接起灵台速出灵兽。每系中层二选一，全局只能研习一个终章。'],
+ ['单位技能','选兵后，左下显示所选兵种的技能及就绪人数。点技能或按对应字母，再点射程内的目标。无目标技能直接施放。每次由一名就绪单位施放。敌方红圈为即将生效的技能，按 M 强移躲避。'],
+ ['阵形与镜头','V 切换方阵、横阵、纵队，下次移动生效。Shift 加点地面或右键可连续下令。滚轮缩放，右键拖动平移，C 切换俯角，点小地图跳转。'],
+ ['扩矿开局','研习琢玉，同时补一名采玉人。第 7 秒起，在南矿旁放降价灵台。把第 5、6 名采玉人派往南矿，随后选百工加快补兵或息壤守矿。'],
+ ['突袭开局','研习疾行，同时补步兵。第 7 秒开始训练骑兵，沿北岸绕行，用跃击越河。先压采玉人，敌军回防后脱离，正面部队趁机占渡。'],
+ ['控场开局','先通灵再招募阵师，用步兵卡住中渡。娲皇先天锁再星落，共工先焚川再归墟。研习轮转缩短下一轮技能冷却。'],
  ['开局怎么打','开局已选中三名战士，点中渡让他们抢占。再从下方招募采玉人、近战和巫者。敌人来袭时，选中部队点敌人可集中攻击。'],
  ['采集与扩张','采玉人自动往返矿脉，每趟带回 9 灵玉。每座矿脉适合 4 人。选中采玉人再点另一座矿可改派。花 140 灵玉在己方部众附近建灵台，8 秒建成，能收玉、防守、增加 8 人口，并解锁灵兽。'],
  ['洪水与神通','开局 60 秒后涨水，持续 16 秒，此后循环。娲皇氏过南北渡减速，共工氏可沿整条河涉水突袭。每座渡口每秒额外提供 0.9 神力。消耗 60 神力，选定区域施展神通。'],
  ['鼠标与触屏','点己方选择，点地面边走边打，点敌方集火。拖框选兵，双击选同类。右键直接下令。手机拖动平移，长按后拖动框选。缩放后点小地图移视角。选本营后点地面设集结点，点队列头像可退回灵玉。']
  ];
- showDialog('guide','战场指南',rules.map(([t,p])=>'<div class="rule"><strong>'+t+'</strong><p>'+p+'</p></div>').join('')+'<div class="legend"><b>Q W E R</b> 招募　<b>B</b> 灵台　<b>F</b> 神通　<b>Z</b> 全军　<b>H</b> 驻守　<b>M</b> 强制移动　<b>空格</b> 本营　<b>P</b> 暂停　<b>Ctrl + 1–5</b> 编队　<b>1–5</b> 选队　<b>Shift + 单击</b> 增减选择</div><div class="data">故事取材于《淮南子·天文训》《览冥训》。水族的故乡、两族交战与渡口规则为游戏原创。</div><button class="quiet" id="guideBack">返回'+(playing?'暂停菜单':'主界面')+'</button>');$('guideBack').onclick=closeDialog
+ showDialog('guide','战场指南',rules.map(([t,p])=>'<div class="rule"><strong>'+t+'</strong><p>'+p+'</p></div>').join('')+'<div class="legend"><b>Q W E R D G</b> 招募　<b>T</b> 天工谱　<b>B</b> 灵台　<b>F</b> 神通　<b>Z</b> 全军　<b>H</b> 驻守　<b>M</b> 强制移动　<b>空格</b> 本营　<b>P</b> 暂停　<b>Ctrl + 1–5</b> 编队　<b>1–5</b> 选队　<b>Shift + 单击</b> 增减选择</div><div class="data">故事取材于《淮南子·天文训》《览冥训》。水族的故乡、两族交战与渡口规则为游戏原创。</div><button class="quiet" id="guideBack">返回'+(playing?'暂停菜单':'主界面')+'</button>');$('guideBack').onclick=closeDialog
 }
 $('atlas').onclick=()=>book();el('.instructions').onclick=guide;
 function pause(){
  if(!playing||game.over!==-1)return;
  showDialog('pause','对战暂停','<p class="lore">'+teams[faction]+'　·　'+levels[difficulty]+'　·　'+clock(game.time)+'</p><button class="red" id="cont">继续对战</button><button class="ghost" id="how">战场指南</button><button class="ghost" id="ref">阵营图鉴</button><button class="ghost" id="again">重新开局</button><button class="quiet" id="leave">返回主界面</button>',true);
+ if(window.battle3D){
+  let quality=document.createElement('button');quality.className='ghost';quality.textContent='画质 · '+window.qualityMode;
+  quality.onclick=()=>{window.switchQuality();quality.textContent='画质 · '+window.qualityMode};
+  $('again').before(quality)
+ }
  $('cont').onclick=hidePanel;$('how').onclick=guide;$('ref').onclick=()=>book();$('again').onclick=()=>confirmLeave(true);$('leave').onclick=()=>confirmLeave(false)
 }
 function confirmLeave(restart){
@@ -98,20 +110,20 @@ function confirmLeave(restart){
 $('pauseGame').onclick=pause;
 function ending(){
  let p=game.sides[0],win=!game.over;
- showDialog('over',win?'胜　利':'落　败','<p class="lore">'+(game.seal?teams[game.sides[game.over].f]+'占据三渡四十秒，定下了天河的去向。':(win?'敌军本营已破。':'我方本营陷落。'))+'<br>'+(game.sides[game.over].f?'天河长流，水族保住了故乡。':'天裂弥合，河谷里又升起了炊烟。')+'</p><div class="stats">'+[clock(game.time),p.kills,p.harvest,p.skillUsed].map((n,i)=>'<span><b>'+n+'</b>'+['对战时长','消灭部众','采回灵玉','施展神通'][i]+'</span>').join('')+'</div><button id="rematch" class="red">再战一局</button><button class="ghost" id="change">更换阵营</button><button class="quiet" id="quit">返回主界面</button>',true);
+ showDialog('over',win?'胜　利':'落　败','<p class="lore">'+(game.seal?teams[game.sides[game.over].f]+'占据三渡四十秒，定下了天河的去向。':(win?'敌军本营已破。':'我方本营陷落。'))+'<br>'+(game.sides[game.over].f?'天河长流，水族保住了故乡。':'天裂弥合，河谷里又升起了炊烟。')+'</p><div class="stats">'+[clock(game.time),p.kills,p.harvest,p.active+p.skillUsed].map((n,i)=>'<span><b>'+n+'</b>'+['对战时长','消灭部众','采回灵玉','施放技能'][i]+'</span>').join('')+'</div><button id="rematch" class="red">再战一局</button><button class="ghost" id="change">更换阵营</button><button class="quiet" id="quit">返回主界面</button>',true);
  $('rematch').onclick=startGame;$('change').onclick=()=>{home();setup()};$('quit').onclick=home;chime(win?[0,2,4,6,8]:[4,3,1,0])
 }
 function startGame(){
  hidePanel();$('home').hidden=$('scene').hidden=true;$('play').hidden=false;
- game=new War(faction,difficulty,notify,147);playing=true;lag=0;lastQueue=lastSel='*';groups={};rate=1;keyMove.clear();lastPicked=0;lastAt=0;hovered=null;
+ game=new War(faction,difficulty,notify,Math.floor(Math.random()*100000));playing=true;lag=0;lastQueue=lastSel='*';groups={};rate=1;keyMove.clear();lastPicked=0;lastAt=0;hovered=null;
  $('speed').innerText='1×';$('crest').src=art[icon(faction,4)].src;$('tribe').innerText=teams[faction];$('play').style.setProperty('--team',paint[faction]);
- view.z=1;center(400,405);drag=pointer=null;
+ view.tilt=.71;$('angle').textContent='俯角';view.z=1.28;center(innerWidth>innerHeight?450:270,407);drag=pointer=null;
  buildDock();setMode('');pick(game.army(0));$('hint').hidden=false;
- $('hint').innerText=mini.hidden?'已选中全军，点中渡抢占　·　下方可招募援军':'拖动地图找到中渡，点渡口进军';
+ $('hint').innerText='点中渡进军　·　天工谱可解锁新兵种';
  begun=performance.now();toastEnd=0;refresh();render();chime([0,2,3,4])
 }
 function buildDock(){
- let list=names[faction].slice(0,4).concat(names[faction][5],gods[faction]);
+ let list=names[faction].slice(0,4).concat(names[faction][5],gods[faction],...names[faction].slice(6));
  $('recruit').innerHTML=list.map((n,i)=>{
   let k=i===4?5:i;
   return '<button id="cmd'+i+'" class="train '+(i===5?'ex':'')+'">'+(i===5?svg(faction?'tide':'sun'):pic(faction,k))+'<span>'+n+'<small>'+svg(i===5?'mana':'jade')+(i===5?60:kinds[faction][k][5])+'</small></span><kbd>'+money[i]+'</kbd></button>'
@@ -120,7 +132,7 @@ function buildDock(){
   let b=$('cmd'+i),k=i===4?5:i;
   b.onclick=()=>action(i);b.onpointerenter=e=>{
    if(e.pointerType!=='mouse'||dialog)return;
-   let d=kinds[faction][k];let description=i===5?spellInfo[faction]+'\n消耗 60 神力，点击地图施展。':blurbs[faction][k]+'\n生命 '+d[0]+(d[2]?'　攻击 '+d[2]+'　射程 '+d[3]:'')+'\n'+d[6]+' 秒 · '+(i<4?'占 '+d[7]+' 人口':'在己方部众附近建造')+(i===3?' · 需要灵台':'');
+   let d=kinds[faction][k];let description=i===5?spellInfo[faction]+'\n消耗 60 神力，点击地图施展。':blurbs[faction][k]+'\n生命 '+d[0]+(d[2]?'　攻击 '+d[2]+'　射程 '+d[3]:'')+'\n'+d[6]+' 秒 · '+(troops.includes(i)?'占 '+d[7]+' 人口':'在己方部众附近建造')+(i===3?' · 需要灵台':i===6?' · 需疾行':i===7?' · 需通灵':'')+(arts[faction][k]?'\n'+arts[faction][k][0]+' · '+arts[faction][k][4]:'');
    $('tip').innerText=n+'  ['+money[i]+']\n'+description;$('tip').hidden=false;
    $('tip').style.left=clamp(b.getBoundingClientRect().x,5,innerWidth-$('tip').offsetWidth-8)+'px'
   };b.onpointerleave=()=>$('tip').hidden=true
@@ -128,10 +140,10 @@ function buildDock(){
 }
 function action(i){
  $('tip').hidden=true;
- if(i<4){
+ if(troops.includes(i)){
   let error=game.train(0,i);if(error)notify(error);else{tone(pitch[i+1],.4);refresh()}
  }else if(i===4){
-  if(game.sides[0].jade<140){notify('建造需要 140 灵玉');return}
+  if(game.sides[0].jade<game.price(0)){notify('建造需要 '+game.price(0)+' 灵玉');return}
   setMode(ability==='build'?'':'build')
  }else{
   if(game.sides[0].faith<60){notify('需要 60 神力，占领渡口可加快积攒');return}
@@ -140,7 +152,7 @@ function action(i){
 }
 function setMode(mode){
  ability=mode;$('hint').hidden=true;$('targetMsg').hidden=!mode;
- $('targetMsg').innerText=({build:'点己方附近的空地建造灵台',cast:'点战场施展「'+gods[faction]+'」',move:'点目标位置，沿途忽略敌军'})[mode]+'　× 取消';
+ $('targetMsg').innerText=({skill:skillUser()?'选择「'+arts[faction][skillUser().k][0]+'」落点':'选择落点',build:'点己方附近的空地建造灵台',cast:'点战场施展「'+gods[faction]+'」',move:'点目标位置，沿途忽略敌军'})[mode]+'　× 取消';
  $('cmd4').classList.toggle('armed',mode==='build');$('cmd5').classList.toggle('armed',mode==='cast')
 }
 $('targetMsg').onclick=()=>setMode('');
@@ -151,7 +163,7 @@ function pick(a,add=false){
 function all(){pick(game.army(0));if(!chosen.length)notify('暂无战斗部众，请先招募');else notify('全军已选中 · '+chosen.length+' 名')}
 function homeBase(){pick([game.sides[0].hq]);center(275,410)}
 function hold(){
- if(!chosen.some(e=>e.k<4)){notify('请先选择部众');return}
+ if(!chosen.some(e=>mobile(e))){notify('请先选择部众');return}
  game.command(chosen,null,null,'hold');setMode('');notify('已驻守原地，仅攻击射程内的敌人')
 }
 $('all').onclick=all;$('hold').onclick=hold;$('base').onclick=homeBase;
@@ -171,13 +183,15 @@ function refresh(){
   lastQueue=q;$('trainQ').innerHTML=p.q.map((e,i)=>'<button data-index="'+i+'" title="点击取消 · '+names[p.f][e.k]+'" aria-label="取消'+names[p.f][e.k]+'">'+pic(p.f,e.k)+(i?'':'<i></i>')+'</button>').join('')
  }
  if(q.length)el('#trainQ i').style.width=100*(1-p.q[0].left/p.q[0].sec)+'%';
- for(let i=0;i<6;i++)$('cmd'+i).classList.toggle('locked',i===5?p.faith<60:p.jade<kinds[faction][i===4?5:i][5]||i===3&&!u.t||i<4&&u.n+u.q+kinds[faction][i][7]>u.cap);
+ for(let i=0;i<8;i++)$('cmd'+i).classList.toggle('locked',i===5?p.faith<60:i===4?p.jade<game.price(0):p.jade<kinds[faction][i][5]||i===3&&!u.t||i===6&&!p.tech.has(4)||i===7&&!p.tech.has(8)||u.n+u.q+kinds[faction][i][7]>u.cap);
+ $('cmd4').querySelector('small').lastChild.textContent=game.price(0);
  chosen=chosen.filter(e=>e.hp>0);
- const a=chosen[0],sk=a?.id+'-'+chosen.length;
+ syncSkills();const a=chosen[0],sk=a?.id+'-'+chosen.length;
  let hp=chosen.reduce((x,y)=>x+y.hp,0),max=chosen.reduce((x,y)=>x+y.max,0);
  if(lastSel!==sk){lastSel=sk;$('portrait').innerHTML=pic(faction,a?a.k:4);$('selectedName').innerText=!a?'未选中':chosen.length===1?names[a.f][a.k]:'部队 × '+chosen.length}
  $('detail').innerText=!a?'点击部众或框选':chosen.length===1?(a.k===4?'点地设集结点':a.k===0?(a.mine?'正在采玉':'点矿脉采玉'):Math.ceil(a.hp)+' / '+a.max):'总生命 '+Math.ceil(hp);
  $('hp').style.width=(max?hp/max*100:0)+'%';
+ $('fallback').hidden=!!window.battle3D;
  $('toast').classList.toggle('show',performance.now()<toastEnd);
  if(performance.now()-begun>10000)$('hint').hidden=true
 }
@@ -185,7 +199,8 @@ $('trainQ').onclick=e=>{let t=e.target.closest('button');if(t){game.cancel(0,+t.
 function hit(b){
  let unit,score=1e6;
  for(const e of game.people){
-  let w=e.w,h=w*.82;
+  if(e.concealed)continue;
+  let w=e.w,h=w*.82;if(window.battle3D){let height=stature(e)*lift(),dy=e.y-b.y,delta=Math.hypot(e.x-b.x,clamp(dy,0,height)-dy)+Math.abs(dy-height*.4)*.22;if(delta<Math.max(e.r*1.32,14/view.sx)&&delta+(mobile(e)?0:15)<score){score=delta+(mobile(e)?0:15);unit=e}continue}
   const delta=Math.hypot((e.x-b.x),.84*(e.y-h*.32-b.y));
   if((delta<Math.max(w*.52,15/view.sx)||dist(e,b)<e.r*1.3)&&delta<score){score=delta;unit=e}
  }
@@ -194,6 +209,7 @@ function hit(b){
 function inputPoint(b,right=false,add=false){
  $('hint').hidden=true;
  if(right&&ability){setMode('');return}
+ if(ability==='skill'){useSkill(b);return}
  if(ability==='build'||ability==='cast'){
   let msg=ability==='build'?game.build(0,b):game.cast(0,b);
   if(msg){notify(msg);return}
@@ -201,7 +217,7 @@ function inputPoint(b,right=false,add=false){
  }
  let e=hit(b),now=performance.now(),mineral=game.mines.find(m=>dist(m,{x:b.x,y:b.y+13})<53),bridge=game.fords.find(m=>dist(m,b)<64);
  if(!right&&e&&e.s===0&&!ability){
-  if(lastPicked===e.id&&now-lastAt<360&&e.k<4)pick(game.own(0,e.k));else pick([e],add);
+  if(lastPicked===e.id&&now-lastAt<360&&mobile(e))pick(game.own(0,e.k));else pick([e],add);
   lastAt=now;lastPicked=e.id;return
  }
  let foe=e&&e.s===1&&ability!=='move'?e:null;
@@ -209,13 +225,14 @@ function inputPoint(b,right=false,add=false){
   if(foe){notify(names[foe.f][foe.k]+' · 生命 '+Math.ceil(foe.hp)+' / '+foe.max);return}
   notify('先选择部众，或点击「全军」');return
  }
- if(chosen.length===1&&chosen[0].k>=4){
+ if(chosen.length===1&&!mobile(chosen[0])){
   if(chosen[0].k===4){game.sides[0].rally=b;game.ring(b,paint[faction]);notify('已设置新兵集结点')}
   else notify('灵台自动守卫附近区域');return
  }
  let tar=foe||(ability==='move'?null:mineral||bridge);
  let dest=tar||b;
- game.command(chosen,dest,tar,ability||'march');
+ if(add)game.enqueue(chosen,dest,tar,ability||'march');
+ else game.command(chosen,dest,tar,ability||'march');
  if(mineral&&chosen.some(a=>!a.k))notify('已改派采玉人');
  game.ring(dest,foe?'#ff6944':'#fff5b6',foe?64:38);selectionFlash=performance.now()+1550;
  setMode('');tone(foe?157:293,.25,.04,'triangle')
@@ -242,7 +259,7 @@ canvas.addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId||dialog)return;
  let a=drag,p=worldPos(e.clientX,e.clientY);
  if(a.box){
-   let arr=game.own(0).filter(u=>u.k<4&&u.x>=Math.min(p.x,a.p.x)-5&&u.x<=Math.max(p.x,a.p.x)+5&&u.y-u.r>=Math.min(p.y,a.p.y)-8&&u.y-u.r<=Math.max(p.y,a.p.y)+10);
+   let arr=game.own(0).filter(u=>mobile(u)&&u.x>=Math.min(p.x,a.p.x)-5&&u.x<=Math.max(p.x,a.p.x)+5&&u.y>=Math.min(p.y,a.p.y)-8&&u.y-(window.battle3D?stature(u)*lift()*.7:u.r)<=Math.max(p.y,a.p.y)+10);
    if(arr.some(u=>u.k>0))arr=arr.filter(u=>u.k>0);
    pick(arr,a.add)
  }else if(!a.pan)inputPoint(p,a.button===2,a.add);
@@ -261,6 +278,7 @@ window.addEventListener('keydown',e=>{
  let k=e.key.toUpperCase();
  if(k==='ESCAPE'){if(dialog)closeDialog();else if(playing){if(ability)setMode('');else pause()}return}
  if(!playing)return;
+ if(k==='T'&&dialog==='tech'&&!e.repeat){hidePanel();return}
  if(k==='P'&&!e.repeat&&(!dialog||dialog==='pause')){if(dialog)hidePanel();else pause();return}
  if(dialog)return;
  if(k.startsWith('ARROW')){e.preventDefault();keyMove.add(k);return}
@@ -269,14 +287,14 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(e.ctrlKey||e.metaKey){groups[k]=chosen.slice();notify('编队 '+k+' · '+chosen.length+' 名')}else if(groups[k])pick(groups[k].filter(x=>x.hp>0),e.shiftKey);return
  }
  if(e.ctrlKey||e.metaKey||e.altKey)return;
- if(money.includes(k))action(money.indexOf(k));else if(k==='Z')all();else if(k==='H')hold();else if(k==='M')setMode('move');else if(k===' '){e.preventDefault();homeBase()}else if(k==='+'||k==='=')zoomBy(1.2);else if(k==='-')zoomBy(1/1.2);
+ if(k==='T')studyPanel();else if(k==='V')formation();else if(k==='C')cameraTilt();else if(['A','S','X','Y','U','I'].includes(k))activate('ASXYUI'.indexOf(k));else if(money.includes(k))action(money.indexOf(k));else if(k==='Z')all();else if(k==='H')hold();else if(k==='M')setMode('move');else if(k===' '){e.preventDefault();homeBase()}else if(k==='+'||k==='=')zoomBy(1.2);else if(k==='-')zoomBy(1/1.2);
 });
 window.addEventListener('keyup',e=>keyMove.delete(e.key.toUpperCase()));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!dialog)pause()});
 window.addEventListener('resize',()=>{if(playing){pointer=drag=null;viewport();render()}});
 new ResizeObserver(()=>{if(playing)viewport()}).observe(canvas);
 function animate(now){
- let dt=Math.min(.24,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
+ let dt=Math.min(.35,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
  if(!dialog&&playing){
   if(keyMove.size)center(view.x+dt*680*(keyMove.has('ARROWRIGHT')-keyMove.has('ARROWLEFT')),view.y+dt*680*(keyMove.has('ARROWDOWN')-keyMove.has('ARROWUP')));
   lag+=dt*rate;
