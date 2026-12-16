@@ -21,6 +21,9 @@ const {chromium}=require('playwright'),{Duel,server}=require('../start.cjs'),ass
   tabs[0].context().waitForEvent('page'),
   tabs[0].click('#replay')
  ]);
+ // The popup event may fire before app.js creates the replay state.
+ replay.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)});
+ await replay.waitForURL('http://127.0.0.1:'+app.address().port+'/?replay=1',{waitUntil:'domcontentloaded'});
  await replay.waitForFunction(()=>replaying && lastGame.lan && game.frame>0, null, {timeout:60000});
  console.log("OK LAN replay in a new tab", new URL(replay.url()).search);
  assert.equal(d.game.over,0);assert.equal(errors.length,0);console.log('OK both browsers cast, surrender, final frame',d.game.frame);clearInterval(timer);app.close();await b.close()
