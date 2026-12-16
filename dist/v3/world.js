@@ -24,7 +24,7 @@ function atScreen(x,y){
 }
 function worldPos(x,y){let r=canvas.getBoundingClientRect();return world?.failed?legacyPos(x,y):atScreen(x-r.x,y-r.y)}
 function footprint(ctx){ctx.beginPath();for(let [x,y] of [[0,0],[1,0],[1,1],[0,1]]){let p=atScreen(view.w*x,view.h*y);ctx.lineTo(p.x,p.y)}ctx.closePath();ctx.stroke()}
-function lift(a){return ground(a)?0:58+6*Math.sin(game.time*3+a.id)}
+function lift(a){return ground(a)?0:58+6*Math.sin(Motion.time*3+a.id)}
 function bodyPoint(e){return project(e,lift(e)+e.w*.34)}
 function insideBox(u,x,y){let q=bodyPoint(u),r=canvas.getBoundingClientRect(),a=drag.x-r.x,b=drag.y-r.y;return q.x>=Math.min(a,x-r.x)-5&&q.x<=Math.max(a,x-r.x)+5&&q.y>=Math.min(b,y-r.y)-5&&q.y<=Math.max(b,y-r.y)+5}
 function createWorld(){
@@ -57,21 +57,21 @@ function createWorld(){
  let legion;
  function draw(){
  if(game.map!==map){legion?.dispose();setup();legion=createLegion(T,scene,mat)}
- Terrain.update(game.time,low,view.sx);
+ Terrain.update(Motion.time,low,view.sx);
  let v=view,w=v.w/v.sx,h=v.h/v.sx,D=low?.73:Meter.scale*Math.max(1,Math.min(1.6,devicePixelRatio,Math.sqrt(2800000/(v.w*v.h))));
  if(renderer.domElement.width!==Math.floor(v.w*D)||renderer.domElement.height!==Math.floor(v.h*D))renderer.setSize(v.w*D,v.h*D,false);
  Object.assign(cam,{left:-w/2,right:w/2,top:h/2,bottom:-h/2});
  cam.position.set(v.x+5000*Math.cos(tilt)*Math.sin(orbit),5000*Math.sin(tilt),v.y+5000*Math.cos(tilt)*Math.cos(orbit));cam.lookAt(v.x,0,v.y);cam.updateProjectionMatrix();
  sun.position.set(v.x-750,1060,v.y-440);sun.target.position.set(v.x,0,v.y);
  let r=Math.max(w,h)*.8+110;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:10,far:4900});sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.enabled=!low;for(let o of small)o.visible=!low&&view.sx>.6;
- if(water){water.position.y=game.flood?2:-9;water.material.uniforms.t.value=game.time}
+ if(water){water.position.y=game.flood?2:-9;water.material.uniforms.t.value=Motion.time}
  let changed=false;
  for(let i=0;i<rocks.length;i++){let on=game.blocks[i].hp>0;if(rocks[i].visible!==on)changed=true;rocks[i].visible=on}
  for(let i=0;i<ore.length;i++){let on=game.mines[i].left!==0;if(ore[i].visible!==on)changed=true;ore[i].visible=on}
  legion.begin();
  for(let z of game.fields||[])if(z.tag==="歧踪"&&(z.s===me||wide||game.visible(me,z)))legion.add({...z,k:6,f:1,id:z.id,w:46,dir:z.dir||0,walking:true});
  for(let a of game.people)if(!a.carrier&&(wide||game.sees(me,a))&&dist(a,v)<r+240)legion.add(a);
- for(let a of game.fx)if(a.type===3&&(wide||game.visible(me,a)))legion.add({...a,id:1,structure:buildType(a.k)},1-a.life/a.d);
+ for(let a of game.fx)if(a.type===3&&Motion.fx(a)<1&&(wide||game.visible(me,a)))legion.add({...a,id:1,structure:buildType(a.k)},Motion.fx(a));
  legion.finish();
  renderer.info.reset();Meter.startGPU(renderer.getContext());
  layer.draw(scene,v,changed,legion.stat.levels.reduce((a,b)=>a+b,0));
@@ -96,7 +96,7 @@ function render(){
  if(!world){try{world=createWorld()}catch(e){console.error(e);world={failed:true}}}
  if(world.failed){viewport();renderLegacy();$('quality4').textContent='兼容 2D';return}
  world.draw();
- const v=view,t=game.time,s=v.sx;
+ const v=view,t=Motion.time,s=v.sx;
  function line(a,b,col,w=2){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
  function ring(a,r,color,fill=false,w=1.6){let p=project(a);circle(p.x,p.y,r*s,fill?color+'25':null,color,w,Math.sin(tilt))}
  function label(a,h,txt,col='#fff0bb'){let p=project(a,h);tag(txt,p.x,p.y,col,13)}
@@ -121,14 +121,14 @@ function render(){
  }
  for(let m of game.mines)if(m.left>0&&game.visible(me,m)&&s>.65)label(m,70,(m.ore?'珀 ':'玉 ')+m.left,m.ore?'#ffc869':'#99ffdf');
  for(let z of game.rites)if(wide||game.visible(me,z)){if(z.delay>0)ring(z,z.r*z.delay/1.8,'#fff6bb');
- label(z,28,gods[z.f]+' '+(z.delay>0?z.delay:z.left).toFixed(1))}
+ label(z,28,gods[z.f]+' '+matchSeconds(z.delay>0?z.delay:z.left).toFixed(1))}
  for(let z of game.fields||[])if(z.s===me||wide||!z.private&&game.visible(me,z)&&(!z.b||game.visible(me,z.b))){
  let col=z.color||paint[game.sides[z.s].f];
  if(z.b){line(project(z),project(z.b),col+(z.private?'55':'28'),z.r*s*2);line(project(z),project(z.b),col)}
  else ring(z,z.r,col,false,1);
  if(z.tag==='月缺')ring(z,60,'#fff9ef');
  if(z.tag==='九声')for(let j=0;j<3;j++)ring(polar(z,j*TAU/3+Math.ceil((game.frame-z.from)/16)*1.76,35),48,'#ffe98d');
- if(z.tag&&z.tag!=='歧踪'&&(z.tag!=='辨迹'||game.fields.find(u=>u.tag===z.tag&&u.s===z.s)===z))label(z,12,z.tag+' '+Math.ceil((z.end-game.frame)/20),col)
+ if(z.tag&&z.tag!=='歧踪'&&(z.tag!=='辨迹'||game.fields.find(u=>u.tag===z.tag&&u.s===z.s)===z))label(z,12,z.tag+' '+Math.ceil(matchSeconds((z.end-game.frame)*DT)),col)
  }
  for(let a of game.people){
  if(a.carrier||!wide&&!game.sees(me,a))continue;
@@ -148,7 +148,7 @@ function render(){
  if(a.mark>game.frame||a.shield>0||a.ward>0)rect(q.x-w/2,q.y-4,w*.55,2,'#f6fffe')
  }
  for(let z of game.fx)if(wide||game.visible(me,z)&&(z.tx==null||game.visible(me,xy(z.tx,z.ty)))){
- let k=1-z.life/z.d;c.globalAlpha=1-k;
+ let k=Motion.fx(z);c.globalAlpha=1-k;
  if(z.type===2)label(z,30+42*k,z.text,z.c);
  c.globalAlpha=1
  }
@@ -167,7 +167,7 @@ function render(){
  }
 }}
  if(drag?.box&&pointer){let r=canvas.getBoundingClientRect(),a=project(pointer);rect(drag.x-r.x,drag.y-r.y,a.x-drag.x+r.x,a.y-drag.y+r.y,'#96ffea55')}
- if(game.flood)for(let i=0;i<160;i++)rect((i*137+t*92)%v.w,(i*i*127+t*71)%v.h,game.map===1?3:12,2,['#bcffff62','#ffffffc8','#ffd45c99'][game.map]);
+ if(game.flood)for(let i=0;i<160;i++)rect((i*137+t*92)%v.w,(i*i*127+t*71)%v.h,[1,4,5].includes(game.map)?3:12,2,['#bcffff62','#ffffffc8','#ffd45c99','#98e0e366','#ff7e3296','#ffbed774','#ecca7e53','#9bbafb85'][game.map]);
  if(game!==miniGame||miniFrame!==game.frame||miniX!==v.x||miniY!==v.y||miniZoom!==s||miniAngle!==orbit||miniEye!==wide||miniTilt!==tilt){
   atlasDraw(mc,game,mini.width,mini.height,false);
   miniFrame=game.frame;miniGame=game;miniX=v.x;miniY=v.y;miniZoom=s;miniAngle=orbit;miniEye=wide;miniTilt=tilt;

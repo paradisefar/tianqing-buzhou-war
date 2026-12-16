@@ -6,10 +6,10 @@
    const crypto=require('node:crypto');
    module.exports=factory(require('./war.js'),()=>crypto.randomBytes(18).toString('hex'));
  }else{
-   self.TianqingDuel=factory({War,teams,maps,GAME_RATES,DEFAULT_RATE},
+   self.TianqingDuel=factory({War,teams,maps,GAME_RATES,DEFAULT_RATE,PACE},
      ()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),v=>v.toString(16).padStart(2,'0')).join(''));
  }
-})(({War,teams,maps,GAME_RATES,DEFAULT_RATE},secret)=>{
+})(({War,teams,maps,GAME_RATES,DEFAULT_RATE,PACE},secret)=>{
 const OFFLINE_MS=4500, RELEASE_MS=45000, COUNTDOWN=4000;
 class Duel{
  constructor(map=0,left=0,right=1,mode=0){
@@ -109,7 +109,7 @@ class Duel{
    return
   }
   if(this.waiting(now)||this.game.over!==-1)return;
-  this.fraction+=this.rate;
+  this.fraction+=this.rate/PACE;
   while(this.fraction>=1){this.fraction-=1;this.game.tick(0)}
  }
  act(p,cmd){

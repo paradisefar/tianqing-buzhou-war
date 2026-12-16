@@ -1,6 +1,6 @@
 /* Only the room owner starts this worker. The guest never ticks a second game. */
 'use strict';
-importScripts('kernel.js?v=320','war.js?v=320','authority.js?v=320');
+importScripts('kernel.js?v=330','war.js?v=330','authority.js?v=330');
 const match = new self.TianqingDuel();
 match.pinHost = true;
 const owner = match.join(match.code);

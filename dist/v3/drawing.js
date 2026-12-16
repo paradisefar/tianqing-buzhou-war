@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-const art=Array.from({length:37},(_,i)=>loadImage('art/'+i+'.webp')), fields=mapPics.map(loadImage), crossing=loadImage('art/bridge.webp'), jadeRock=loadImage('art/jade.webp');
+const art=Array.from({length:37},(_,i)=>loadImage('art/'+i+'.webp')), fields=mapPics.map(loadImage), regionArt=maps.map((_,i)=>loadImage("art/region-"+i+".webp")), crossing=loadImage('art/bridge.webp'), jadeRock=loadImage('art/jade.webp');
 function loadImage(url){const img=new Image();img.src=url;return img}
 const canvas=$('land'),c=canvas.getContext('2d',{alpha:true}),mini=$('mini'),mc=mini.getContext('2d');
 const view={w:0,h:0,x:W/2,y:H/2,z:1,sx:1,sy:1,px:0,py:0};
@@ -74,6 +74,14 @@ function floor(field,t){
     pen.restore()
    }
   }
+  if(id>2){
+   pen.fillStyle=['#16697266','#73322588','#54386488','#b5854866','#293f7c88'][id-3];pen.fillRect(0,0,W,H);
+   for(const b of game.ridges)if(b.chasm){
+    const glow=pen.createRadialGradient(b.x,b.y,3,b.x,b.y,b.r);
+    glow.addColorStop(0,'#080b12');glow.addColorStop(.8,id===4?'#db4821':'#199ca7');glow.addColorStop(1,'#161a22');
+    pen.fillStyle=glow;pen.beginPath();pen.arc(b.x,b.y,b.r,0,TAU);pen.fill()
+   }
+  }
   function road(a,b){
    pen.beginPath();pen.moveTo(a.x,a.y);let dx=b.x-a.x,dy=b.y-a.y;
    pen.bezierCurveTo(a.x+dx*.45-dy*.07,a.y+dy*.27+dx*.08,a.x+dx*.72+dy*.08,a.y+dy*.72-dx*.07,b.x,b.y);
@@ -106,17 +114,18 @@ function floor(field,t){
 function atlasDraw(ctx,g,w,h,observer){
  ctx.save();ctx.setTransform(w/W,0,0,h/H,0,0);
  const field=fields[g.map];if(ready(field))ctx.drawImage(field,0,0,W,H);
- ctx.fillStyle=['#091e1fc7','#112736bf','#302111c0'][g.map];ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=['#091e1fc7','#112736bf','#302111c0','#032739cf','#371914c9','#221231bc','#392311bb','#0f1b40d4'][g.map];ctx.fillRect(0,0,W,H);
  const dot=(b,r,color,stroke)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(b.x,b.y,r,0,TAU);ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=17;ctx.stroke()}};
  const tile=(b,r,col)=>{ctx.fillStyle=col;ctx.fillRect(b.x-r,b.y-r,r*2,r*2)};
  if(!g.map){ctx.beginPath();for(let i=0;i<=H;i+=15)ctx.lineTo(bank(i),i);ctx.lineWidth=158;ctx.strokeStyle='#537f94';ctx.stroke()}
  for(let e of g.ridges){
+  if(e.chasm){dot(e,e.r,'#07141e',['#55c7cd','#fa7744','#000','#000','#949ff7'][g.map-3]);continue}
   dot(e,e.r,'#89908385','#151e1e66');
   if(w>500&&ready(art[35]))ctx.drawImage(art[35],e.x-1.2*e.r,e.y-1.1*e.r,e.r*2.4,e.r*2)
  }
  for(let e of g.blocks)if(e.hp>0)tile(e,e.r,'#c9a37e');
  for(let e of g.trees){
-  dot(e,e.r,'#508d6fbb');if(w>500&&ready(art[34]))ctx.drawImage(art[34],e.x-e.r,e.y-e.r,2*e.r,1.8*e.r)
+  dot(e,e.r,g.map===5?'#de90b0c7':'#508d6fbb');if(w>500&&ready(art[34]))ctx.drawImage(art[34],e.x-e.r,e.y-e.r,2*e.r,1.8*e.r)
  }
  for(let b of g.heights)dot(b,b.r,'#e0c68935','#e2cf827a');
  for(let e of g.mines)dot(e,observer?35:31,e.ore?'#f4ae59':'#81f7ca');
@@ -209,9 +218,9 @@ function weather(t){
  }
 }
 function effect(z){
- let r=1-z.life/z.d;c.save();c.globalAlpha=1-r;
+ let r=Motion.fx(z);if(r>=1)return;c.save();c.globalAlpha=1-r;
  if(z.type===3){
-  let size=z.w*2.04,im=Pavilion.frame(z,game.time,96,r);
+  let size=z.w*2.04,im=Pavilion.frame(z,Motion.time,96,r);
   c.drawImage(im,z.x-size*.5,z.y-size*.68,size,size);
   for(let j=0;j<10;j++)circle(z.x+Math.cos(j*2.4)*r*49,z.y-r*(58+j%3*13)+r*r*64+Math.sin(j*2.4)*r*31,3*(1-r)+1,paint[z.f])
  }
@@ -297,12 +306,12 @@ function markZone(z,t){
  c.save();let col=z.f===2?(z.delay>0?'#ff7964':'#ffbc46'):z.f?'#75d7ff':'#aaffc1';c.translate(z.x,z.y);c.rotate(t*.3);glow(0,0,z.r*1.12,col+'67');circle(0,0,z.r,col+'25',col,2.8);c.setLineDash([7,10]);circle(0,0,z.r-9,null,col,5);
  for(let i=0;i<8;i++){c.rotate(TAU/8);path([-9,z.r-12,0,z.r-20,9,z.r-12,0,z.r],col)}c.restore();
  if(z.f===2){if(z.delay>0)circle(z.x,z.y,Math.max(1,z.delay*76),null,col,4);else for(let i=0;i<10;i++){let b=i*.628+1;glow(z.x+86*Math.sin(b),z.y+86*Math.cos(b),27+12*Math.cos(t*6+i),'#ffcc58aa')}}
- tag(gods[z.f]+' '+Math.ceil(z.left),z.x,z.y-z.r+15,col,15)
+ tag(gods[z.f]+' '+Math.ceil(matchSeconds(z.left)),z.x,z.y-z.r+15,col,15)
 }
 let hovered;
 function renderLegacy(){
  if(!playing||!game||!view.w)return;
- let t=game.time,field=fields[game.map];
+ let t=Motion.time,field=fields[game.map];
  if(ready(field))floor(field,t);else rect(0,0,W,H,'#435544');
  relief();
  for(let i=0;i<game.camps.length;i++){

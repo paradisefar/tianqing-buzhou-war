@@ -31,7 +31,7 @@ function openInternet(code='',error=''){
 function loadNetScript(src){
  return new Promise((ok,fail)=>{
   const script=document.createElement('script');
-  script.src=src+'?v=320';script.onload=ok;script.onerror=()=>{script.remove();fail(Error('联机组件未加载，请刷新后重试。'))};
+  script.src=src+'?v=330';script.onload=ok;script.onerror=()=>{script.remove();fail(Error('联机组件未加载，请刷新后重试。'))};
   document.head.append(script)
  })
 }
@@ -311,10 +311,10 @@ function applySnapshot(st){
  net.lastFrame=now
 }
 if(localGame){
- document.title='天倾 · 局域网对战 v3.2 开发版';
+ document.title='天倾 · 局域网对战 v3.3 开发版';
  $('watch').hidden=true;
  $('begin').innerText='加入对战';$('begin').onclick=joinDuel;
- el('.version').innerText='局域网双人对战  /  v3.2 开发版';
+ el('.version').innerText='局域网双人对战  /  v3.3 开发版';
 }
 {
  const originalPause=pause;

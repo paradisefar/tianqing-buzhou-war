@@ -6,7 +6,7 @@ function forgeMaterial(T) {
 }
 
 function rigShader(material, palette, size, depth) {
- material.customProgramCacheKey=()=>depth?'tq-depth-31':'tq-silk-31';
+ material.customProgramCacheKey=()=>depth?'tq-depth-33':'tq-silk-33';
  material.onBeforeCompile = shader=>{
   Object.assign(shader.uniforms,{jointAtlas:palette,atlasStep:size});
   const header=`
@@ -39,8 +39,8 @@ function rigShader(material, palette, size, depth) {
     .replace('#include <begin_vertex>','vec3 transformed=sculpt(position,1.); transformed.y=min(company.y,transformed.y);');
   if(depth)return;
   shader.fragmentShader='varying vec4 finish; varying vec3 rest; varying vec2 lighting;\n'+shader.fragmentShader
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=finish.x;')
-   .replace('#include <metalnessmap_fragment>','float metalnessFactor=finish.y;')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(finish.x+.23*patina+.13*tool*sharp,.18,.94);')
+   .replace('#include <metalnessmap_fragment>','float metalnessFactor=finish.y*(1.-patina);')
    .replace('#include <color_fragment>',`
      #include <color_fragment>
      // Dye grain follows the rest mesh. Filter the weave at distance.
@@ -50,7 +50,14 @@ function rigShader(material, palette, size, depth) {
      vec2 lattice=abs(fract(vec2(q.x-q.y,q.x+q.y)*.17)-.5);
      float embossed=1.-smoothstep(.027,.09,abs(max(lattice.x,lattice.y)-.32));
      float wash=sin(rest.z*.39+1.6*sin(rest.x*.21+rest.y*.34));
-     diffuseColor.rgb*=1.+.11*wash+.16*thread*sharp;
+     // Chased bronze, verdigris in recesses and a silk warp on the
+     // rest surface. Derivative attenuation prevents shimmer as units recede.
+     float tool=sin(13.*q.x+sin(5.*q.y)+wash)*sin(q.y*9.7+q.x);
+     float worn=smoothstep(.35,.97,wash*.48+thread*.19+.37);
+     float patina=worn*finish.y*sharp*.63;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.034,.112,.087),patina);
+     diffuseColor.rgb*=.93+.12*wash+sharp*(.135*thread+.096*tool);
+     diffuseColor.rgb+=finish.y*sharp*vec3(.137,.089,.029)*embossed*(1.-worn);
      diffuseColor.rgb+=vec3(.023,.015,.009)*embossed*sharp*(1.-finish.y);
    `)
    .replace('#include <opaque_fragment>',`
@@ -63,7 +70,7 @@ function rigShader(material, palette, size, depth) {
      vec3 ambient=mix(vec3(.16,.1,.066),vec3(.57,.63,.7),sky)+vec3(.95,.83,.6)*glint;
      outgoingLight+=diffuseColor.rgb*(finish.z*.42+finish.y*ambient);
      outgoingLight+=.027*finish.y*ambient;
-     outgoingLight+=vec3(.54,.76,.95)*rim*(.1+.13*finish.y);
+     outgoingLight+=vec3(.56,.74,.9)*rim*(.07+.15*finish.y);
      outgoingLight+=signal*(.025+rim*.33)*abs(finish.w)+lighting.x*vec3(.42,.25,.12);
      #include <opaque_fragment>
    `);
@@ -135,7 +142,7 @@ function legionGeometry(T,m,f){
 }
 
 // Interpolate only the presentation. Orders, visibility, combat, selection
-// tests and replays keep using authoritative 20 Hz coordinates.
+// tests and replays keep using authoritative coordinates.
 const smoothTracks=new WeakMap();
 function smoothPosition(u){return smoothTracks.get(u)?.shown||u}
 function followPose(u,now){
@@ -146,7 +153,7 @@ function followPose(u,now){
  }else if(game.frame!==v.frame){
   v.x0=v.shown.x;v.y0=v.shown.y;v.yaw0=v.shown.dir;
   v.x=u.x;v.y=u.y;v.yaw=u.dir||0;
-  v.ms=Math.min(145,(game.frame-v.frame)*DT*1000/rate+(game.netGap||0));
+  v.ms=Math.min(850,(game.frame-v.frame)*DT*PACE*1000/rate+(game.netGap||0));
   v.at=now;v.frame=game.frame;
  }
  if(v.ms>0){
@@ -244,11 +251,12 @@ function createLegion(T,scene,material){
     pixels>=(a.structure?100:picked?42:58)&&n<72?0:(pixels<22||n>145?2:1);
   counts[lod]++;
   const {model:m,obj:o}=batchFor(a.f,a.k,lod);
-  let t=game.time+(dialog?0:Math.min(DT,(now-tickAt)*rate*.001)),wind=a.wind?.end>game.frame;
+  let t=Motion.time,wind=a.wind?.end>game.frame;
   const pos=a.structure||fall?a:followPose(a,now);
-  let sw=wind?.85:a.swing>0?Math.sin(Math.PI*a.swing/.24):!a.k&&a.wait>0?.36+.3*Math.sin(t*10):0;
+  const strike=a.swing>0?Motion.age(game.frame-Math.round(((a.lastD!=null&&game.frame-a.lastD<5?.24:.21)-a.swing)/DT)):1;
+  let sw=wind?.67+.12*Math.sin(t*9):strike<.24?Math.sin(Math.PI*strike/.24):!a.k&&a.wait>0?.36+.3*Math.sin(t*10):0;
   const walk=+!!a.walking,phase=t*(walk?10:ground(a)?2.2:7);
-  const charge=wind?1:Math.max(0,1-(game.frame-(a.lastD??-90))/10);
+  const charge=wind?1:Math.max(0,1-Motion.age(a.lastD??-90)/.5);
   const share=lod>0&&!a.structure&&!charge&&!sw&&!fall&&!picked;
   const lane=(a.id||1)%(lod===2?6:12);
   const key=((m.key*3+lod)*2+walk)*16+lane;
@@ -267,7 +275,7 @@ function createLegion(T,scene,material){
   const i=o.count++;
   const cap=a.work?6+73*(1-a.work/kinds[a.f][a.k][6]):999;
   const lit=a.s!==me?-.47:picked?.67:0;
-  o.geometry.attributes.company.setXYZW(i,slot,cap,lit,Math.min(1,(a.hit||0)*6));
+  o.geometry.attributes.company.setXYZW(i,slot,cap,lit,Motion.impact(a));
 
   const scale=a.w/(a.structure?65:60),z=heightAt(pos.x,pos.y);
   if(share){
@@ -344,7 +352,7 @@ function buildStudio(T){
  keyLight.shadow.normalBias=.4;keyLight.shadow.bias=-.0003;
  keyLight.position.set(-90,156,88);
  let edge=new T.DirectionalLight(0xace9ff,3.5);edge.position.set(100,105,-110);
- scene.add(keyLight,edge,new T.HemisphereLight(0xfff7e2,0xb49d83,1.6));
+ scene.add(keyLight,edge,new T.HemisphereLight(0xfff7e2,0x93887d,1.24));
  const mat=forgeMaterial(T),palette={value:new T.DataTexture(new Float32Array(768*4),768,1,T.RGBAFormat,T.FloatType)};
  rigShader(mat,palette,{value:new T.Vector2(1/768,1)},false);
  const shadow=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
@@ -368,12 +376,13 @@ function buildStudio(T){
     height=Math.max(height,m[8]*x+m[9]*y+m[10]*z+m[11]);
     radius=Math.max(radius,Math.hypot(m[0]*x+m[1]*y+m[2]*z+m[3],m[4]*x+m[5]*y+m[6]*z+m[7]))
    }
-   let scale=Math.min(86/height,59/radius,1.35);
+   let scale=Math.min(97/height,60/radius,1.68);
    mesh.setMatrixAt(0,new T.Matrix4().makeScale(scale,scale,scale).setPosition(0,ground(a)?1:8,0));mesh.instanceMatrix.needsUpdate=true;
    let center=height*scale*.46+(ground(a)?0:6);
-   cam.position.set(0,center+77,205);cam.lookAt(0,center,0);
+   cam.position.set(0,center+56,205);cam.lookAt(0,center,0);
    edge.color.set([0x88f7fd,0xff9678,0xffcf84][a.f]);
   }
+  cam.zoom=u.zoom||1;cam.updateProjectionMatrix();
   const act=u.pose===2?Math.pow(Math.max(0,Math.sin(u.time*3.3)),2):0;
   const bones=Pavilion.animate(rig,u.time*(a.walking?8:ground(a)?2:5),a.dir,+a.walking,act*.6,0,0,null,act);
   bones.forEach((p,i)=>palette.value.image.data.set(p,i*12));

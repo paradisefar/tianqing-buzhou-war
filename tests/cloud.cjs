@@ -13,7 +13,7 @@ async function open(create,token){
  const codec=new Stream(),o={ws,n:0,seq:0,send(msg){ws.send(JSON.stringify(msg))},command(kind,data={}){
   this.send({op:'cmd',actions:[{seq:++this.seq,kind,round:this.st.round,...data}]})
  }};
- ws.on('open',()=>o.send({op:'join',api:'tq32',code,token,create}));
+ ws.on('open',()=>o.send({op:'join',api:'tq33',code,token,create}));
  ws.on('message',(buf,bin)=>{
   if(bin){o.st=codec.decode(buf);o.n++;return}
   const m=JSON.parse(buf.toString());

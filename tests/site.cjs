@@ -55,14 +55,15 @@ assert.equal(paths.length, 3);
 assert.equal(openings.length, 15);
 for(let f=0;f<3;f++)for(let k of recruits)assert(arts[f*100+k]?.name);
 
-assert.equal(maps.length, 3);
+assert.equal(maps.length, 8);
 assert.equal(Object.keys(arts).length, 48);
 assert.equal(Object.keys(branches).length, 27);
 for (let m = 0; m < maps.length; m++) {
-  const game = new War(m, 1, () => {}, 32032, m);
+  asset('v3/art/region-'+m+'.webp');
+  const game = new War(m%3, 1, () => {}, 32032, m);
   for (let i = 0; i < 100; i++) game.tick(0);
   assert.equal(game.frame, 100);
   assert(game.sides[0].harvest > 0);
 }
 for (const file of mapPics) asset('v3/' + file);
-console.log('OK: v3.2 and v0.2, ' + seen.size + ' site files, 3 maps, 48 skills, 27 research nodes, 3 paths and 15 openings.');
+console.log('OK: v3.3 and v0.2, ' + seen.size + ' site files, 8 maps, 48 skills, 27 research nodes, 3 paths and 15 openings.');

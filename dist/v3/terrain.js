@@ -40,16 +40,19 @@ const Terrain=(()=>{
   for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){
    let x=i*S,y=j*S,u=f[(j*512+i)],v=f[((j*3&511)*512+(i*3&511))];
    let z=14+8*sin(x*.007+sin(y*.011)) + 7*cos(y*.009-x*.003)+u*2+v*.6;
-   let h=0;
+   let h=0,cut=0;
    for(let b of g.heights){
     let d=Math.hypot(x-b.x,y-b.y)/b.r;
     if(d<1.65)h=max(h, (54+b.r*.12)*smooth((1.49-d+u*.021)/1.03))
    }
    for(let b of g.ridges){
     let d=((x-b.x)**2+(y-b.y)**2)/(b.r*b.r);
+    if(b.chasm){
+     cut=max(cut,smooth((1.23-d)/1.18)*min(99,b.r*.49));continue
+    }
     if(d<2.56)h=max(h,b.r*smooth((2.47-d+u*.05)*.44)*(.69+.04*v))
    }
-   z+=h;
+   z+=h-cut;
    for(let b of g.camps){
     let r=(x-b.x)**2+(y-b.y)**2;
     if(r<48000)z+=(18-z)*smooth((48000-r)/35500)
@@ -91,11 +94,22 @@ const Terrain=(()=>{
  }
  function canvas(w,h){const p=document.createElement('canvas');p.width=w;p.height=h;return p}
  function build({T,scene,game:g,map,mesh,small,rocks,ore}){
-  const snow=map===1,autumn=map===2,rnd=generator(94563+map),heightAt=(x,y)=>height(g,x,y);
+  // Biome materials share a geometry pipeline. The first two tints are the
+  // cliff foot and the weathered cap, followed by exposed soil and foliage.
+  const biome=[
+   ['#25535a','#79978a','#a39378',['#1d484e','#416765','#36746a','#5b8876','#99a782'],[0x132f38,0x175953,0x3a8175,0x53b8a0,0xb8dcc8],0x426572,0xf0f9fa,0x92b6b6,0x74eacc],
+   ['#48282a','#96513b','#976849',['#432e33','#71524b','#6f4132','#422f34','#ad6542'],[0x332327,0x592d26,0x98331c,0xca5320,0xf1ad4e],0x7d3931,0xffcb98,0xa17b88,0xff6720],
+   ['#30324e','#79617b','#897079',['#3d405e','#445872','#395358','#71526a','#708171'],[0x47233e,0x9c3756,0xd96c92,0xffb1bf,0xffe8da],0x534464,0xffe5ed,0x9093bb,0xffa6cf],
+   ['#7d5432','#cea877','#d4ae77',['#b88251','#c09463','#b18452','#ddbb87','#bb8d53'],[0x514635,0x776034,0x9c6b1c,0xcc881d,0xe2bb63],0xd5a577,0xffe2a4,0xb49782,0xffde81],
+   ['#272941','#575d89','#726c78',['#273448','#485776','#3d5462','#484367','#728294'],[0x142144,0x193459,0x305e85,0x598da8,0x9cd6f1],0x445788,0xbadfff,0x9497ca,0x77c7ff]
+  ][map-3];
+  const climate=[0,1,2,0,2,0,2,1][map];
+  const snow=climate===1,autumn=climate===2,rnd=generator(94563+map),heightAt=(x,y)=>height(g,x,y);
   relief(g);
-  scene.background=new T.Color([0x385452,0x91a9be,0xa3734d][map]);
-  scene.add(new T.HemisphereLight(snow?0xe5f4ff:0xfffbf1,[0x8790ad,0x98b5dc,0xa697a1][map],1.47));
-  const sun=new T.DirectionalLight([0xffedcf,0xfff2ed,0xffdeb2][map],2.32);
+  scene.background=new T.Color(biome?.[5]??[0x385452,0x91a9be,0xa3734d][climate]);
+  scene.add(new T.HemisphereLight(snow?0xe5f4ff:0xfffbf1,biome?.[7]??[0x8790ad,0x98b5dc,0xa697a1][climate],1.47));
+  scene.fog=new T.Fog(biome?.[5]??[0x839e91,0xa9bdcf,0xd9ae79][climate],5280,7970);
+  const sun=new T.DirectionalLight(biome?.[6]??[0xffedcf,0xfff2ed,0xffdeb2][climate],2.32);
   sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
   sun.shadow.bias=-.00024;sun.shadow.normalBias=.9;scene.add(sun,sun.target);
   const tex=canvas(2592,1620),ctx=tex.getContext('2d',{willReadFrequently:true}),k=.6;
@@ -116,14 +130,14 @@ const Terrain=(()=>{
    ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);ctx.restore()
   }
   const occlude=(x,y,r,a=.55)=>stamp(x,y,r,snow?'#405974':'#18282c',a,.84);
-  const grass=['#6e8a50','#cad9df','#b88443'][map],soil=['#bba17a','#9e9e97','#cf9b63'][map];
+  const grass=biome?.[3][1]??['#6e8a50','#cad9df','#b88443'][climate],soil=biome?.[2]??['#bba17a','#9e9e97','#cf9b63'][climate];
   ctx.fillStyle=grass;ctx.fillRect(0,0,W,H);
-  const tones=[['#345e4b','#768e4d','#365e39','#b3ad68','#c1b27b'],['#8ba8b9','#e4e8e8','#919da9','#fbf9ef'],['#793e2c','#827137','#d59b50','#f1be5a','#c17e43']][map];
+  const tones=biome?.[3]??[['#345e4b','#768e4d','#365e39','#b3ad68','#c1b27b'],['#8ba8b9','#e4e8e8','#919da9','#fbf9ef'],['#793e2c','#827137','#d59b50','#f1be5a','#c17e43']][climate];
   for(let i=0;i<1940;i++)stamp(rnd()*W,rnd()*H,36+rnd()*169,tones[floor(rnd()*tones.length)],.35+rnd()*.54);
   for(let b of g.ridges.concat(g.trees))occlude(b.x,b.y,b.r*1.84,.75);
   for(let b of g.heights){
    occlude(b.x+18,b.y+36,b.r*1.72,.84);
-   stamp(b.x-15,b.y-25,b.r*1.33,['#a3b075','#edf4f5','#fbca62'][map],.95)
+   stamp(b.x-15,b.y-25,b.r*1.33,biome?.[1]??['#a3b075','#edf4f5','#fbca62'][climate],.95)
   }
   for(let b of g.camps)stamp(b.x,b.y,238,soil,.64);
   function trace(path,w,a,color){
@@ -264,8 +278,8 @@ const Terrain=(()=>{
   const cone=new T.CylinderGeometry(.1,1,1,8),tile=new T.CylinderGeometry(.42,1,1,4);
   // Piecewise strata with lighter growing surfaces and a darker base.
   function monolith(n,lean){
-   const p=[],colors=[],idx=[],moss=new T.Color([0x789665,0xcbd7e4,0xac7852][map]);
-   const base=new T.Color([0x5b6667,0x526474,0x88513d][map]);
+   const p=[],colors=[],idx=[],moss=new T.Color(biome?.[1]??[0x789665,0xcbd7e4,0xac7852][climate]);
+   const base=new T.Color(biome?.[0]??[0x5b6667,0x526474,0x88513d][climate]);
    let facing=Array.from({length:n},()=>.68+rnd()*.4);
    for(let i=0;i<5;i++){
     const z=[-.48,.1,.55,.81,.96][i],r=[1,1.13,.95,.87,.64][i];
@@ -346,7 +360,7 @@ const Terrain=(()=>{
   ];
   const bloom=[0x944940,0xc55a59,0xfb887e,0xffb0a5,0xffd9c3];
   function tree(x,y,h,accent=false){
-   const z=heightAt(x,y)-3,t=rnd()*TAU,crown=accent&&!snow&&!autumn?bloom:palettes[map];
+   const z=heightAt(x,y)-3,t=rnd()*TAU,crown=biome?.[4]??(accent&&!snow&&!autumn?bloom:palettes[climate]);
    const bend=h*(snow?.02:.21),dx=cos(t)*bend,dy=sin(t)*bend,r=h*(snow?.24:accent?.44:.36);
    let tint=rnd()*.68+.85;
    const root=new T.Vector3(x,z,y),joint=new T.Vector3(x+dx,z+h*.48,y+dy),tip=new T.Vector3(x+dx*.65,z+h*.97,y+dy*.65);
@@ -365,12 +379,13 @@ const Terrain=(()=>{
    occlude(x,y,h*.79,.7);occlude(x+h*.22,y+h*.11,h*.6,.34)
   }
   for(let b of g.ridges){
+   if(b.chasm)continue;
    let r=b.r;
    for(let j=0;j<13;j++){
     let t=j*2.4,d=r*.24*sqrt(j),x=b.x+cos(t)*d,y=b.y+sin(t)*d;
     let w=r*(.18+rnd()*.23),h=r*(.95-d/r*.77)*(.56+rnd()*.74);
     slab(x,y,w,h,.73+rnd()*.66,0,rocksGeo[j%2]);
-    if(j%3===1)tree(x+cos(t)*w,y+sin(t)*w,h*.68+38)
+    if(j%3===1&&![4,6,7].includes(map))tree(x+cos(t)*w,y+sin(t)*w,h*.68+38)
    }
    for(let j=0;j<22;j++){
     const t=rnd()*TAU,d=r*(.88+rnd()*.25);
@@ -452,7 +467,7 @@ const Terrain=(()=>{
   // Painted silk banner. Cut slits and hem survive at close zoom, folds are
   // displaced in world space with the same breeze as reeds on the shore.
   const bannerImg=canvas(128,224),cloth=bannerImg.getContext('2d');
-  let felt=['#087267','#35678a','#b43a16'][map],gold='#fed682';
+  let felt=biome?.[0]??['#087267','#35678a','#b43a16'][climate],gold='#fed682';
   cloth.fillStyle=felt;cloth.fillRect(0,0,128,192);
   cloth.fillRect(0,192,18,32);cloth.fillRect(110,192,18,32);
   cloth.beginPath();cloth.moveTo(27,190);cloth.lineTo(64,224);cloth.lineTo(101,190);cloth.fill();
@@ -703,7 +718,7 @@ const Terrain=(()=>{
     transformed.x+=.18*position.y*sin(2.2*windT+.042*offset.x+.026*offset.z);
    `)
   };
-  let colors=[ [0x517346,0x84994a,0x748242,0xabbf65], [0x8f9ea6,0xc4b99a,0xf7feff,0xaebdbd], [0xca7135,0xd5a146,0xf8c352,0xd9b167] ][map];
+  let colors=biome?.[4]??[ [0x517346,0x84994a,0x748242,0xabbf65], [0x8f9ea6,0xc4b99a,0xf7feff,0xaebdbd], [0xca7135,0xd5a146,0xf8c352,0xd9b167] ][climate];
   function grassClump(x,y,r,waterfront=false){
    const tint=colors[(rnd()*colors.length)|0];
    for(let j=0;j<8;j++){
@@ -729,6 +744,120 @@ const Terrain=(()=>{
    slab(x,y,3+rnd()*13,4+rnd()*14,.85,0,rocksGeo[2]);
    if(!(i%3))grassClump(x,y,17,true)
   }
+  // Stray shale, grasses and scattered flower petals collect in the lee of
+  // cliffs. Cheap contact stains remain visible when the close LOD fades.
+  for(const b of g.ridges){
+   for(let j=0;j<38;j++){
+    const t=rnd()*TAU,d=b.r*(1+rnd()*.45),x=b.x+d*cos(t),y=b.y+d*sin(t);
+    if(j%6===0)stamp(x,y,12+rnd()*16,'#241f1c',.34);
+    slab(x,y,1+5*rnd(),1+rnd()*5,.5+rnd()*.74,1,rocksGeo[2])
+   }
+  }
+  if(map===5)for(const b of g.trees)for(let j=0;j<460;j++){
+   const t=rnd()*TAU,d=b.r*(.3+rnd()*1.28),x=b.x+cos(t)*d,y=b.y+sin(t)*d;
+   ctx.fillStyle=j%3?'#eeadac77':'#ffe5c998';
+   ctx.beginPath();ctx.ellipse(x,y,2.9,1.26,t+j,0,TAU);ctx.fill()
+  }
+  // Cut real depressions into the height field. A single merged, depth-tested
+  // surface follows the rim of each pit. Emit light only inside the rapids.
+  const sinks=g.ridges.filter(a=>a.chasm);
+  if(sinks.length){
+   const points=[],uvs=[],faces=[];
+   for(const b of sinks){
+    const n=60;
+    for(let j=0;j<=6;j++)for(let i=0;i<n;i++){
+     const t=i*TAU/n,u=cos(t)*j/6,v=sin(t)*j/6;
+     const radius=b.r*(1+.08*cos(7*t+b.x)+.055*sin(11*t+b.y)+.06*sin(4*t));
+     const x=b.x+u*radius,y=b.y+v*radius;
+     const a=points.length/3,d=i===n-1?1-n:1;
+     points.push(x,heightAt(x,y)+3.4,y);uvs.push(u,v);
+     if(j)faces.push(a-n,a,a+d,a-n,a+d,a+d-n)
+    }
+    for(let i=0;i<30;i++){
+     const t=i*TAU/30,x=b.x+cos(t)*b.r*(.9+rnd()*.16),y=b.y+sin(t)*b.r*(.9+rnd()*.16);
+     if(sinks.some(other=>other!==b&&Math.hypot(x-other.x,y-other.y)<other.r*1.06))continue;
+     slab(x,y,b.r*(.066+rnd()*.154),9+42*rnd(),.7+rnd()*.4,0,rocksGeo[i%3]);
+     if(i%3===0)slab(x,y,b.r*.08,42+rnd()*64,.84,0,rocksGeo[2])
+    }
+   }
+   const pit=new T.BufferGeometry();
+   pit.setAttribute('position',new T.Float32BufferAttribute(points,3));
+   pit.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));pit.setIndex(faces);
+   const pools=mesh(pit,new T.ShaderMaterial({
+    uniforms:{t:wind,grain:{value:noise},tint:{value:new T.Color(biome[8])},hot:{value:map===4?1:0}},
+    transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+    vertexShader:`varying vec2 p;varying vec2 floorPt;
+     void main(){p=uv;floorPt=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform float t,hot;uniform sampler2D grain;uniform vec3 tint;varying vec2 p;varying vec2 floorPt;
+     void main(){
+      float r=length(p),w=sin(r*13.-t*.35)*.3+2.6*r-t*.28;
+      vec2 q=mix(mat2(cos(w),-sin(w),sin(w),cos(w))*p,floorPt/154.,hot);
+      q+=.13*texture2D(grain,q*.41+.012*t).rg;
+      float f=texture2D(grain,q*.58+t*.013).r;
+      float band=sin(57.*r-t*2.+f*12.)*.5+.5;
+      float crack=1.-smoothstep(.015,.12,abs(f-.52));
+      float fireline=1.-smoothstep(.006,.055,abs(texture2D(grain,q*2.7-.017*t).r-.49));
+      vec3 cold=tint*(.035+.29*r+pow(band,4.)*.48)*(.2+f)+vec3(.7)*smoothstep(.86,.97,r+f*.1);
+      vec3 lava=vec3(.033,.008,.007)+tint*(.04+crack*2.35+fireline*.46)+vec3(.5,.24,.018)*pow(crack,4.);
+      gl_FragColor=vec4(mix(cold,lava,hot),1.-smoothstep(.88,1.,r));
+      #include <colorspace_fragment>
+     }`
+   }));pools.renderOrder=1;
+  }
+  // Large silhouette landmarks are static instances. Their bases sit inside
+  // the collision silhouettes. The playable saddle at each pass stays clear.
+  const masonry=new T.MeshStandardMaterial({flatShading:true,roughness:.86});
+  masonry.onBeforeCompile=shader=>{
+   stoneMat.onBeforeCompile(shader);
+   shader.fragmentShader=shader.fragmentShader.replace('diffuseColor.rgb*=mix(.42,1.1,stratum)*erosion;',`
+     vec2 wall=vec2((cliff.x+cliff.z)/29.,cliff.y/13.);
+     wall.x+=.5*mod(floor(wall.y),2.);
+     vec2 joint=abs(fract(wall+.046*rough.gb)-.5);
+     float edge=max(joint.x,joint.y);
+     float chip=smoothstep(.405,.49,edge+.082*rough.a);
+     diffuseColor.rgb*=mix(.53,1.15,stratum)*erosion*(1.-chip*.42);
+   `)
+  };
+  const torus=new T.TorusGeometry(1,.065,6,40);
+  for(const [i,b] of g.ridges.entries()){
+   if(b.chasm)continue;
+   const {x,y,r}=b,z=heightAt(x,y);
+   if(map===6){
+    const upright=g.ridges.some(q=>q!==b&&abs(q.x-x)<33&&abs(q.y-y)<210),angle=upright?PI/2:0;
+    for(let j=-2;j<=2;j++){
+     const u=x+cos(angle)*j*r*.36,v=y+sin(angle)*j*r*.36,h=86+19*sin(j*1.7+i),cap=z+h-16;
+     add(beam,masonry,u,v,z+h/2-26,r*.39,h+43,r*.7,0x88664d,angle);
+     add(beam,masonry,u,v,cap,r*.42,12,r*.81,0xc39568,angle);
+     if(j%2===0)add(beam,masonry,u,v,cap+11,r*.23,16,r*.71,0xb98c5f,angle);
+     if(!j&&i%4<2){
+      add(beam,masonry,u,v,cap+14,72,89,73,0x7c5b4a);
+      canopy(u,v,cap+57,52);
+      add(beam,gilt,u,v,cap+34,76,3,75,0xdab777)
+     }
+    }
+   }else if(map===7){
+    for(let j=0;j<7;j++){
+     const t=j*2.4,d=sqrt(j)*r*.32,h=(j===0?174:100+rnd()*55);
+     slab(x+cos(t)*d,y+sin(t)*d,r*.27,h,.64+.5*rnd(),0,rocksGeo[j%3],z-16);
+     if(j%3===0)add(column,gilt,x+cos(t)*d,y+sin(t)*d,z+h-23,4,43,4,0x6f85af,t);
+     if(!j)add(torus,gilt,x,y,z+h-18,25,25,25,0xa7cfde,t,.23)
+    }
+   }else if(map===5&&i%4<2){
+    tree(x,y,210,true);
+    add(torus,gilt,x,y,z+128,r*.84,r*.84,r*.84,0xefd896,.13)
+   }else if(map===3&&i%4<2){
+    for(let s of [-1,1]){
+     add(column,matte,x+s*26,y,z+69,10,164,11,0x505e64,.1,s*.1);
+     add(column,gilt,x+s*19,y,z+137,13,12,13,0xc89b46)
+    }
+    add(torus,gilt,x,y,z+169,37,37,37,0xe6bd79,.18)
+   }else if(map===4&&i%4<2){
+    for(let j=-1;j<2;j++){
+     add(cone,matte,x+32*j,y,z+68,27,170-48*abs(j),23,0x362632,0,-j*.29);
+     add(cone,gilt,x+45*j,y,z+102,9,107-40*abs(j),10,0xff9737,0,-j*.29)
+    }
+   }
+  }
   // Combine world-space instances by coarse tile. Extra foliage and micro
   // relief disappear at strategic zoom, large silhouettes remain in low mode.
   for(let {geo,m,detail,cast,matrices,tints} of batches.values()){
@@ -741,7 +870,7 @@ const Terrain=(()=>{
   // orbiting the map. Only shade pixels where the terrain has already ended.
   const clouds=mesh(new T.PlaneGeometry(12600,12600).rotateX(-PI/2).translate(W/2,-190,H/2),
    new T.ShaderMaterial({
-    uniforms:{t:wind,relief:{value:noise},hue:{value:new T.Color([0x629185,0x9caec4,0xa87253][map])}},
+    uniforms:{t:wind,relief:{value:noise},hue:{value:new T.Color(biome?.[5]??[0x629185,0x9caec4,0xa87253][climate])}},
     vertexShader:`
      varying vec2 p;
      void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
@@ -791,7 +920,7 @@ const Terrain=(()=>{
   for(let i=0;i<850;i++){
    let x=dr()*W,y=dr()*H;
    particles.push(x,heightAt(x,y)+22,y);
-   let tint=new T.Color([0xffefb7,0xeaf7ff,0xffba58][map]);
+   let tint=new T.Color(biome?.[8]??[0xffefb7,0xeaf7ff,0xffba58][climate]);
    colorsDust.push(tint.r,tint.g,tint.b);speeds.push(.65+dr(),dr()*TAU)
   }
   dust.setAttribute('position',new T.Float32BufferAttribute(particles,3));

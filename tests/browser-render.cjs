@@ -21,9 +21,9 @@ assert(['127.0.0.1','localhost'].includes(url.hostname));
   await p.click('[data-kind="1"]');
   await p.screenshot({path:'evidence/codex.jpg'});
   await p.click('#bookBack');
-  for(let i=0;i<3;i++){
+  for(let i=0;i<8;i++){
    let row=await p.evaluate(i=>{
-    mapID=faction=i;opponent=(i+1)%3;low=false;startGame();dialog='freeze';
+    mapID=i;faction=i%3;opponent=(i+1)%3;low=false;startGame();dialog='freeze';
     let g=game;
     let picks=[];
     for(let angle of [0,1.3,2.9]){
@@ -42,6 +42,10 @@ assert(['127.0.0.1','localhost'].includes(url.hostname));
    console.log(row);
    assert(row.levels[0]>0 && row.relief>50 && row.error<2);
    await p.screenshot({path:'evidence/map-'+i+'.jpg'});
+   if(i>=3){
+    await p.evaluate(()=>{wide=true;view.z=.72;center(1980,1210);render()});
+    await p.screenshot({path:'evidence/valley-'+i+'.jpg',quality:92})
+   }
    if(!i){
     const focus=await p.evaluate(()=>{
      dialog='';const before=view.z;focusLens();const close=view.z;

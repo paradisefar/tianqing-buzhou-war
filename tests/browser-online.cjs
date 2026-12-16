@@ -31,7 +31,7 @@ async function run(){
  if(app)await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
  const origin=tencent?new URL(tencent).origin:'http://127.0.0.1:'+app.address().port;
  console.log('Origin:',origin);
- const gameURL=origin+(portable?'/Tianqing-v3.2.html':'/v3/');
+ const gameURL=origin+(portable?'/Tianqing-v3.3.html':'/v3/');
  const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  const errors=[],pages=[];
  try {
@@ -74,9 +74,9 @@ async function run(){
    const pair=Array.from(stats.values()).find(row=>row.type==='candidate-pair'&&row.state==='succeeded'&&row.nominated);
    return pair && stats.get(pair.localCandidateId).candidateType==='relay';
   }));
-  await host.click('[data-pick="1"][data-v="1"]');
+  await host.click('[data-pick="1"][data-v="5"]');
   await guest.click('[data-pick="0"][data-v="2"]');
-  await both(p=>p.waitForFunction(()=>net.room.map===1&&net.room.seats[1]?.faction===2));
+  await both(p=>p.waitForFunction(()=>net.room.map===5&&net.room.seats[1]?.faction===2));
   assert(await guest.isDisabled('[data-pick="1"][data-v="0"]'));
   console.log(cloud?'OK WebSocket and room settings':'OK RTCDataChannel and room settings');
   await host.screenshot({path:'evidence/online-room.jpg'});

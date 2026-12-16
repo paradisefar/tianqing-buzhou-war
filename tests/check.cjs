@@ -40,7 +40,7 @@ test('LAN room validates authority, readiness revisions, cancellation, occupancy
  assert(!d.seats[0].ready);assert(!d.game);assert.equal(d.sync(a).room.seats[0].faction,2);
  const b=d.join(d.code),before={...d.options};
  for(let [k,v] of [['map',1],['rate',2],['fog',1],['mode',1],['left',0],['right',2]])setChoice(d,1,k,v);
- for(let [k,v] of [['map',3],['faction',-1],['faction',1.1],['rate',4],['fog',-1],['mode','1']])setChoice(d,0,k,v);
+ for(let [k,v] of [['map',8],['faction',-1],['faction',1.1],['rate',4],['fog',-1],['mode','1']])setChoice(d,0,k,v);
  assert.deepEqual(d.options,before);d.tick(now);assert(!d.game&&!d.next);
  readyUp(d,0);d.tick(now);assert(!d.next);
  const rev=d.revision;
@@ -80,20 +80,20 @@ test('LAN room starts all 27 faction/map pairings × both vision modes × both w
 });
 test('Shared clock, six LAN rates, pauses, authority, invalid values and rematch default',()=>{
  const {GAME_RATES,DEFAULT_RATE}=require('../dist/v3/war');
- assert.deepEqual(GAME_RATES,[.25,.5,.75,1,1.5,2]);assert.equal(DEFAULT_RATE,.5);
+ assert.deepEqual(GAME_RATES,[.25,.5,.75,1,1.5,2]);assert.equal(DEFAULT_RATE,1);
  let d=new Duel(),a=d.join(d.code),b=d.join(d.code),now=Date.now();
  startReady(d);
  const run=n=>{for(let i=0;i<n;i++)d.tick(now)};
- run(40);assert.equal(d.game.time,1);assert.equal(d.snapshot(d.seats[1],now).rate,.5);
+ run(40);assert.equal(d.game.time,.5);assert.equal(d.snapshot(d.seats[1],now).rate,1);
  const speed=(value,side=0)=>d.act(d.seats[side],{kind:'speed',value});
- speed(2,1);speed(0);speed(3);speed(-1);speed('1');assert.equal(d.rate,.5);
+ speed(2,1);speed(0);speed(3);speed(-1);speed('1');assert.equal(d.rate,1);
  for(let v of GAME_RATES){
   let before=d.game.frame;
-  speed(v);run(80);assert.equal(d.game.frame-before,v*80);
+  speed(v);run(80);assert.equal(d.game.frame-before,v*20);
   for(let p of d.seats)assert.equal(d.snapshot(p,now).rate,v)
  }
  let frame=d.game.frame;d.seats[0].paused=true;run(80);assert.equal(frame,d.game.frame);
- d.game.over=1;d.seats.forEach(p=>d.act(p,{kind:"again"}));startReady(d);assert.equal(d.rate,.5);assert.equal(d.game.frame,0)
+ d.game.over=1;d.seats.forEach(p=>d.act(p,{kind:"again"}));startReady(d);assert.equal(d.rate,1);assert.equal(d.game.frame,0)
 });
 test('27 faction and arena combinations, area, rotations, harvesting, vision and spells',()=>{
  assert.equal(W*H,10*1440*810);

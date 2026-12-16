@@ -4,9 +4,9 @@
 const Pavilion=(()=>{
  const cache=new Map(),library=new Map(),{cos,sin,PI,abs,max,min,sqrt}=Math;
  const palettes=[
- ['#0b393f','#087978','#65d5ba','#e4b45d','#ebeedb','#202333','#b7392f','#8fffe5',
+ ['#0b393f','#126665','#79bba4','#c79857','#ebeedb','#202333','#b7392f','#8fffe5',
   '#e8b486','#a36146','#144b53','#58bdaa','#f3f5dd','#255c6a','#99602a','#ffdf91','#26353d','#779599','#77442f','#2d746b','#103c46','#fff7a6','#c48b47','#e8863d'],
- ['#451a31','#a02538','#ed6841','#e3a757','#f6d9b1','#212238','#1c8789','#ff9781',
+ ['#451a31','#852337','#c55339','#e3a757','#f6d9b1','#212238','#1c8789','#ff9781',
   '#cd8872','#853d44','#6a223a','#c5412b','#d7d4ba','#643459','#99502e','#ffca79','#342337','#937985','#612831','#893748','#461939','#ffdea4','#bd7847','#fc5623'],
  ['#41264a','#b45519','#fa9e2c','#e7b454','#fff0ce','#231b3b','#1f888d','#fff3a4',
   '#dfa788','#985042','#622d42','#db6b20','#fce7c9','#705068','#9e5427','#ffe4a2','#352548','#947387','#6a383a','#9d5830','#3d2545','#fff6af','#c47c46','#fc6d1d']];
@@ -129,7 +129,7 @@ const Pavilion=(()=>{
     sweep(w,[[0,0,0,5],[2,s*span*.24,3,4],[0,s*span*.54,4,2]],1);
     sweep(tip,[[0,0,0,2.9],[-1,s*span*.43,3,1],[-9,s*span*.72,5,0]],3);
     for(let row=0;row<(hi?3:mid?2:1);row++){
-     const count=hi?16:mid?12:8;
+     const count=hi?23:mid?12:8;
      for(let i=0;i<count;i++){
       let t=i/count,a=i<count/2?w:tip,d=i<count/2?t:t-.5,z=d*7+row*.88;
       let mapped=k===7&&f===0?4:f===1?10:f===2&&k===7?5:k===14?2:12;
@@ -198,6 +198,10 @@ const Pavilion=(()=>{
     sweep(b,ridge,3,mid?5:3);
     if(!mid||small)continue;
     if(hi){
+     for(let j=0;j<seg;j+=2){
+      const [a,c,d]=pt((j+.5)*2/seg-1,1);
+      gem(b,a+cs*.11,c+sn*.11,d-.78,.41,j%4?22:15,1.18)
+     }
      for(let j=1;j<seg;j++){
       let channel=[],s=j*2/seg-1;
       for(let l=0;l<=steps;l++){
@@ -349,6 +353,21 @@ const Pavilion=(()=>{
   function faceMask(head,heavy,robe){
    let skin=heavy?16:8,front=heavy?17:9;
    form(head,0,0,0,[[-1,1.66,1.85,2.64],[.12,3.13,2.84,1.68],[1.8,4.1,3.75,.94],[3.25,4.6,4.19,.76],[4.12,4.54,4.21,.59],[5.27,4.83,4.49,.43],[7,4.9,4.8,0],[10,.8,.8]],skin);
+   if(hi)for(let s of [-1,1]){
+    // Gilt brow, beaten cheek scales and knotted ear ornaments.
+    if(heavy){
+     sweep(head,[[5.94,.1*s,5.6,.39],[5.36,2.75*s,5.95,.41],[4.22,4.11*s,6.32,.32],[1.27,5.3*s,7.4,.11]],15,6);
+     for(let j=0;j<4;j++){
+      const z=3.77-j*.84;
+      sweep(head,[[4.89-j*.11,1.44*s,z,.24],[4.31-j*.08,3.3*s,z+.37,.33],[2.76,4.74*s,z+.22,.14]],j%2?14:17,5);
+      gem(head,3.85,s*3.88,z+.3,.22,15,1.18)
+     }
+    }else{
+     const b=bone(head,1.3,4.74*s,2.76,'locks',s);
+     for(let i=0;i<4;i++)gem(b,0,0,-i*.62,.25,i===3?7:15,1.38);
+     rod(b,[0,0,-2],[0,0,-3.77],.36,3,0,5)
+    }
+   }
    if(hi&&!heavy){
     // Soft lower cheek planes, upper lip, angled lower eyelids and fringe.
     for(let d of [-1,1]){
@@ -441,19 +460,27 @@ const Pavilion=(()=>{
   function shawl(side,robe,heavy){
    if(!k)return;
    let start=bone(body,-4.67,side*4.45,39,'sash',side),prev=[],last=start;
-   let count=mid?5:2,length=(robe?35:heavy?26:20)/count,width=robe?4.2:heavy?4.8:2.35;
+   let count=hi?8:mid?5:2,length=(robe?35:heavy?31:23)/count,width=robe?4.9:heavy?5.6:2.8;
+   const panels=hi?14:4;
    for(let j=0;j<=count;j++){
     let t=j/count,w=width*(.72+.45*t),row=[];
-    for(let r=0;r<=4;r++){
-     let u=r*.5-1;
-     row.push(v(last,-1.44*cos(u*PI+t*2)-1.64,width*.54*t+u*w,1.16*u*u+t*u*side*2.7))
+    for(let r=0;r<=panels;r++){
+     let u=2*r/panels-1;
+     const crease=.48*sin(u*PI*3.5+1.4*t+side)*t;
+     row.push(v(last,-1.44*cos(u*PI+t*2)-1.64-crease,side*width*.54*t+u*w,1.16*u*u+t*u*side*2.7+(j===count?.7*cos(u*7):0)))
     }
-    if(j)for(let l=0;l<4;l++){
-     let color=j===count?3:l===0||l===3?10:heavy?6:1;
+    if(j)for(let l=0;l<panels;l++){
+     const selvage=l===0||l===panels-1;
+     const border=hi&&(j===count-1||(l===2||l===panels-3)&&j%2);
+     let color=j===count?14:selvage?3:border?22:heavy?6:1;
      face(prev[l],row[l],row[l+1],color);face(prev[l],row[l+1],prev[l+1],color);
     }
     if(j<count)last=bone(last,-(robe?1.17:1.34),side*.46,-length,'silk',side*(1+t));
-    if(hi&&j===count)gem(last,-1,side,1,.54,22,1.8);
+    if(hi&&j===count)for(let l=1;l<panels;l+=2){
+     const n=row[l],x=verts[n],y=verts[n+1],z=verts[n+2];
+     gem(last,x,y,z,.33,15,1.45);
+     sweep(last,[[x,y,z,.18],[x-.5,y,z-1.17,.28],[x-1.3,y+side*.33,z-2.85-(l%3)*.38,0]],l%3?6:3,4)
+    }
     prev=row
    }
   }
@@ -598,6 +625,24 @@ const Pavilion=(()=>{
     egg(body,7.96*radius,0,33,.57,1.21,1.59,7,mid?9:4,4)
    }
    if(hi){
+    // A chain of linked copper rings follows the drape of the chest.
+    for(let s of [-1,1]){
+     for(let j=0;j<11;j++){
+      const t=j*.1,a=t*1.08,x=radius*(7.89*cos(a)+.38),y=s*8.6*radius*sin(a),z=29.38+6.84*t*t;
+      const strand=[];
+      for(let i=0;i<=8;i++){
+       const angle=i*PI*.25,dx=cos(angle)*.58;
+       strand.push([x-dx*sin(a),y+s*dx*cos(a),z+.65*sin(angle)+dx*(j%2?.67:-.15),.126])
+      }
+      sweep(body,strand,j%3===0?15:3,4)
+     }
+     for(let j=0;j<8;j++){
+      const u=j/8;
+      vane(body,[-4.7+7*u,s*(5.8+u*1.21),38.9],[-8.7+7*u,s*(8.2+u*.88),34.7+.83*sin(j)],.73,robe?12:16,j%2?17:4,.78)
+     }
+    }
+    egg(body,8.52*radius,0,29.43,.66,1.61,2.08,14,10,6);
+    egg(body,8.96*radius,0,29.43,.57,1.1,1.51,7,10,6);
     // Embroidered hem and staggered lamellar plates. A front slit exposes
     // the leggings when the leading foot advances.
     for(let side of [-1,1]){
@@ -679,6 +724,17 @@ const Pavilion=(()=>{
   }
   function animalHead(h,bird=false,horns=false,serpent=false){
    let ivory=k===6&&f===0,hide=ivory?4:f===2&&k===6?2:f===2&&k===7?5:serpent?1:0;
+   if(hi)for(let s of [-1,1]){
+    // Individual guard hairs and curled whiskers, rooted in the head bone.
+    for(let row=0;row<2;row++)for(let j=0;j<10;j++){
+     const a=j*.28-1.21,x=2.4-row*3,y=s*6.97*cos(a),z=1+6.93*sin(a),w=3.5+sin(j*1.7)+row*1.47;
+     vane(h,[x,y,z],[x-w,s*(abs(y)+1.62+row*.43),z+sin(a)*2.15-.49],.88,hide,(j+row)%4?hide:bird?3:12,.8)
+    }
+    if(!bird)for(let j=0;j<4;j++){
+     const q=3.15+j*.58;
+     sweep(h,[[8.52,s*q,-.9,.16],[9.8,s*(q+3),-1.4+j*.35,.12],[6.94,s*(q+6.5),-3.5+j*.66,.08],[-.5,s*(q+9.4),-2.4+j*.67,0]],ivory?15:12,4)
+    }
+   }
    if(mid)egg(h,0,0,1,8.4,7.3,7.46,hide,hi?16:8,hi?9:4);
    else band(h,0,0,-5,8,7,12,hide,.84,6);
    if(bird){
@@ -1009,7 +1065,7 @@ const Pavilion=(()=>{
     case 'plume':ry=.21+.09*sin(t*.66)+.14*heel+.41*charge;rz=.16*sin(t*.73);break;
     case 'locks':ry=.14+.12*cos(t*.62+sg)+.27*walk+.36*charge;rx=sg*.061*breath;break;
     case 'sash':ry=.15+.19*walk+.29*charge+.079*breath;rx=sg*(.17+.16*action);break;
-    case 'silk':ry=.079*sin(t*.64-abs(sg)*5)+.074*walk+.12*charge;rx=.041*cos(t*.55-abs(sg)*4);break;
+    case 'silk':ry=.077*sin(t*.59-abs(sg)*6)+.044*walk+.087*charge;rx=.05*cos(t*.55-abs(sg)*4);rz=.032*sin(t*.67+abs(sg)*5);break;
     case 'streamer':rz=.32*sg*sin(t*1.2+sg);ry=.1*breath;break;
     case 'wheel':rz=t*.15*sg;rx=t*.13*sg;break;
     case 'fin':rx=.09*sin(t+sg);ry=.12*cos(t+sg);break

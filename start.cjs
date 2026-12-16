@@ -35,12 +35,12 @@ module.exports={Duel,server,launch};
 if(require.main===module)launch();
 function launch(){
  const option=(i,d,max=2)=>{let x=Number(process.argv[i]);return x>=0&&x<=max&&Number.isInteger(x)?x:d};
- let room=new Duel(option(2,0),option(3,0),option(4,1),option(5,0,1)),app=server(room);
+ let room=new Duel(option(2,0,7),option(3,0),option(4,1),option(5,0,1)),app=server(room);
 
  app.on('error',err=>{console.log('无法启动房间：'+err.message);process.exitCode=1});
  app.listen(0,'0.0.0.0',()=>{
   const port=app.address().port;
-  console.log('\n天倾 · 山海拓疆   v3.2 开发版   |   局域网双人大厅\n');
+  console.log('\n天倾 · 山海拓疆   v3.3 开发版   |   局域网双人大厅\n');
   console.log('请先在本机打开，点击「加入对战」成为房主  http://127.0.0.1:'+port+'/#'+room.code);
   console.log('同一局域网的朋友打开以下地址加入');
   let addresses=[];

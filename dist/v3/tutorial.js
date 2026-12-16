@@ -23,23 +23,4 @@ function lesson(i){
  }
  g.vision();refresh();render()
 }
-let audioStamp=new Map();
-function battlefieldSound(){
- if(!sound||!audioCtx||!game||dialog)return;
- let now=audioCtx.currentTime;
- function cue(k,b,hz,d,vol,kind){
-  if((audioStamp.get(k)||0)>now||dist(b,view)*view.sx>view.w*.65)return;
-  audioStamp.set(k,now+Math.min(d,.21));
-  const gain=audioCtx.createGain(),osc=audioCtx.createOscillator(),pan=audioCtx.createStereoPanner();
-  pan.pan.value=clamp(project(b).x/view.w*2-1,-1,1);
-  osc.type=kind;osc.frequency.value=hz;osc.frequency.exponentialRampToValueAtTime(hz*.54,now+d);
-  gain.gain.setValueAtTime(vol/(1+dist(b,view)/350),now);gain.gain.exponentialRampToValueAtTime(.0001,now+d);
-  osc.connect(gain);gain.connect(pan);pan.connect(audioCtx.destination);osc.start();osc.stop(now+d)
- }
- for(let e of game.people)if(wide||game.sees(me,e)){
-  if(e.wind)cue('d',e,[728,166,940][e.f],.38,.035,'sine');
-  else if(e.swing>.1)cue('a',e,e.range>80?510:130,.14,.016,'triangle');
-  if(!e.k&&e.wait>.8)cue('mine',e,1280,.2,.012,'sine')
- }
- if(game.flood)cue('weather',view,[85,310,151][game.map],1.6,.012,'sine')
-}
+function battlefieldSound(){Soundscape.field()}

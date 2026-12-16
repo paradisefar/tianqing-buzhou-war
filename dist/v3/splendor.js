@@ -1,4 +1,32 @@
 'use strict';
+// A render clock separate from combat ticks. Key onset times by tick index so that
+// repeated network snapshots, replays and different refresh rates agree.
+const Motion=(()=>{
+ let now=0,owner=null,prev=-1,stepStart=0;
+ const arrivals=new Map();
+ function step(delta){
+  if(owner!==game||game.frame<prev){
+   owner=game;now=0;arrivals.clear();prev=-1
+  }
+  now+=Math.min(.25,delta);
+  if(prev!==game.frame){
+   prev=game.frame;stepStart=now;
+   arrivals.set(prev,now);
+   for(const key of arrivals.keys())if(prev-key>100)arrivals.delete(key)
+  }
+ }
+ function age(born){
+  return owner===game&&arrivals.has(born)?now-arrivals.get(born):Math.max(0,(game.frame-born)*DT*PACE)
+ }
+ function fx(z){
+  const born=game.frame-Math.max(0,Math.round((z.d-z.life)/DT)-1);
+  return Math.min(1,age(born)/z.d)
+ }
+ function impact(u){
+  return u.hit>0?Math.max(0,1-age(game.frame-Math.round((.15-u.hit)/DT))/.15):0
+ }
+ return {step,age,fx,impact,get time(){return now},get sub(){return Math.min(DT,(now-stepStart)*(typeof rate==='number'?rate:1)/PACE)}}
+})();
 /* 时间轴以对局帧为准。只读经过视野过滤的对象，在正交相机投影后合成；
    不写回模拟，不读取帧缓冲，不为粒子分配 Three 对象。 */
 const Splendor = (() => {
@@ -278,7 +306,7 @@ const Splendor = (() => {
       const open=sin(PI*.5*saturate(age*1.3)),w=sin(time*3.4)*.16+.66;
       const r1=r*.88*open;
       for(let i=0;i<5;i++){
-        const theta=age*.27+i*tau/5,j=stone[i];
+        const theta=age*PACE*.27+i*tau/5,j=stone[i];
         const x=p.x+cos(theta)*r1,y=p.y+sin(theta)*r1*sy;
         const h=(.38+sin(age*2+i*2.6)*.11)*r*open*up;
         light(x,y,26*px,j,.62*fade,sy*.48);
@@ -300,8 +328,8 @@ const Splendor = (() => {
     }else if(z.f===1){
       // Curled crests mark the direction of the flood without a solid disc.
       for(let j=0;j<(lite?4:8);j++){
-        const v=fract(age*.76+j*.618);
-        const b=age*.71+j*2.4;
+        const v=fract(age*PACE*.76+j*.618);
+        const b=age*PACE*.71+j*2.4;
         const a=fade*sin(PI*v),d=r*(.24+v*.76);
         const x=p.x+cos(b)*d,y=p.y+sin(b)*d*sy;
         c.beginPath();c.ellipse(p.x,p.y,d,d*sy,0,b-1.43,b);
@@ -309,16 +337,16 @@ const Splendor = (() => {
         stroke(foam,3.7*px,a*.46);stroke('#c6ffff',1.23*px,.98*a);
         light(x,y,r*.12,ice,a*.55);
         if(!lite)for(let i=0;i<4;i++){
-          const h=fract(i*.23+age*1.46+j);
+          const h=fract(i*.23+age*PACE*1.46+j);
           light(x+cos(b+i*.41)*d*h*.36,y+sin(b+i*.41)*d*h*.22-up*r*.45*h*(1-h),2.8*px,white,a*(1-h));
         }
       }
       if(age<1)scatter(p,ice,age,r,20,9);
     }else{
-      // The ten suns converge over 1.8 seconds, then collapse into a single impact.
-      const dt=age-1.8,a=fade*(.8+.2*cos(time*4));
+      // Keep the ten suns aligned to the authoritative impact, then collapse into a single impact.
+      const dt=(age-1.8)*PACE,a=fade*(.8+.2*cos(time*4));
       if(dt<.3)for(let j=0;j<10;j++){
-        const t=age*.8+j*tau/10,u=saturate(1+dt/.56),fall=u*u*u;
+        const t=age*PACE*.8+j*tau/10,u=saturate(1+dt/.56),fall=u*u*u;
         const rad=r*(.9-.52*fall),x=p.x+cos(t)*rad,y=p.y+sin(t)*rad*sy,
               h=(up*r*(1.33+.24*sin(2*t)))*(1-fall),op=saturate(1-dt/.3);
         light(x,y,px*20,flame,.62*op,sy*.5);
@@ -380,7 +408,7 @@ const Splendor = (() => {
     if(!z.tag||z.tag==='歧踪'||z.tag==='辨迹')return;
     const p=project(z,4),r=z.r*px,a=saturate((z.end-game.frame)*.24);
     if(!inside(p,r+px*(z.b?340:80))||a<=0)return;
-    const age=game.frame-z.from+part*20,t=age*.05,tag=z.tag;
+    const age=game.frame-z.from+part*20,t=age*DT*PACE,tag=z.tag;
     if(z.b){channel(z,p,age,a);return}
     if(tag==='月缺'){
       const m=z.flip<=game.frame;
@@ -459,8 +487,8 @@ const Splendor = (() => {
   function unit(a,p,e) {
     const col=spirit[a.f],r=a.w*px,h=lift(a);
     const id=a.id,b={x:p.x,y:p.y+.18*up*r};
-    if(a.hit>0){
-      const v=1-saturate((a.hit-part)/.15);
+    if(Motion.impact(a)>0){
+      const v=1-Motion.impact(a);
       const k=a.ward||a.shield?col:warm;
       const j=seed(id+floor((game.frame+a.hit*20)*.5));
       const impact={x:b.x+(j-.5)*r*.43,y:b.y-.08*r};
@@ -490,7 +518,7 @@ const Splendor = (() => {
       }
     }
     if(a.lastD!=null){
-      const u=(game.frame-a.lastD+part*20)/13;
+      const u=Motion.age(a.lastD)/.65;
       if(u>=0&&u<1){
         cue(a.f,p,0,a.lastD,a.k);
         const w=r*(.22+u*.44),y=p.y-r*u*.44;
@@ -512,8 +540,8 @@ const Splendor = (() => {
         }
       }
     }
-    if(e&&game.frame-e.born<16){
-      const u=saturate((game.frame-e.born+part*20)/16);
+    if(e&&Motion.age(e.born)<.8){
+      const u=saturate(Motion.age(e.born)/.8);
       const q=project(a,h);
       bloom(q,r*.57,col,u);
       if(!lite)for(let j=0;j<5;j++){
@@ -522,8 +550,8 @@ const Splendor = (() => {
         light(x,y,px*7,white,.92*(1-u));
       }
     }
-    if(e?.dash&&game.frame-e.dash.start<9&&game.visible(me,e.dash)){
-      const u=saturate((game.frame-e.dash.start+part*20)/9);
+    if(e?.dash&&Motion.age(e.dash.start)<.45&&game.visible(me,e.dash)){
+      const u=saturate(Motion.age(e.dash.start)/.45);
       const q=project(e.dash,h+a.w*.55),first=at(q,p,u*u);
       for(let j=-1;j<=1;j++){
         const shift=j*r*.18;
@@ -575,7 +603,7 @@ const Splendor = (() => {
     c.save();
     c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
     px=view.sx;sy=sin(tilt);up=cos(tilt);
-    part=min(.049,max(0,lag));time=game.time+part;
+    part=Motion.sub;time=Motion.time;
     const canSee=b=>wide||game.visible(me,b);
     const events=game.fx.length ? game.fx.filter(z=>z.type!==2&&canSee(z)&&
       (z.tx==null||canSee({x:z.tx,y:z.ty}))) : game.fx;
@@ -594,7 +622,7 @@ const Splendor = (() => {
     }
     for(const z of events){
       if(count<1)break;
-      const u=saturate(1-(z.life-part)/z.d);
+      const u=Motion.fx(z);if(u>=1)continue;
       if(z.type===1)attack(z,u);
       else if(z.type===3)collapse(z,u);
       else if(z.type===0){

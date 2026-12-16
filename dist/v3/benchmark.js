@@ -43,8 +43,8 @@ else (()=>{
    if(elapsed>=3000&&dt>0)history.push(dt);
    elapsed+=dt;acc+=Math.min(200,dt);
    if(first&&elapsed>=3000){first=false;Meter.reset()}
-   Meter.frame(now);
-   while(acc>=100){acc-=100;game.tick(0)}
+   Motion.step(dt/1000);Meter.frame(now);
+   while(acc>=200){acc-=200;game.tick(0)}
    render();Meter.end();
    if(now>=clockAt){
     refresh();

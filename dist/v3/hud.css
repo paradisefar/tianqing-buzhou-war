@@ -42,3 +42,19 @@
 @media(max-width:560px){#benchBar{font-size:12px;gap:7px}}
 #panel:has(.benchResult) h2{font-size:clamp(17px,4.6vw,25px);letter-spacing:.08em;white-space:nowrap}
 @media(max-width:470px){.benchResult{gap:5px;font-size:11px}.benchResult strong{font-size:17px}}
+#fieldPointer{position:fixed;left:-2px;top:-2px;width:23px;pointer-events:none;z-index:99999;filter:drop-shadow(1px 1px 2px #000)}
+#pointerFence{position:absolute;right:13px;top:54px;z-index:6;padding:4px 9px;border:1px solid #b69d687a;color:#efdbb4;background:#091919c7;font-size:12px}
+.virtualHover{outline:1px solid #eaca8f!important;filter:brightness(1.25)}
+@media(max-height:650px){#pointerFence{top:40px;font-size:10px}}
+.cards.terrain,.netRoom .cards.terrain{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.cards.terrain button,.netRoom .cards.terrain button{height:clamp(62px,10.5vh,111px);border-radius:2px}
+.cards.terrain button b{position:absolute;inset:auto 0 0;font-size:clamp(12px,1.85vh,18px);padding:9px 1px 5px;text-align:center;background:linear-gradient(transparent,#06100ecc)}
+.cards.terrain canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:fill;opacity:.85}
+.cards.terrain [aria-pressed=true] canvas,.cards.terrain button:hover canvas{opacity:1}
+@media(max-width:550px){.cards.terrain,.netRoom .cards.terrain{gap:4px}.cards.terrain button b{letter-spacing:0;font-size:12px}}
+#panel .cards.terrain canvas{object-fit:cover;opacity:1;filter:saturate(.84) brightness(.83);transition:filter .3s,transform .5s}
+#panel .cards.terrain button:hover canvas,#panel .cards.terrain [aria-pressed=true] canvas{transform:scale(1.08);filter:saturate(1.07) brightness(1.12)}
+#panel .cards.terrain b{background:linear-gradient(transparent,#060e13da);text-shadow:0 1px 6px #000,0 1px 2px #000}
+#panel:has(#model) .dais{position:relative;background:radial-gradient(ellipse at 50% 39%,#36636569,#0d1f23a6 57%,#070d10 98%),linear-gradient(120deg,#49371e,#0a2122 70%);border:1px solid #a3814855;box-shadow:inset 0 0 60px #0007}
+#panel:has(#model) .dais:before{content:"拖动旋转　·　滚轮缩放";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.18em;color:#d5c9ac99;pointer-events:none}
+@media(min-width:920px) and (min-height:620px){#panel #model{height:clamp(285px,42vh,420px)}}

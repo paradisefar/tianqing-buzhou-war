@@ -4,7 +4,7 @@ const {Worker,isMainThread,parentPort}=require('node:worker_threads');
 const here=fs.existsSync(__dirname+'/war.js')?'./':'../dist/v3/';
 const Stream=require(here+'wire.js');
 const Duel=require(here+'authority.js');
-const api='tq32';
+const api='tq33';
 const {WebSocketServer}=require(fs.existsSync(__dirname+'/vendor/ws')?'./vendor/ws':'ws');
 const origin=process.env.TQ_ORIGIN||'https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com';
 const timeout=60000,limit=12;
@@ -97,7 +97,7 @@ else{
  const clients=new Map();
  const server=http.createServer((req,res)=>{
   res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
-  res.end(JSON.stringify({ok:true,version:'3.2',protocol:api}))
+  res.end(JSON.stringify({ok:true,version:'3.3',protocol:api}))
  });
  const wss=new WebSocketServer({noServer:true,maxPayload:32768,perMessageDeflate:{threshold:1024,serverNoContextTakeover:true,clientNoContextTakeover:true}});
  server.on('upgrade',(req,socket,head)=>{
@@ -123,5 +123,5 @@ else{
   else {ws.send(JSON.stringify(msg));if(msg.error||msg.leftRoom)ws.close()}
  });
  setInterval(()=>{for(const ws of clients.values())if(Date.now()-ws.last>24000)ws.terminate()},5000).unref();
- server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('tq32 ready',server.address().port))
+ server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('tq33 ready',server.address().port))
 }

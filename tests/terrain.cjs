@@ -6,7 +6,7 @@ const read=name=>fs.readFileSync(__dirname+'/../dist/v3/'+name+'.js','utf8');
 const source=[read('war'),read('terrain'),'let game,view={x:1400,y:1410,w:1365,h:810,sx:1.26};',
  read('world').split('function worldPos')[0]].join('\n');
 vm.runInNewContext(source+`
- for(let m=0;m<3;m++){
+ for(let m=0;m<maps.length;m++){
   game=new War(0,1,()=>{},32032,m);
   for(const pitch of [.89,.59]){
    tilt=pitch;

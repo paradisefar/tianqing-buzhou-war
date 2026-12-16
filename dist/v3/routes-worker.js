@@ -1,5 +1,5 @@
 'use strict';
-importScripts('war.js?v=320');
+importScripts('war.js?v=330');
 const solver=new Routes();
 let grids;
 self.onmessage=({data:{version,tasks,walkable}})=>{
