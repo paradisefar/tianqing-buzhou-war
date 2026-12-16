@@ -1,5 +1,5 @@
 'use strict';
-// Preflight for EdgeOne Makers. Nothing is downloaded or built in dist/.
+// Preflight for CloudBase and EdgeOne Makers. Nothing is downloaded or built in dist/.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

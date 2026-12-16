@@ -2,7 +2,7 @@
 
 中国神话即时战略游戏。选择娲皇氏、共工氏或帝俊氏，在不周川、昆仑隘、扶桑野争夺据点、经营本营、研习科技。浏览器运行，支持单人对战、教学、观摩和复盘。局域网双人对战由房主单独启动。
 
-**[腾讯云自动部署指南](docs/tencent-cloud.md)** · [v3 源码与美术](dist/v3/) · [旧版 v0.2](dist/v0.2/)
+**[腾讯云自动部署指南（CloudBase / EdgeOne）](docs/tencent-cloud.md)** · [v3 源码与美术](dist/v3/) · [旧版 v0.2](dist/v0.2/)
 
 ## 玩一局
 
@@ -44,7 +44,7 @@ Three.js 的许可文本随 [v3](dist/v3/THREE-LICENSE.txt) 和 [v0.2](dist/v0.2
 
 ## 验证
 
-下列命令在仓库根目录运行，使用 Node.js 内置模块。云端每次构建只执行第一项。
+下列命令在仓库根目录运行，使用 Node.js 内置模块。配置了 `npm run build` 的云端部署执行第一项。CloudBase 选择纯静态发布时，建议在推送前本地执行第一项。
 
 ```sh
 node tests/site.cjs
