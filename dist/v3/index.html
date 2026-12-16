@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a1818">
-<title>天倾 · 山海拓疆 v3</title>
+<title>天倾 · 山海拓疆 v3.1</title>
 <link rel="icon" href="art/7.webp">
 <link rel="preload" href="flood.webp" as="image">
-<link rel="stylesheet" href="art.css">
-<link rel="stylesheet" href="duel.css">
+<link rel="stylesheet" href="art.css?v=310">
+<link rel="stylesheet" href="duel.css?v=310">
+<link rel="stylesheet" href="hud.css?v=310">
+<link rel="stylesheet" href="tactics.css?v=310">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -40,11 +42,12 @@
    <div class="logo"><img src="title.webp" alt="天倾"><span class="stamp">山海</span></div>
    <div class="sub"><b></b>不周之战<b></b></div>
    <div class="homeActions">
-   <button id="begin" class="red">开始对战</button>
+   <button id="begin" class="red">单人对战</button>
+   <button id="online" class="red">联网对战</button>
    <div class="two"><button id="atlas"><svg><use href="#banner"/></svg>山海图录</button><i></i><button class="instructions"><svg><use href="#book"/></svg>战场指南</button></div>
    </div>
  </div>
- <button id="watch">▷　观摩一局</button> <div class="version"><i></i> 山海拓疆 &nbsp; / &nbsp; v3 开发版 <a id="classic" href="../v0.2/">旧版 v0.2</a></div>
+ <button id="watch">▷　观摩一局</button> <div class="version"><i></i> 山海拓疆 &nbsp; / &nbsp; v3.1 开发版 <a id="classic" href="../v0.2/">旧版 v0.2</a></div>
 </div>
 <div id="play" hidden>
  <header class="top">
@@ -75,7 +78,7 @@
    <div id="toast"></div>
    <div id="hint" hidden></div>
    <div id="targetMsg" hidden></div>
-   <div id="zoom"><button id="goMap" title="全图 · N">图</button><button id="jumpHome" title="回营">营</button><button id="zplus" aria-label="放大战场">＋</button><button id="zreset" aria-label="切换远近"><svg><use href="#focus"/></svg></button><button id="zminus" aria-label="缩小战场">−</button></div>
+   <div id="zoom"><button id="lens" aria-label="切换近景视角" title="切换近景视角 · F2" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 8h4l2-3h8l2 3h4v12H2z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="goMap" title="全图 · N">图</button><button id="jumpHome" title="回营">营</button><button id="zplus" aria-label="放大战场">＋</button><button id="zreset" aria-label="切换远近"><svg><use href="#focus"/></svg></button><button id="zminus" aria-label="缩小战场">−</button></div>
    <canvas id="mini" width="432" height="270" hidden></canvas>
    <div id="squads" aria-label="快速编队"><button title="选择或建立一队">1</button><button title="选择或建立二队">2</button><button title="选择或建立三队">3</button><button title="选择或建立四队">4</button><button id="chain" title="连续下达行进指令">连令</button></div>
    <div id="rapid"></div><div id="bigmap" hidden><div class="maphead"><strong id="mapName"></strong><button id="sendMap">点击定位</button><button id="exitMap">关闭 ×</button></div><canvas id="overview" width="1080" height="675"></canvas><div class="mapfoot"><span style="color:#81f7ca">● 灵玉</span>　<span style="color:#f4ae59">● 琥珀</span>　◎ 据点　□ 封石　▭ 视野框</div></div><div id="trainQ"></div>
@@ -91,12 +94,15 @@
 <div id="veil" hidden><article id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></article></div>
 <div id="tip" hidden></div>
 </main>
-<script src="three.js"></script>
-<script src="war.js"></script>
-<script src="sculpture.js"></script>
-<script src="drawing.js"></script>
-<script src="example.js"></script>
-<script src="world.js"></script>
-<script src="tutorial.js"></script>
-<script src="app.js"></script>
-<script src="duel.js"></script></body></html>
+<script src="three.js?v=310"></script>
+<script src="war.js?v=310"></script>
+<script src="sculpture.js?v=310"></script>
+<script src="drawing.js?v=310"></script>
+<script src="example.js?v=310"></script>
+<script src="terrain.js?v=310"></script>
+<script src="legion.js?v=310"></script>
+<script src="splendor.js?v=310"></script>
+<script src="world.js?v=310"></script>
+<script src="tutorial.js?v=310"></script>
+<script src="app.js?v=310"></script>
+<script src="duel.js?v=310"></script></body></html>

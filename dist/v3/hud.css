@@ -1,0 +1,29 @@
+/* Amber trim, cool jade enamel, layered over a transparent battle overlay. */
+#scene .shade{background:linear-gradient(90deg,#040d12c4 0%,#0513168c 24%,transparent 58%),linear-gradient(0deg,#03101bd4,transparent 24%,transparent 84%,#020d1866)}
+#home .homeActions{margin-top:min(6vh,4.7vw);width:84%}
+#home .two{margin-top:4%}
+#online{margin-top:clamp(8px,1.75vh,21px);background:linear-gradient(110deg,#0a302c,#1c655d 48%,#0c3838);box-shadow:0 0 0 1px #0f231f,0 0 0 2px #edc1719c,inset 0 0 24px #030f1555,0 6px 24px #0006;text-shadow:0 2px 5px #051310}
+#online,#begin{font-size:clamp(17px,min(1.54vw,3vh),28px);padding-block:.6em;letter-spacing:.32em;text-indent:.32em}
+#online:hover,#begin:hover{filter:brightness(1.21) saturate(1.1)}
+#home #watch{background:linear-gradient(105deg,#0b1b1fa3,#193a3dab);padding:.55em 1.2em;letter-spacing:.12em}
+#play .top{background:radial-gradient(ellipse at 50% 0,#29504e36,transparent 63%),linear-gradient(180deg,#12292b,#0a181a 70%,#101f1d);box-shadow:inset 0 -3px #081316,inset 0 -4px #bba5703b,0 6px 20px #06151456}
+.top #timer{font-family:Georgia,"Noto Serif CJK SC",serif;font-size:1.15em;letter-spacing:.085em}
+#play #objective{font-family:var(--serif);letter-spacing:.09em;background:linear-gradient(176deg,#0f201fef,#0f24258a);clip-path:polygon(0 0,100% 0,91% 100%,9% 100%);box-shadow:inset 0 -1px #cdac6f6c}
+#squads button,#rapid button,#zoom,#tools4 button{background:linear-gradient(160deg,#132729e8,#061113d9);border-color:#ceb07776;box-shadow:inset 0 0 6px #8de2b80a,0 2px 6px #0003}
+#squads button:hover,#rapid button:hover,#zoom button:hover,#lens[aria-pressed="true"]{background:#27504a;color:#ffedae}
+#zoom{bottom:2%;right:1.1%;border-radius:1px}
+#zoom button{height:clamp(21px,3.55vh,32px)}
+#zoom button+button{border-top:1px solid #d5b87925}
+#zoom svg{stroke-width:1.55}
+#mini{bottom:2%;right:calc(1.1% + 42px);outline:2px solid #061517;box-shadow:0 0 0 3px #c9a25c80,0 6px 14px #01070780}
+#world .field3D{position:absolute;width:100%;height:100%;pointer-events:none;inset:0}
+#world::before{content:'';pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 min(9vw,130px) #060f1944;z-index:1}
+#mini,#zoom,#squads,#rapid{z-index:1}
+#world:has(#bigmap:not([hidden])):before{display:none}
+@media (max-width:680px) or (max-height:560px){#online,#begin{font-size:15px;padding-block:.47em}#home .homeActions{margin-top:4vh}#online{margin-top:9px}#zoom button{height:21px}#play #objective{font-size:11px;letter-spacing:0}}
+@media(orientation:portrait){#online,#begin{font-size:clamp(16px,2.5vh,26px);padding-block:.7em}#home .homeActions{width:95%;margin-top:6vh}#home .two{margin-top:5%}#home #watch{bottom:7.5%;font-size:13px}#play #objective{clip-path:none}}
+#panel:has(#model){width:min(1000px,96vw)}
+#panel .dais{background:radial-gradient(ellipse at 50% 65%,#32706b8a,transparent 68%),linear-gradient(#081717,#18393966 96%);border:1px solid #b9a46d46}
+#panel #spec .codexSkill{color:var(--jade);font-size:1.1em}
+#panel #model{height:clamp(240px,35vh,345px)}
+@media(max-width:680px){#panel #model{height:clamp(160px,25vh,240px)}}

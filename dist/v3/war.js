@@ -87,7 +87,7 @@ for(let f=0;f<3;f++)for(let [n,d,t,h,v,p,r,cd,j,a,pop,armor] of extra[f]){
 }
 jobs.push('突进','防空','重甲','辅战','近攻','截击','空袭','术士','神将');
 recruits.push(13,14,15,16,17,18,19,20,21);
-const skillName=k=>k===0?'采集':k===8?'驻地增程':k===1||k===15?'坚守减伤':[6,7,13,18,19].includes(k)?'疾走提速':'奋战加速';
+const skillName=(k,f=0)=>arts[f*100+k]?.name||'';
 const doctrines=[['息壤','防御台和矿坊附近的地面部众承伤降低 22%','归元','麒麟每秒额外恢复 5 点，治疗范围扩大 35'],['汐行','全图地面移速提升 17%，不受暴晒影响','蜕鳞','鳞爪孵化加快，单次招募只需 59 玉、4 秒'],['追日','飞行单位射程增加 38，视野增加 50','余晖','地面部众在天象期间攻速提升 35%']];
 const research=['锐意','坚甲','精采','远眺','破阵','宗法甲','宗法乙'], techDesc=['部众基础伤害每级提高 12%','部众护甲每级 +1','每次运回的灵玉 +3，琥珀 +2','巫者射程 +23，斥候视野 +55','解锁攻坚巨兽和神将'];
 const techCost=[[80,16,11],[80,16,11],[86,20,13],[100,28,15],[114,35,16],[130,46,19],[130,46,19]];
@@ -174,7 +174,7 @@ class War{
   for(let m of this.ores)this.mines.push({...m,n:0,total:m.left,idx:this.mines.length});
   for(let s=0;s<2;s++){
    let b=s?mirror(this.start):this.start,dir=s?-1:1,side=s?foe:f;
-   const p={s,tree:[],opening:side*5+(seed+s)%5,f:side,jade:335,amber:38,faith:37,hold:0,tech:[0,0,0,0,0,0,0],kills:0,lost:0,harvest:0,gems:0,trained:0,skillUsed:0,actions:0,beacons:[],scouted:[],nextAI:1,nextMarch:[51,31,18][level]+this.rnd()*7,waves:0,plan:Math.floor(this.rnd()*3),warning:0,lastSkill:0,stock:[35,4,52][side],stockMax:[100,5,100][side],on:false,concd:0,shrines:0,links:0,molts:0};
+   const p={s,tree:[],path:-1,perk:-1,steps:0,opening:side*5+(seed+s)%5,f:side,jade:335,amber:38,faith:37,hold:0,tech:[0,0,0,0,0,0,0],kills:0,lost:0,harvest:0,gems:0,trained:0,skillUsed:0,actions:0,beacons:[],scouted:[],nextAI:1,nextMarch:[51,31,18][level]+this.rnd()*7,waves:0,plan:Math.floor(this.rnd()*3),warning:0,lastSkill:0,stock:[35,4,52][side],stockMax:[100,5,100][side],on:false,concd:0,shrines:0,links:0,molts:0};
    this.sides.push(p);p.hq=this.add(s,4,b.x,b.y);
    for(let i=0;i<6;i++){let a=this.add(s,0,b.x+dir*(-117+i%4*35),b.y+dir*(i>=4?108:-122));a.mine=s*10+(i>=4?1:0)}
    for(let [k,x,y] of [[1,175,34],[1,175,-34],[2,120,0],[6,222,0]])this.add(s,k,b.x+x*dir,b.y+y*dir);
@@ -270,7 +270,7 @@ class War{
   }return {n,q,cap:Math.min(110,cap)}
  }
  pickMine(e){
-  const posts=this.own(e.s).filter(a=>[4,11].includes(a.k)&&!a.work);
+  const posts=this.own(e.s).filter(a=>receivesOre(this.sides[e.s],a));
   let score=Infinity,idx=-1;
   for(let m of this.mines){
    if(m.left<=0)continue;
@@ -303,6 +303,10 @@ class War{
   if(f===1&&k===1&&this.sides[s].tech[6]){j=59;sec=4}
   if(f===1&&k===0){j=29;sec=2.8}
   if(f===1&&builds.includes(k))j=Math.ceil(j*.53);
+  const path=this.sides[s].path;
+  if(path===0&&k===0)sec*=.75;
+  if(path===0&&k===11||path===1&&k===9)j-=34;
+  if(path===2&&k===10)a-=16;
   return {k,j,a,sec,pop,left:sec,eggs:f!==1?0:k===1?1:pop>=4?2:1}
  }
  cost(s,id){
@@ -417,6 +421,12 @@ class War{
   let p=this.sides[s];if(p.faith<60)return '需要 60 神力，占点可加快累积';
   if(!this.visible(s,b))return '神通只能落在己方视野内';
   p.faith-=60;p.skillUsed++;
+  if(p.path===2&&p.perk===1){
+   for(const a of this.army(s))if(!a.carrier&&sq(a,b)<=140**2){
+    a.cool=Math.max(0,a.cool-4);shield(this,a,18,60)
+   }
+   area(this,p.hq,b,140,16,'玉契',null,{color:'#ffe8a2'})
+  }
   const z={...coords(b),f:p.f,s,r:140,left:[12,10,6.8][p.f],delay:p.f===2?1.8:0};
   this.rites.push(z);
   if(p.f===1)for(let e of this.people)if(e.s!==s&&!e.structure&&dist(e,z)<=z.r)this.damage(e,37,s);
@@ -455,6 +465,7 @@ class War{
  execute(s,o){
   if(this.over>=0||!o)return '本局已结束';
   let p=this.sides[s],k=o.k,b=o.pos,id=o.id,err='指令无效';
+  if(o.kind==='path')err=adoptPath(this,s,id);
   if(o.kind==='legacy')err=study(this,s,o.id);
   if(o.kind==='reserve'&&p.tree.includes('J3')){p.reserve=((p.reserve||0)+10)%30;err=''}
   if(o.kind==='transfer'&&p.tree.includes('G2B')){
@@ -526,7 +537,7 @@ class War{
   const p=this.sides[e.s],m=this.mines[e.mine];
   if(!m)return;
   if(!e.carrying&&m.left<=0){e.mine=this.pickMine(e);return}
-  let t=e.carrying?nearest(this.people,e,a=>a.s===e.s&&[4,11].includes(a.k)&&a.hp>0&&!a.work)||p.hq:m;
+  let t=e.carrying?nearest(this.people,e,a=>a.s===e.s&&receivesOre(p,a))||p.hq:m;
   if(e.carrying){
    // Aim for the receiving edge facing this mine. Pathing toward the blocked
    // centre made crews take different detours at symmetric spawn points.
@@ -542,6 +553,19 @@ class War{
    let n=p.f===2&&p.on?Math.floor(e.carrying*.8):e.carrying;if(p.f===2&&!p.on&&e.ore)n+=2;
    if(e.store){if(n>=4&&p.stockMax-p.stock>=6){n-=4;p.stock+=6}e.store=false}
    if(e.ore){p.amber+=n;p.gems+=n}else{p.jade+=n;p.harvest+=n}
+   if(p.path===0){
+    if(t.k===11)pathStep(this,p);
+    if(p.perk===0&&t.k!==4)e.sprint=this.frame+80;
+    if(p.perk===1&&t.k===11){
+     p.cargo=((p.cargo||0)+1)%4;
+     if(!p.cargo){
+      p.faith=Math.min(100,p.faith+7);
+      for(const a of this.army(e.s))if(!a.carrier&&sq(a,t)<=150**2)shield(this,a,20,80);
+      area(this,t,t,150,14,'玉契',null,{color:'#82f8c4'});
+      this.ring(t,'#82f8c4',150)
+     }
+    }
+   }
    this.fx.push({type:2,s:e.s,x:e.x,y:e.y-25,c:e.ore?'#ffbb57':'#a5ffe0',text:'+'+n,d:.7,life:.7});
    e.wait=0;e.carrying=0
   }else if(!e.carrying&&e.wait>=1.4+Math.max(0,m.n-(m.ore?2:5))*.91){
@@ -572,6 +596,7 @@ class War{
    }
    if(q.left>0)continue;
    e.q.splice(e.q.indexOf(q),1);
+   if(p.path===2&&q.id!=null)pathStep(this,p);
    if(q.branch){p.tree.push(q.id);this.event(teams[e.f]+' · '+branches[q.id][0]);continue}
    if(q.id!=null){
     p.tech[q.id]++;let t=q.id<5?research[q.id]:doctrines[e.f][(q.id-5)*2];
@@ -611,6 +636,9 @@ class War{
    if(a.k===4&&this.over===-1)this.over=s
   }
  }
+ viaPrism(e,a){
+  return e.relay&&e.prism>this.frame&&a.id>0&&sq(e,e.mirror)<=150**2&&sq(e.mirror,a)<=140**2
+ }
  reach(e){
   const p=this.sides[e.s];return e.range+(e.k===2?23*p.tech[3]:0)+(!ground(e)&&e.f===2&&p.tech[5]?38:0)+(e.k===8&&e.boost>0?53:0)+(e.high&&e.range>80?19:0)
  }
@@ -618,6 +646,7 @@ class War{
   let p=this.sides[e.s],d=dist(e,a);
   e.dir=Math.atan2(a.y-e.y,a.x-e.x);e.face=a.x>e.x?1:-1;e.cd=e.period;e.swing=.21;e.exposed=1.7;
   let damage=e.atk*(e.structure?1:1+p.tech[0]*.12);
+  const via=this.viaPrism(e,a);
   if(e.k===8)damage*=d<85?.35:(a.structure||a.id<0?2.3:1);
   let t=e.trait;
   if(!ground(a)&&[2,14,18].includes(e.k))damage*=e.k===2?1.85:t==='hawk'?2:t==='frost'?1.9:1.5;
@@ -645,7 +674,13 @@ class War{
    if(a.brace>this.frame)damage*=.65;
    if(a.anchor&&a.k===1&&a.f===2&&front(a,e,.643))damage*=.75;
    if(e.echo>this.frame){damage*=1.35;e.echo=0}
-   if(e.prism>this.frame&&dist(a,e.mirror)<=140){damage*=.85;e.prism=0}
+   if(!e.relay&&e.prism>this.frame&&dist(a,e.mirror)<=140){damage*=.85;e.prism=0}
+   if(via){
+    damage*=.85;e.prism=0;e.follow=0;
+    const lens=this.fields.find(z=>z.id===e.id&&z.tag===arts[202].name);
+    if(lens)lens.end=this.frame;
+    this.fx.push({type:1,x:e.x,y:e.y,tx:e.mirror.x,ty:e.mirror.y,srcW:e.w,dstW:e.w,c:paint[e.f],life:.19,d:.19})
+   }
    if(e.eye===a.id&&e.anchor&&viewAngle(a,e,e.anchor)>.785){damage+=25;e.eye=0}
    let turtle=this.people.find(v=>v.s===a.s&&v!==a&&v.cover>this.frame&&v.pool>0&&v.hp>0&&dist(v,a)<100);
    if(turtle){let n=Math.min(turtle.pool,damage*.3);turtle.pool-=n;damage-=n;this.damage(turtle,n,e.s)}
@@ -653,7 +688,7 @@ class War{
    if(a.guard)damage*=.78;
    if(e.k===7&&e.f===1)a.slow=1.1
   }
-  this.fx.push({type:1,trait:t,kind:e.k,x:e.x,y:e.y-e.w*.38,tx:a.x,ty:a.y-(a.w||55)*.35,c:paint[e.f],melee:e.range<62,d:e.range<62?.15:.26,life:e.range<62?.15:.26});
+  this.fx.push({type:1,trait:t,kind:e.k,x:via?e.mirror.x:e.x,y:via?e.mirror.y:e.y,tx:a.x,ty:a.y,srcW:e.w,dstW:a.w||55,srcAir:!ground(e),dstAir:!ground(a),c:paint[e.f],melee:e.range<62,d:e.range<62?.15:.26,life:e.range<62?.15:.26});
   if(e.range>=80&&a.id>0)this.shots.push({end:this.frame+5,id:a.id,n:damage,s:e.s,start:this.frame});
   else this.damage(a,damage,e.s);
   if(['arc','hydra','cleave','bomb','quake','flak','plague','dawn'].includes(t)){
@@ -664,7 +699,7 @@ class War{
     if(sq(v,center)>(t==='hydra'?117:t==='arc'?142:t==='cleave'||t==='quake'?95:72)**2)continue;
     if(t==='plague'){v.dot=4;v.dotD=4;v.dotS=e.s}
     else this.damage(v,t==='arc'?17:t==='hydra'?24:t==='cleave'?16:t==='flak'?12:15,e.s);
-    if(t==='arc'||t==='hydra')this.fx.push({type:1,x:a.x,y:a.y-24,tx:v.x,ty:v.y-27,c:paint[e.f],life:.26,d:.26});
+    if(t==='arc'||t==='hydra')this.fx.push({type:1,x:a.x,y:a.y,tx:v.x,ty:v.y,srcW:a.w||55,dstW:v.w||55,srcAir:!ground(a),dstAir:!ground(v),c:paint[e.f],life:.26,d:.26});
     if(!--limit)break
    }
   }
@@ -703,6 +738,7 @@ class War{
    }
    if(e.wet&&e.f===1)v*=1.12;
    if(e.sprint>this.frame)v*=1.25;
+   else if(this.sides[e.s].path===1&&e.k===6&&!e.hit)v*=1.18;
    if(e.rooted>this.frame||e.boost>0&&e.k===8)v=0;
    if(!e.k&&e.mine>=0){this.gather(e,v);return}
   }
@@ -721,7 +757,7 @@ class War{
    for(const t of this.people){
     if(Math.abs(t.x-e.x)>reach+168||Math.abs(t.y-e.y)>reach+168||e.s===t.s||t.hp<=0||!this.sees(e.s,t)||!ground(t)&&!canAir(e.k))continue;
     let d=dist(e,t)-t.r;
-    if(d>reach+(stuck?0:e.range>65?46:99))continue;
+    if(d>reach+(stuck?0:e.range>65?46:99)&&!this.viaPrism(e,t))continue;
     let score=d+(d>reach?46:0)+(t.id===e.focus?-26:0)+(t.k===0?(e.k===6?-68:12):t.structure?(e.k===8?-110:45):0)-([2,14,18].includes(e.k)&&!ground(t)?95:0);
     if(score<best){a=t;best=score}
    }
@@ -729,7 +765,7 @@ class War{
   e.focus=a?.id||0;
   if(a){
    let gap=dist(e,a);
-   let inRange=gap<=reach+a.r+(a.structure||a.id<0?12:1);
+   let inRange=gap<=reach+a.r+(a.structure||a.id<0?12:1)||this.viaPrism(e,a);
    if(inRange&&reach<70&&ground(e)&&!a.structure&&a.id>0&&ground(a)&&!this.line(e,a,this.walkable[this.free(e)]))inRange=false;
    if(inRange){if(e.cd<=0&&!e.passenger&&!(e.f===0&&e.k===8&&e.boost>0&&!front(e,a,.707,e.facing)))this.fight(e,a)}
    else if(!stuck)this.walk(e,a,v)
@@ -771,7 +807,7 @@ class War{
    if(Math.abs(a.value)>=1)a.owner=a.value>0?0:1;
    else if(a.owner===0&&a.value<=0||a.owner===1&&a.value>=0)a.owner=-1;
    if(old!==a.owner){
-    if(a.owner>=0){let msg=teams[this.sides[a.owner].f]+'占领'+a.title;this.note(-1,msg,'done');this.event(msg)}
+    if(a.owner>=0){if(this.sides[a.owner].path===1)pathStep(this,this.sides[a.owner]);let msg=teams[this.sides[a.owner].f]+'占领'+a.title;this.note(-1,msg,'done');this.event(msg)}
     else this.note(-1,a.title+'已失守','warn')
    }
   }
@@ -847,7 +883,19 @@ class War{
   if(fights.length&&clock>p.lastSkill){for(let e of fights)if(!this.execute(s,{kind:'skill',ids:[e.id]}))break;p.lastSkill=clock+[8,3,1][l]}
   if(lab&&clock>58&&p.jade>180&&p.amber>50){
    let key=p.tree[0]||'WGJ'[p.f]+[1,3,2,1,3,1,2,3,3,3,3,1,2,2,1][p.opening];
-   study(this,s,p.tree.length?key+(threat.length||foe.some(e=>!ground(e))?'A':'B'):key)
+   if(p.path<0){
+    study(this,s,p.tree.length?key+(threat.length||foe.some(e=>!ground(e))?'A':'B'):key)
+   }else{
+    // Threats at the front determine the fork. A second school competes
+    // with reinforcements for resources, under the same rules as a player.
+    const needsAir=foe.some(e=>!ground(e));
+    const fork=threat.length||needsAir?'A':'B';
+    const sideline=p.tree.find(k=>k.length===2&&k!==key)||
+      'WGJ'[p.f]+((+key[1]+(needsAir?1:0))%3+1);
+    for(const id of [key,key+fork,sideline,sideline+(fork==='A'?'B':'A')]){
+     if(!p.tree.includes(id)&&!study(this,s,id))break
+    }
+   }
   }
   if(p.faith>=60&&clock>=(p.magic||0)){
    let center=a.find(e=>foe.filter(t=>isArmy(t)&&sq(e,t)<156**2).length>=2);
@@ -866,6 +914,11 @@ class War{
   if(this.frame%4===1){this.vision();this.auras();for(let m of this.mines)m.n=this.people.filter(e=>e.mine===m.idx).length}
   for(let s=0;s<2;s++){
    let p=this.sides[s];this.income(p);
+   // Old solo recordings never pick a path and retain their original opener.
+   if((cpu&(1<<s))&&(cpu===3||this.sides[1-s].path>=0)){
+    if(p.path<0)adoptPath(this,s,openingPaths[p.opening]);
+    if(pathInfo(this,s).ready)adoptPath(this,s,3+((p.opening+p.plan)%2))
+   }
    if((cpu&(1<<s))&&!p.started){
     if(this.frame%5===1)p.started=opener(this,s,p.opening)||this.time>54||p.lost>0;
     if(!p.started)continue
@@ -908,11 +961,11 @@ const arts={
  },
  "2": {
   "name": "牵星",
-  "target": "敌空",
+  "target": "敌",
   "range": 210,
   "wind": 9,
   "cd": 15,
-  "text": "系住空中目标 3 秒，向施法者方向每秒牵引 26。超过 255 或施法者移动即断",
+  "text": "对空牵引 3 秒，移速 26，施法者移动或相距超过 255 即断。对地减速 2 秒；目标若在辨迹内，再破甲 3 秒。",
   "counter": "退出半径或迫其移动。抬手、丝线绷紧，断线有回弹声"
  },
  "3": {
@@ -930,7 +983,7 @@ const arts={
   "range": 285,
   "wind": 4,
   "cd": 14,
-  "text": "扫过 65° 扇区，显出其中敌方地面部众近 3 秒的残迹，提供 2 秒侦测。只画该扇区内的历史片段",
+  "text": "扫过前方 65°，显出地面敌军近 3 秒残迹。2 秒内可再扫另一方向，补一道半径 90 的侦测。",
   "counter": "假撤再转向，等扫描过去。睁眼、角纹展开，脚印随年龄变淡"
  },
  "7": {
@@ -1074,8 +1127,8 @@ const arts={
   "range": 210,
   "wind": 3,
   "cd": 21,
-  "text": "派出无碰撞幻身沿所选路线跑 5 秒。本体不隐身。幻身受击消失，被侦测时显示空心尾纹",
-  "counter": "用侦察或一次普攻辨真。尾束分离，各自摆动节奏不同"
+  "text": "派出幻尾侦察 5 秒，可再改一次方向。它会引走首个射程内、未锁敌的远程兵一次普攻；侦测者识破幻尾。",
+  "counter": "带侦察兵前行或提前点选真身集火"
  },
  "107": {
   "name": "回音",
@@ -1200,7 +1253,7 @@ const arts={
   "range": 150,
   "wind": 8,
   "cd": 16,
-  "text": "布一道 4 秒棱镜。下一发普攻经镜折转，镜到目标最多 140，第二段攻击力 85%。只能打已识别的合法目标，仅一次命中",
+  "text": "布一道棱镜 4 秒。下一发普攻可经镜折转到镜旁 140 内已识别目标，伤害 85%。射出前可移镜一次。",
   "counter": "退出镜面可达范围。掌心转镜，先显示两段路径"
  },
  "203": {
@@ -1245,7 +1298,7 @@ const arts={
   "range": 155,
   "wind": 5,
   "cd": 15,
-  "text": "选择两段折线路径，总长不超过 155，沿路累积原有冲势，遭遇阻拦提前停下。二段可主动刹停保留冲势 2 秒",
+  "text": "首段突进 95，2 秒内可改向再冲 60；行程累积冲势。研习借道且落在友军近影旁时，二段可改为返影。",
   "counter": "以窄口或前排阻挡。前肢刨地、侧倾转弯、急停甩尾"
  },
  "214": {
@@ -1321,6 +1374,60 @@ const arts={
   "counter": "从背侧近身或打断。三足依次钉地，胸前先黑蚀再透出金线，光束不遮血条"
  }
 };
+// Every recruit has a tactical prompt. Follow-up text is only offered while
+// the simulated unit has a real follow window (not merely on cooldown).
+const techniques={
+ 0:['受袭时先撤回交货。把两名工人派到受伤的防御台旁同时修复。'],
+ 1:['把残血灵巫换到身后。先站在地脉连线上，易位可以送盾。'],
+ 2:['白泽先用辨迹照亮敌阵，牵星对被照出的地面目标再破甲。'],
+ 3:['把治疗区送到前排，再折回照顾身后伤兵。','收回治疗区'],
+ 6:['先扫渡口，再反向扫林带。灵巫可以借侦测破甲。','转向追迹'],
+ 7:['把友军从合围里提走，越过窄口再落地。','指定落点'],
+ 8:['面向据点展开；绕侧敌人切入内圈前收势或转向。','收势或耗印转向'],
+ 13:['先让另一只陆吾破甲，再冲进去，触发返回窗口。','后撤 90'],
+ 14:['瞄准敌机来向。羽刃飞出后横移，让回程扫到另一翼。'],
+ 15:['挡在背靠矿坊的友军旁，集火停止后再回收护甲。','消耗分担量回血'],
+ 16:['先救最危险的友军，第二份留给受击后的玄甲卫。','投出余药'],
+ 17:['沿敌方建筑侧面突进，避开两人的拦截。'],
+ 18:['先给后排标雷，再选前排，让雷光穿过人群。','选另一名导体'],
+ 19:['把石带铺在撤离路线，抵抗天象减速与敌方推移。'],
+ 20:['把水镜放在敌人退路，给夸父留下突进窗口。'],
+ 21:['沿交战线治疗前排，等敌人压上后切换为伤害。','明转暗'],
+ 100:['接近矿坊时留意追踪弹道。投射物飞来后脱壳保货。'],
+ 101:['让双体绕到两翼，赤巫再把踏潮的敌人拉回中间。','循潮返程'],
+ 102:['等赤虬铺好潮痕，在敌阵中心倒灌，引出九声。'],
+ 103:['沿狭窄路口画潮，留一线潮痕给河伯撤军。'],
+ 106:['幻尾先探草木，改向消耗远程敌军的第一击。','改引幻尾'],
+ 107:['对着敌军退路下印，让巴蛇把人留在回音里。'],
+ 108:['瞄准交叉路口。发现侧面有人逼近就收势转移。','收回吐息'],
+ 113:['先用幻尾引开敌方侦察，再沿林带突入矿区。'],
+ 114:['把追猎区钉在敌机下方，接一次对空普攻偷血。'],
+ 115:['残血时用逆鳞撑过爆发，等友军掩护时提前结算撤离。','提前结算并疾行'],
+ 116:['普攻挂上剧毒，趁目标踩着潮痕引爆，留下瘴区。'],
+ 117:['在九声、回音的落点缠住敌人，遇到增援就松开。','松开缠绕'],
+ 118:['扑向即将倒下的目标，击破后及时返回。','击破后返航'],
+ 119:['先让疫毒扩散，再将毒层搬到敌军必经处。'],
+ 120:['面朝敌军施法，把潮痕上的友军送向身后。'],
+ 121:['等赤巫把人拉拢后出手，再移动后续落点追击。','转移落点'],
+ 200:['日辉将尽时储光，再启燃日加速第二轮生产。'],
+ 201:['向敌方后排突进，吸引火力后趁日影仍在返回。','返回日影'],
+ 202:['把镜放在己方斥候前方，折射到普攻射程外的敌人。','转移棱镜'],
+ 203:['对准友军即将穿过的扇区，锁向后可侧移。','锁定朝向'],
+ 206:['先借影到林缘，再走入矿区侦察。被追击时折返。','返回斑影'],
+ 207:['沿山脊划出光路，给曦使棱镜提供前线视野。'],
+ 208:['先封退路，敌人转向时微调落区，让前排拖住目标。','修正落区'],
+ 213:['第一段避开正面，第二段折向脆弱目标，冲够 115 强化下一击。','折向再冲或返影'],
+ 214:['锁定移动的空军，等最近三处星位交叠再引爆。','引爆最近星位'],
+ 215:['把盾先借给折曜突进的日卫，在护盾重生前掩护他。'],
+ 216:['等同伴战技进入冷却再拨时。每个目标 12 秒内只生效一次。'],
+ 217:['先把人推入火径，再折向追上或切过前排。','转向追击'],
+ 218:['先留影，再从侧面绕过敌机，拉开夹角补强普攻。','放弃增伤返航'],
+ 219:['沿撤军路线布火，敌人快到终点时提前引爆。','火径收向终点'],
+ 220:['用外环卡住敌人；对方进入内圈后切换月相。','翻转内外环'],
+ 221:['用月缺和断拍留人，照射聚集的敌军。被绕后时及时收起。','停止引导']
+};
+for(const [id,[combo,again]] of Object.entries(techniques))Object.assign(arts[id],{combo,again});
+const openingPaths=Object.freeze([0,1,2,2,1,1,0,1,2,2,2,0,1,1,2]);
 const openings=[
 ['地脉双矿','P b5 u0 b11 u0 b9 u1 u2'],
 ['陆吾探后','b9 u6 u13 u13 u0 b5 u2'],
@@ -1358,6 +1465,67 @@ function opener(g,s,i){const p=g.sides[s],h=p.hq,near=g.camps[5*s+1],d=s?-1:1; l
   return false
  }
  j=p.cursor||0;while(j<steps.length&&step(steps[j]))j++;p.cursor=j;return j===steps.length}
+// One civic commitment per player. The follow-up is earned by play, not a timer.
+// IDs 0..2 select the route, 3/4 commit to one of its two exclusive rewards.
+const paths=[
+ {name:'凿井',desc:'矿坊少用 34 玉，工人训练时间缩短 25%。',goal:'向矿坊交货 8 趟',total:8,choices:[
+  {name:'行商',desc:'防御台也能收矿。交货给矿坊或防御台的工人疾行 4 秒。'},
+  {name:'泉涌',desc:'每向矿坊交货 4 趟，得 7 神力，周围 150 内友军获 20 点盾，持续 4 秒。'}]},
+ {name:'先登',desc:'兵营少用 34 玉，斥候脱离受击时移速提高 18%。',goal:'占领一座据点',total:1,choices:[
+  {name:'接力',desc:'两种兵在相距 180 内先后施放战技，间隔不超过 3 秒，各减 2 秒冷却并疾行 2 秒。'},
+  {name:'望烽',desc:'在高地、林带或己方据点施放战技，留下 6 秒烽火，侦破伏兵并削弱敌甲。'}]},
+ {name:'问天',desc:'研究所少用 16 珀，基础传承少耗 2 秒。',goal:'完成 2 次研究或传承',total:2,choices:[
+  {name:'并修',desc:'辅修无需矿坊，主修与辅修可各进阶一次。同一条传承仍需二选一。'},
+  {name:'天赐',desc:'施展神通时，范围内友军战技冷却缩短 4 秒，并获 18 点盾，持续 3 秒。'}]}
+];
+function pathInfo(g,s){
+ const p=g.sides[s],total=paths[p.path]?.total||0;
+ const progress=Math.min(total,p.steps||0);
+ return {progress,total,ready:total>0&&progress>=total&&p.perk===-1}
+}
+function pathStep(g,p){
+ const path=paths[p.path];
+ if(path&&p.steps<path.total&&++p.steps===path.total)
+  g.note(p.s,path.name+' · 已达成'+path.goal+'，可选择进阶','done')
+}
+function adoptPath(g,s,id){
+ const p=g.sides[s];
+ if(!Number.isInteger(id)||id<0||id>4)return '无效的路线';
+ if(id<3){
+  if(p.path!==-1)return '开局路线已定';
+  p.path=id;
+  if(id===1&&g.fords.some(a=>a.owner===s))pathStep(g,p);
+ }else{
+  if(p.path<0)return '先选开局路线';
+  if(p.perk!==-1)return '进阶已定';
+  if(!pathInfo(g,s).ready)return '尚需'+paths[p.path].goal;
+  p.perk=id-3
+ }
+ const item=id<3?paths[id]:paths[p.path].choices[p.perk];
+ g.event(teams[p.f]+' · '+item.name);
+ g.note(s,item.name+' · '+item.desc,'done');
+ return ''
+}
+function receivesOre(p,a){
+ return a.hp>0&&!a.work&&(a.k===4||a.k===11||a.k===5&&p.path===0&&p.perk===0)
+}
+function pathCast(g,e){
+ const p=g.sides[e.s],t=g.frame;
+ if(p.path!==1||p.perk<0||!e.k)return;
+ if(p.perk===0){
+  const prev=unitBy(g,p.relay);
+  if(prev&&prev.k!==e.k&&!prev.carrier&&prev.lastD+60>=t&&sq(prev,e)<=180**2){
+   for(let a of [prev,e]){
+    a.cool=Math.max(0,a.cool-2);a.sprint=Math.max(a.sprint||0,t+40);
+    g.ring(a,'#ffdb8a',26)
+   }
+   area(g,e,e,11,16,'疾风',prev,{color:'#ffd582'});
+   p.relay=0
+  }else p.relay=e.id
+ }else if(e.high||e.wood||g.fords.some(a=>a.owner===e.s&&sq(a,e)<115**2)){
+  area(g,e,e,125,120,'望烽',null,{scan:2,color:'#eeb469'})
+ }
+}
 const branches={
  W1:['织土','脉带拓宽至 54，印记延至 6 秒'],W1A:['并蒂','断线后保留印源 5 秒'],W1B:['搬山','负岳二段耗印旋转 45°'],
  W2:['归潮','第二份药保留 6 秒'],W2A:['代偿','玄武二段消耗剩余分担额度治疗自身 25%'],W2B:['续命','换位留 3 秒治疗池'],
@@ -1371,12 +1539,15 @@ const branches={
 };
 function study(g,s,id,preview=false){
  let p=g.sides[s],t=p.tree,adv=id?.length===3,aux=!adv&&!!t.length;
- let [j,a,sec]=adv?[125,40,18]:aux?[110,32,16]:[80,18,12],q={id,branch:true,j,a,sec,left:sec,pop:0};
+ let [j,a,sec]=adv?[125,40,18]:aux?[110,32,16]:[80,18,12];
+ const dual=p.path===2&&p.perk===0;
+ if(p.path===2&&!adv)sec-=2;
+ const q={id,branch:true,j,a,sec,left:sec,pop:0};
  let labs=g.own(s,10).filter(e=>!e.work).sort((a,b)=>a.q.length-b.q.length);
  let err=typeof id!=='string'||!Object.hasOwn(branches,id)||id[0]!=='WGJ'[p.f]?'传承无效':!labs.length?'需要研究所':t.includes(id)?'已完成':
  labs.some(e=>e.q.some(o=>o.branch&&o.id.length===id.length))?'同层在研':
- adv?(t[0]!==id.slice(0,2)?'需要对应主修':t.some(x=>x.length===3)?'进阶互斥':!g.has(s,12)?'需要族建':''):
- aux?(t.filter(x=>x.length===2).length>=2?'辅修已满':!g.has(s,11)?'需要矿坊':''):'';
+ adv?(!(dual?t.includes(id.slice(0,2)):t[0]===id.slice(0,2))?'需要对应主修':t.some(x=>x.length===3&&(!dual||x.slice(0,2)===id.slice(0,2)))?'进阶互斥':!g.has(s,12)?'需要族建':''):
+ aux?(t.filter(x=>x.length===2).length>=2?'辅修已满':!dual&&!g.has(s,11)?'需要矿坊':''):'';
  if(preview)return {...q,err};
  if(err)return err;if(labs[0].q.length>=6)return '队列已满';err=g.pay(s,q);if(!err)labs[0].q.push(q);return err
 }
@@ -1399,6 +1570,7 @@ function area(g,e,a,r,n,tag,b=null,extra={}){
 function shield(g,e,n,t){e.ward=Math.min(e.max*.35,(e.ward||0)+n);e.wardEnd=g.frame+t}
 function legal(g,e,q){
  let {target,range}=arts[codeOf(e)],a=unitBy(g,q.id),p=g.sides[e.s],k=codeOf(e);
+ if(q.auto&&k===2)target='敌空';
  if(k===116&&p.tree.includes('G3'))range+=20;
  if(e.hp<=0||e.carrier||e.stun>0||e.channel>g.frame||e.rooted>g.frame)return false;
  if(target==='点'&&(!point(q.pos)||!g.visible(e.s,q.pos)||dist(e,q.pos)>range))return false;
@@ -1410,28 +1582,68 @@ function legal(g,e,q){
  if(k===117&&a.pop>3||k===116&&(!(a.dot>0)||a.dotS!==e.s||a.dotD!==3.9))return false;
  if(k===216&&(!a.k||[16,21].includes(a.k)||a.channel>g.frame||a.cool<=0||a.reset>g.frame))return false
  }
- if(k===113&&(!within(e,g.trees)||!within(q.pos,g.trees)||!g.line(e,q.pos,g.walkable[0])))return false;
+ if(k===113&&(!g.trees.some(a=>sq(e,a)<a.r**2&&sq(q.pos,a)<a.r**2)||!g.line(e,q.pos,g.walkable[0])))return false;
  if(k===119&&!g.people.some(u=>ground(u)&&u.s!==e.s&&u.dot>0&&u.dotS===e.s&&dist(e,u)<=100))return false;
  if(k===215&&!e.shield||k===200&&e.store)return false;
  return true
+}
+// Report a usable correction without revealing units hidden by fog.
+function explainD(g,e,o){
+ const k=codeOf(e),d=arts[k],p=g.sides[e.s];
+ if(e.stun>0||e.carrier||e.rooted>g.frame)return '受控中，暂时无法施放';
+ if(e.wind||e.channel>g.frame)return '正在施法，可先按 S 停止';
+ if(e.cool>0)return '还需冷却 '+e.cool.toFixed(1)+' 秒';
+ const range=d.range+(k===116&&p.tree.includes('G3')?20:0);
+ if(d.target==='点'){
+  if(!point(o.pos))return '请在地图内选择落点';
+  if(dist(e,o.pos)>range)return '落点过远，请靠近至 '+range+' 以内';
+  if(!g.visible(e.s,o.pos))return '需要落点视野'
+ }
+ if(/^[友敌]/.test(d.target)){
+  const a=unitBy(g,o.target);
+  const labels={友建:'受损的己方建筑',友地:'己方地面部众',友:'其他友军',敌:'敌方部众',敌地:'敌方地面部众',敌空:'敌方空中部众'};
+  if(!a||a===e||a.carrier||!g.sees(e.s,a)||!!a.structure!==(d.target==='友建')||
+    (a.s===e.s)!==d.target.startsWith('友')||d.target.endsWith('地')&&!ground(a)||d.target.endsWith('空')&&ground(a))
+   return '请选中'+labels[d.target];
+  if(dist(e,a)>range)return '目标过远，请靠近至 '+range+' 以内'
+ }
+ return ({
+  0:p.jade<12?'修复需要 12 玉':'仅可修复受损的已完工建筑，每栋至多两人',
+  1:'双方间需有通路，目标最多 3 人口，不能正在施法或部署',
+  7:'请选择不超过 2 人口的地面战士',
+  113:'起点到落点必须在同一片可通行的林地',
+  116:'先普攻给地面目标施加剧毒',
+  117:'目标不能超过 3 人口',
+  119:'靠近带有己方毒素的地面敌人至 100 以内',
+  200:'等待下一趟交货结算储光',
+  215:'护盾耗尽，等待重新生成',
+  216:'选择冷却中的其他兵种，同伴 12 秒内只能拨时一次'
+ })[k]||'当前无法施放'
 }
 function useD(g,s,o){
  let group=g.own(s).filter(e=>!e.structure&&o.ids.includes(e.id));
  if(point(o.pos))group.sort((a,b)=>sq(a,o.pos)-sq(b,o.pos)||a.id-b.id);
  for(let e of group){
  let k=codeOf(e),d=arts[k],b=o.pos,id=o.target;
- if(e.follow>g.frame&&!(e.stun>0)&&!e.carrier)return second(g,e,o);
+ // Legacy replays contain auto-targeted orders with no pointer position.
+ // Explicit orders and games with an opening path use the new timing.
+ const auto=b===undefined&&!g.sides.some(p=>p.path>=0);
+ if(e.follow>g.frame&&!(e.stun>0)&&!e.carrier){
+  if(o.pos!==undefined&&!point(o.pos))return '二段位置无效';
+  return second(g,e,o)
+ }
  if(e.cool>0||e.wind)continue;
  if(b===undefined){
  let ally=d.target.startsWith('友'),t=nearest(g.people,e,u=>u!==e&&u.hp>0&&g.sees(s,u)&&(u.s===s)===ally&&!u.structure&&(!d.target.endsWith('空')||!ground(u))&&(!d.target.endsWith('地')||ground(u)));
  id=t?.id;b=t?polar(e,angle(e,t),Math.min(d.range,dist(e,t))):polar(e,e.dir,d.range)
  }
  if(!point(b))continue;
- let q={pos:coords(b),id,name:d.name,end:g.frame+d.wind};
+ let q={pos:coords(b),id,name:d.name,end:g.frame+d.wind,auto};
  if(!legal(g,e,q))continue;
  e.wind=q;if(d.target!=="自")e.dir=angle(e,b);return ''
  }
- return '战技不可用 · 请检查距离、视野、目标类型或冷却'
+ const caster=group.find(a=>!a.wind&&!(a.cool>0))||group[0];
+ return caster?arts[codeOf(caster)].name+' · '+explainD(g,caster,o):'请先选中己方部众'
 }
 function drop(g,e,b,hurt=false){
  let a=unitBy(g,e.passenger);if(a){a.carrier=0;Object.assign(a,centers[g.snap(b)]);a.route=null;if(hurt)g.damage(a,20,1-e.s)}
@@ -1442,12 +1654,31 @@ function second(g,e,o){
  if(!point(b))b=coords(e);
  switch(k){
  case 3:e.garden=0;break;
+ case 6:{
+  let u=polar(e,angle(e,b),195);
+  area(g,e,u,90,40,arts[k].name,null,{scan:2});
+  e.dir=angle(e,b);break
+ }
+ case 106:
+  if(!z?.ghost||!g.visible(e.s,b)||dist(e,b)>210)return bad;
+  z.ghost=coords(b);break;
+ case 202:
+  if(!z||!(e.prism>t)||!g.visible(e.s,b)||dist(e,b)>150)return bad;
+  e.mirror=coords(b);Object.assign(z,e.mirror);break;
+ case 213:
+  if(e.anchor){
+   if(!g.line(e,e.anchor,g.walkable[0]))return bad;
+   Object.assign(e,e.anchor);e.anchor=null;e.route=null
+  }else{
+   const x=coords(e);e.dir=angle(e,b);slide(g,e,polar(e,e.dir,60));e.run=(e.run||0)+dist(e,x)
+  }
+  break;
  case 7:if(dist(e,b)>155||!g.walkable[0][cell(b)])return bad;drop(g,e,b);break;
  case 8:if(e.mark>t&&p.tree.includes('W1B')){e.facing+=Math.PI/4;e.mark=0;e.noMark=t+160}else e.boost=.45;break;
  case 13:slide(g,e,polar(e,e.dir,-90));break;
  case 15:heal(e,e.pool*.25);e.cover=0;break;
- case 16:if(!a||a===e||a.structure||a.s!==e.s||dist(e,a)>165)return bad;heal(a,a.id===e.bind?12:24);break;
- case 18:{let first=unitBy(g,e.bind);if(!first||!a||a===first||a.structure||!g.sees(e.s,a)||dist(first,a)>165||a.s===e.s&&!(p.tree.includes('W3A')&&a.mark>t))return bad;
+ case 16:if(!a||a===e||a.carrier||a.structure||a.s!==e.s||dist(e,a)>165)return bad;heal(a,a.id===e.bind?12:24);break;
+ case 18:{let first=unitBy(g,e.bind);if(!first||!g.sees(e.s,first)||!a||a===first||a.structure||!g.sees(e.s,a)||dist(first,a)>165||a.s===e.s&&!(p.tree.includes('W3A')&&a.mark>t))return bad;
  for(let u of g.people.filter(u=>u.s!==e.s&&!u.structure&&segment(u,first,a)<17.5).slice(0,4))g.damage(u,32,e.s);area(g,e,first,17,8,'雷',a);break}
  case 21:if(z){z.heal=0;z.harm=10}break;
  case 108:e.boost=0;break;
@@ -1455,10 +1686,10 @@ function second(g,e,o){
  case 117:e.channel=0;break;
  case 121:if(!z||dist(e,b)>240||!g.visible(e.s,b))return bad;Object.assign(z,coords(b));break;
  case 118:if(unitBy(g,e.bind))return bad;
- case 101:case 201:case 206:case 213:case 218:
- if(!e.anchor||ground(e)&&!g.line(e,e.anchor,g.walkable[0]))return bad;Object.assign(e,e.anchor);e.route=null;e.anchor=null;e.eye=0;break;
+ case 101:case 201:case 206:case 218:
+ if(!e.anchor||ground(e)&&!g.line(e,e.anchor,g.walkable[g.free(e)]))return bad;Object.assign(e,e.anchor);e.route=null;e.anchor=null;e.eye=0;break;
  case 203:e.fixed=e.dir;break;
- case 208:if(!z||!g.visible(e.s,b))return bad;if(dist(z,b)>45){if(!p.tree.includes('J3A')||dist(z,b)>75||p.stock<10)return bad;p.stock-=10;z.end+=5;e.channel+=5}Object.assign(z,coords(b));break;
+ case 208:if(!z||!(e.channel>t)||!g.visible(e.s,b))return bad;if(dist(z,b)>45){if(!p.tree.includes('J3A')||dist(z,b)>75||p.stock<10)return bad;p.stock-=10;z.end+=5;e.channel+=5}Object.assign(z,coords(b));break;
  case 214:{let count={};for(let h of e.track.slice(-3))for(let u of g.people)if(u.s!==e.s&&!ground(u)&&dist(h,u)<48&&(count[u.id]||0)<2){g.damage(u,20,e.s);count[u.id]=(count[u.id]||0)+1;g.ring(h,paint[2],48)}break}
  case 217:slide(g,e,polar(e,angle(e,b),60));for(let u of g.people)if(u.s!==e.s&&ground(u)&&!u.structure&&dist(u,e)<65)g.damage(u,24,e.s);break;
  case 219:if(z){z.end=t;for(let u of g.people)if(u.s!==e.s&&!u.structure&&ground(u)&&dist(u,z.b)<58)g.damage(u,18,e.s)}break;
@@ -1475,13 +1706,19 @@ function commit(g,e,q){
  back=(u,n)=>{u.anchor=coords(u);u.follow=t+n};
  e.cool=d.cd+DT;e.swing=.24;e.commits=(e.commits||0)+1;e.lastD=t;if(d.target!=="自")e.dir=dir;
  if(e.k===2)e.boost=3;
- g.ring(e,paint[e.f],46);g.event(names[e.f][e.k]+' · '+d.name);
+ g.ring(e,paint[e.f],46);g.event(names[e.f][e.k]+' · '+d.name);pathCast(g,e);
  switch(k){
  case 0:p.jade-=12;e.channel=t+60;e.bind=a.id;break;
  case 1:{let saved=e.mark>t;Object.assign(e,coords(a));Object.assign(a,x);a.shift=e.shift=t;a.route=e.route=null;e.brace=t+40;if(saved){shield(g,a,24,60);e.mark=0;e.noMark=t+160}if(has('W2B'))field(x,65,60,{heal:6});g.ring(a,paint[0]);break}
- case 2:e.tether=t+60;e.bind=a.id;e.origin=x;break;
+ case 2:
+  if(ground(a)){
+   a.slow=Math.max(2,a.slow||0);
+   if(g.fields.some(z=>z.tag===arts[6].name&&z.s===s&&contains(z,a)))a.rent=Math.max(3,a.rent||0);
+   field(a,15,12,{},x)
+  }else{e.tether=t+60;e.bind=a.id;e.origin=x}
+  break;
  case 3:e.garden=b;again(120);field(b,112+35*p.tech[6],120,{heal:4+5*p.tech[6]});break;
- case 6:for(let j=-2;j<=2;j++)field(polar(e,dir+j*.21,198),85,40,{scan:2});
+ case 6:if(!q.auto)again(40);for(let j=-2;j<=2;j++)field(polar(e,dir+j*.21,198),85,40,{scan:2});
  for(let u of land)for(let h of u.history||[])if(t-h.t<=(has('W3')?100:60)&&dist(e,h)<285&&front(e,h,.843,dir))area(g,e,h,6,45,'',{x:h.x,y:h.y},{private:true});break;
  case 7:e.passenger=a.id;a.carrier=e.id;again(50);break;
  case 8:e.boost=8;e.facing=dir;again(160);break;
@@ -1499,7 +1736,7 @@ function commit(g,e,q){
  for(let u of mate?[e,mate]:[e]){let src=coords(u);if(has('G1A'))back(u,40);slide(g,u,mate?polar(b,dir+Math.PI/2,u===e?45:-45):b);u.cool=13+DT;tide(src,u,28,80)}break}
  case 102:for(let u of land)if(dist(b,u)<=80){hit(u,18);if(onTide(g,s,u)&&!(u.paved>t))slide(g,u,polar(u,angle(u,b),Math.min(42,dist(u,b))))}field(b,80,10);break;
  case 103:{let h={...e};slide(g,h,end);tide(x,h,31);for(let u of land)if(segment(u,x,h)<31)hit(u,28);break}
- case 106:field(e,17,100,{ghost:b});break;
+ case 106:if(q.auto)field(e,17,100,{ghost:b});else{field(e,80,100,{ghost:b,scan:1});again(100)}break;
  case 107:field(a,88,60);break;
  case 108:e.boost=6;again(120);for(let i=-1;i<=1;i++)field(x,23,11+i*10,{},polar(e,dir+i*.26,255));break;
  case 113:slide(g,e,b);e.exposed=-1.5;if(has('G3A'))tide(e,e,45);break;
@@ -1513,12 +1750,16 @@ function commit(g,e,q){
  case 121:field(b,87,33);again(32);break;
  case 200:e.store=true;break;
  case 201:back(e,has('J2')?80:60);slide(g,e,end);break;
- case 202:e.prism=t+80;e.mirror=b;field(b,16,80);break;
- case 203:e.drum=t+100;e.fixed=null;again(100);for(let u of g.own(s).filter(u=>u!==e&&!u.structure&&front(e,u,.5)&&dist(e,u)<160).slice(0,6))u.echo=t+100;break;
+ case 202:e.prism=t+80;e.mirror=b;e.relay=!q.auto;field(b,16,80);if(!q.auto)again(80);break;
+ case 203:e.drum=t+100;e.fixed=null;e.chorus=[];again(100);
+ if(q.auto){
+  for(let u of g.own(s).filter(u=>u!==e&&!u.structure&&front(e,u,.5)&&dist(e,u)<160).slice(0,6))u.echo=t+100;
+  e.chorus=null
+ }break;
  case 206:slide(g,e,b);back(e,has('J2')?100:80);field(e,125,5,{scan:2});break;
  case 207:slide(g,e,end);field(x,32,60,{},end);for(let i=0;i<6;i++)area(g,e,polar(x,dir,20+i*40),33,60,'',null,{scan:1});for(let u of foes.filter(u=>segment(u,x,end)<32.5).slice(0,6))hit(u,14);break;
  case 208:e.channel=t+25;again(25);field(b,65,25);break;
- case 213:slide(g,e,end);e.run=(e.run||0)+dist(e,x);if(has('J2A')){let v=g.own(s).find(u=>u.anchor&&dist(u.anchor,e)<75);if(v){e.anchor=coords(v.anchor);again(40)}}break;
+ case 213:if(!q.auto)again(40);slide(g,e,q.auto?end:polar(e,dir,95));e.run=(e.run||0)+dist(e,x);if(has('J2A')){let v=g.own(s).find(u=>u.anchor&&dist(u.anchor,e)<75);if(v){e.anchor=coords(v.anchor);again(40)}}break;
  case 214:e.bind=a.id;e.track=[coords(a)];again(60);break;
  case 215:{let n=Math.min(35,e.shield);e.shield-=n;shield(g,a,n,80);e.loan={id:a.id,n,end:t+80};break}
  case 216:a.cool=Math.max(0,a.cool-4);a.reset=t+240;break;
@@ -1546,6 +1787,7 @@ function stepD(g){
  else if(t>=e.wind.end){let q=e.wind;e.wind=null;if(legal(g,e,q))commit(g,e,q);else g.note(e.s,'战技中断 · 目标已失效','warn')}
  }
  if(e.stun>0)e.channel=0;
+ if((k===208||k===221||k===117)&&e.follow&&!(e.channel>t))e.follow=0;
  let a=unitBy(g,e.bind);
  if(e.channel>t){
  if(k===0){if(!a||dist(e,a)>90)e.channel=0;else heal(a,1.5)}
@@ -1554,6 +1796,13 @@ function stepD(g){
  if(e.tether>t&&a){if(dist(e,a)>255||dist(e,e.origin)>2)e.tether=0;else slide(g,a,polar(a,angle(a,e),1.3))}
  if(k===115&&e.debt>0&&t>=e.defer){let n=e.debt/Math.max(1,e.defer+80-t);e.debt-=n;g.damage(e,n,1-e.s)}
  if(e.loan&&t>=e.loan.end){let u=unitBy(g,e.loan.id);if(u){let n=Math.min(u.ward||0,e.loan.n);e.shield=Math.min(49,e.shield+n);u.ward-=n}e.loan=null}
+ if(k===203&&e.drum>t&&e.chorus?.length<6){
+  for(const u of g.people){
+   if(e.chorus.length===6)break;
+   if(u.s!==e.s||u===e||u.carrier||u.hp<=0||!isArmy(u)||e.chorus.includes(u.id))continue;
+   if(sq(e,u)<160**2&&front(e,u,.5,e.fixed??e.dir)){u.echo=e.drum;e.chorus.push(u.id)}
+  }
+ }
  if(k===214&&e.follow>t&&t%10===0&&a&&g.sees(e.s,a))e.track.push(coords(a));
  if(e.follow&&e.follow<=t){if(k===18&&a)g.damage(a,18,e.s);if(e.passenger)drop(g,e,e);e.follow=0;e.anchor=null;e.garden=null}
  if(k===218&&e.anchorEnd<=t)e.anchor=null;
@@ -1565,10 +1814,26 @@ function stepD(g){
  }
  for(let z of g.fields){
  let caster=unitBy(g,z.id),age=t-z.from,last=z.end===t;
- if(z.ghost){let h=polar(z,angle(z,z.ghost),Math.min(4,dist(z,z.ghost)));Object.assign(z,h)}
- if((z.tag==='甘霖移庭'&&!caster?.garden)||(['日食','九声','校晷','九曲'].includes(z.tag)&&(!caster||caster.stun>0||z.tag==='日食'&&!(caster.channel>=t)||z.tag==='九曲'&&caster.boost<=0))){z.end=t;continue}
+ if(z.ghost){
+  let h=polar(z,angle(z,z.ghost),Math.min(4,dist(z,z.ghost)));Object.assign(z,h);
+  // A phantom redirects one uncommitted basic shot, but detector vision defeats it.
+  let enemy=1-z.s;
+  if(z.scan&&g.visible(enemy,z)&&!g.sides[enemy].beacons.some(b=>b.detect&&sq(z,b)<b.r*b.r)){
+   let bait=nearest(g.people,z,u=>u.s===enemy&&u.range>=80&&u.hp>0&&!u.structure&&!u.focus&&!u.lock&&!u.wind&&!u.carrier&&u.mode!=='move'&&!(u.stun>0)&&!(u.channel>t)&&u.cd<=0&&sq(z,u)<g.reach(u)**2);
+   if(bait){
+    bait.cd=bait.period;bait.swing=.21;bait.dir=angle(bait,z);z.end=t;
+    if(caster)caster.follow=0;
+    g.fx.push({type:1,x:bait.x,y:bait.y,tx:z.x,ty:z.y,srcW:bait.w,dstW:34,srcAir:!ground(bait),c:paint[bait.f],life:.26,d:.26});
+    g.ring(z,'#a8e7ef');continue
+   }
+  }
+ }
+ if((z.tag==='甘霖移庭'&&!caster?.garden)||(['日食','九声','校晷','九曲'].includes(z.tag)&&(!caster||caster.stun>0||(z.tag==='日食'||z.tag==='校晷')&&!(caster.channel>=t)||z.tag==='九曲'&&caster.boost<=0))){z.end=t;continue}
  if(z.tag==='迴翎'&&last&&caster)Object.assign(z,coords(caster));
  if(z.tag==='校晷'&&last&&caster){let u=nearest(g.people,z,u=>u.s!==z.s&&u.hp>0&&ground(u)&&dist(u,z)<65);if(u)g.fight(caster,u)}
+ if(z.tag==='望烽'&&age%4===0){
+  for(let u of g.people)if(u.hp>0&&!u.structure&&u.s!==z.s&&!u.carrier&&contains(z,u))u.rent=Math.max(u.rent||0,.25)
+ }
  if(!z.harm&&!z.heal&&!['填隙','月缺','日食','九声'].includes(z.tag)&&!last)continue;
  for(let u of g.people){
  if(!u.hp||u.structure||u.carrier||!contains(z,u))continue;
@@ -1588,4 +1853,4 @@ function stepD(g){
  for(let q of g.shots)if(q.end===t){let u=unitBy(g,q.id);if(u){if(u.shell>=q.start)u.shell=-1;else g.damage(u,q.n,q.s)}}
  g.shots=g.shots.filter(q=>q.end>t)
 }
-if(typeof module!=='undefined')Object.assign(module.exports,{arts,branches,openings,study,opener,stepD,codeOf});
+if(typeof module!=='undefined')Object.assign(module.exports,{paths,pathInfo,openingPaths,arts,branches,openings,study,opener,stepD,codeOf});

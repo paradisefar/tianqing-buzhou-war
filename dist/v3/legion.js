@@ -1,0 +1,347 @@
+'use strict';
+// The simulation owns transforms. The GPU receives an affine bone palette and a
+// single batch per (faction, unit, LOD), including a matching shadow pass.
+function forgeMaterial(T) {
+ return new T.MeshStandardMaterial({vertexColors:true, roughness:.55, metalness:.08, side:T.DoubleSide});
+}
+
+function rigShader(material, palette, size, depth) {
+ material.customProgramCacheKey=()=>depth?'tq-depth-31':'tq-silk-31';
+ material.onBeforeCompile = shader=>{
+  Object.assign(shader.uniforms,{jointAtlas:palette,atlasStep:size});
+  const header=`
+    uniform highp sampler2D jointAtlas;
+    uniform vec2 atlasStep;
+    attribute vec4 surface;
+    attribute vec4 company;
+    varying vec4 finish;
+    varying vec3 rest;
+    varying vec2 lighting;
+    vec4 rowX, rowY, rowZ;
+    void skeleton(){
+      float index=company.x+surface.x;
+      vec2 coord=(vec2(mod(index,256.)*3.,floor(index/256.))+.5)*atlasStep;
+      rowX=texture2D(jointAtlas,coord);
+      rowY=texture2D(jointAtlas,coord+vec2(atlasStep.x,0.));
+      rowZ=texture2D(jointAtlas,coord+vec2(atlasStep.x*2.,0.));
+      finish=vec4(surface.yzw,company.z);
+      lighting=vec2(company.w,company.y);
+      rest=position;
+    }
+    vec3 sculpt(vec3 p,float weight){
+      vec4 v=vec4(p,weight);
+      return vec3(dot(rowX,v),dot(rowZ,v),dot(rowY,v));
+    }
+  `;
+  shader.vertexShader=header+shader.vertexShader
+    .replace('void main() {','void main() {\n skeleton();')
+    .replace('#include <beginnormal_vertex>','vec3 objectNormal=sculpt(normal,0.);')
+    .replace('#include <begin_vertex>','vec3 transformed=sculpt(position,1.); transformed.y=min(company.y,transformed.y);');
+  if(depth)return;
+  shader.fragmentShader='varying vec4 finish; varying vec3 rest; varying vec2 lighting;\n'+shader.fragmentShader
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=finish.x;')
+   .replace('#include <metalnessmap_fragment>','float metalnessFactor=finish.y;')
+   .replace('#include <color_fragment>',`
+     #include <color_fragment>
+     // Dye grain follows the rest mesh. Filter the weave at distance.
+     float sharp=1.-smoothstep(.38,2.,length(fwidth(rest)));
+     float thread=sin(rest.z*7.+rest.y*2.)*sin((rest.x-rest.y)*4.6);
+     vec2 q=rest.xy+vec2(rest.z*.34,rest.z);
+     vec2 lattice=abs(fract(vec2(q.x-q.y,q.x+q.y)*.17)-.5);
+     float embossed=1.-smoothstep(.027,.09,abs(max(lattice.x,lattice.y)-.32));
+     float wash=sin(rest.z*.39+1.6*sin(rest.x*.21+rest.y*.34));
+     diffuseColor.rgb*=1.+.11*wash+.16*thread*sharp;
+     diffuseColor.rgb+=vec3(.023,.015,.009)*embossed*sharp*(1.-finish.y);
+   `)
+   .replace('#include <opaque_fragment>',`
+     float rim=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
+     vec3 signal=finish.w<0.?vec3(1.,.17,.06):vec3(.17,1.,.73);
+     // Soft sky and earth reflections in the polished inlays.
+     vec3 ref=reflect(-normalize(vViewPosition),normal);
+     float sky=smoothstep(-.33,.35,ref.y);
+     float glint=pow(max(0.,dot(ref,normalize(vec3(-.42,.65,.43)))),12.);
+     vec3 ambient=mix(vec3(.16,.1,.066),vec3(.57,.63,.7),sky)+vec3(.95,.83,.6)*glint;
+     outgoingLight+=diffuseColor.rgb*(finish.z*.42+finish.y*ambient);
+     outgoingLight+=.027*finish.y*ambient;
+     outgoingLight+=vec3(.54,.76,.95)*rim*(.1+.13*finish.y);
+     outgoingLight+=signal*(.025+rim*.33)*abs(finish.w)+lighting.x*vec3(.42,.25,.12);
+     #include <opaque_fragment>
+   `);
+ };
+}
+
+// Bake small crevices and overhangs in the rest pose once per mesh.
+// The sampling grid uses material-independent occupancy so seams stay clean.
+const reliefCache=new WeakMap();
+function recess(m){
+ if(reliefCache.has(m))return reliefCache.get(m);
+ const {verts,rig,normals}=m,mask=new Float32Array(rig.length).fill(1);
+ if(m.lod>1||!normals)return mask;
+ const bind=Pavilion.animate(m,0,0,0,0,0,0);
+ const grid=new Uint8Array(64*64*64),bindXYZ=new Float32Array(verts.length);
+ const cell=(x,y,z)=>(x&63)|((y&63)<<6)|((z&63)<<12);
+ for(let j=0,i=0;j<rig.length;j++,i+=3){
+  let r=bind[rig[j]];
+  for(let d=0;d<3;d++){
+   const k=d*4;
+   bindXYZ[i+d]=(verts[i]*r[k]+verts[i+1]*r[k+1]+verts[i+2]*r[k+2]+r[k+3])*.48+96;
+  }
+  grid[cell(bindXYZ[i],bindXYZ[i+1],bindXYZ[i+2])]=1;
+ }
+ for(let j=0,i=0;j<rig.length;j++,i+=3){
+  const r=bind[rig[j]];
+  const x=normals[i],y=normals[i+1],z=normals[i+2];
+  const a=x*r[0]+y*r[1]+z*r[2],b=x*r[4]+y*r[5]+z*r[6],h=x*r[8]+y*r[9]+z*r[10];
+  const X=bindXYZ[i]+1.6*a,Y=bindXYZ[i+1]+1.6*b,Z=bindXYZ[i+2]+1.6*h;
+  let count=grid[cell(X,Y,Z)]*2+grid[cell(X,Y,Z+1)]+grid[cell(X,Y,Z+2)];
+  count+=grid[cell(X+1,Y,Z)]+grid[cell(X-1,Y,Z)]+grid[cell(X,Y+1,Z)]+grid[cell(X,Y-1,Z)];
+  mask[j]=Math.max(.43,1.-.064*count-.15*Math.max(0,-h));
+ }
+ reliefCache.set(m,mask);return mask
+}
+
+// Index by both authored vertex and material, preserving sharp edge seams.
+function legionGeometry(T,m,f){
+ const palette=Pavilion.paints[f].map(rgb=>new T.Color(...rgb.map(n=>n/255)).convertSRGBToLinear());
+ const xyz=[],normals=[],pigment=[],surface=[],indices=[],lookup=new Map();
+ const {faces,verts,rig}=m,occlusion=recess(m);
+ for(let i=0;i<faces.length;i+=4){
+  const ink=faces[i+3],color=palette[ink];
+  const metal=ink===3||ink===14||ink===15||ink===16||ink===17||ink===22;
+  const glow=ink===7||ink===21||ink===23;
+  const rough=metal?(ink===15?.21:.34):glow||ink===19?.27:ink===8?.52:.72;
+  // Swap B and C once when converting authoring Z-up to the Y-up world.
+  for(let j=0;j<3;j++){
+   const a=faces[i+(j===0?0:3-j)],key=a*64+ink;
+   let v=lookup.get(key);
+   if(v===undefined){
+    v=xyz.length/3;lookup.set(key,v);
+    xyz.push(verts[a],verts[a+1],verts[a+2]);
+    if(m.normals)normals.push(m.normals[a],m.normals[a+1],m.normals[a+2]);
+    const ao=glow?1:occlusion[a/3];pigment.push(color.r*ao,color.g*ao,color.b*ao);
+    surface.push(rig[a/3],rough,metal?.62:.03,glow?1:0);
+   }
+   indices.push(v);
+  }
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(pigment,3));
+ g.setAttribute('surface',new T.Float32BufferAttribute(surface,4));
+ g.setIndex(indices);
+ if(normals.length)g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+ else g.computeVertexNormals();
+ return g;
+}
+
+// Interpolate only the presentation. Orders, visibility, combat, selection
+// tests and replays keep using authoritative 20 Hz coordinates.
+const smoothTracks=new WeakMap();
+function smoothPosition(u){return smoothTracks.get(u)?.shown||u}
+function followPose(u,now){
+ let v=smoothTracks.get(u);
+ if(!v||game.frame<v.frame||game.frame-v.frame>6||Math.hypot(v.x-u.x,v.y-u.y)>56||dialog){
+  v={x:u.x,y:u.y,yaw:u.dir||0,frame:game.frame,shown:{x:u.x,y:u.y,dir:u.dir||0},at:now,ms:0};
+  smoothTracks.set(u,v);
+ }else if(game.frame!==v.frame){
+  v.x0=v.shown.x;v.y0=v.shown.y;v.yaw0=v.shown.dir;
+  v.x=u.x;v.y=u.y;v.yaw=u.dir||0;
+  v.ms=Math.min(118,(game.frame-v.frame)*DT*1000/rate);
+  v.at=now;v.frame=game.frame;
+ }
+ if(v.ms>0){
+  let t=Math.min(1,(now-v.at)/v.ms);
+  v.shown.x=v.x0+(v.x-v.x0)*t;v.shown.y=v.y0+(v.y-v.y0)*t;
+  let angle=v.yaw-v.yaw0;
+  v.shown.dir=v.yaw0+Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,t*1.5)
+ }
+ return v.shown
+}
+
+function createLegion(T,scene,material){
+ const palette={value:null},step={value:new T.Vector2()}, transform=new T.Matrix4();
+ const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
+ rigShader(material,palette,step,false);rigShader(depth,palette,step,true);
+ const batches=new Map(),counts=[0,0,0];
+ let rows=0,occupied=0,atlas,frame=0,stat={},now=0,sim=-1,tickAt=0;
+ function reserve(bones){
+  if(bones<=rows*256)return;
+  rows=Math.max(2,rows*2,Math.ceil(bones/256));
+  let next=new Float32Array(768*rows*4);
+  if(atlas){next.set(atlas);palette.value.dispose()}
+  atlas=next;
+  palette.value=new T.DataTexture(atlas,768,rows,T.RGBAFormat,T.FloatType);
+  step.value.set(1/768,1/rows);
+ }
+ reserve(1);
+ const shadeCanvas=document.createElement('canvas');shadeCanvas.width=shadeCanvas.height=64;
+ const ctx=shadeCanvas.getContext('2d'),shade=ctx.createRadialGradient(32,32,2,32,32,32);
+ shade.addColorStop(0,'rgba(12,9,7,.72)');shade.addColorStop(.52,'rgba(13,11,6,.33)');shade.addColorStop(1,'rgba(10,8,5,0)');
+ ctx.fillStyle=shade;ctx.fillRect(0,0,64,64);
+ const contacts=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),
+  new T.MeshBasicMaterial({map:new T.CanvasTexture(shadeCanvas),transparent:true,depthWrite:false}),768);
+ const cargo=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial(),768);
+ for(const object of [contacts,cargo]){object.frustumCulled=false;object.count=0;scene.add(object)}
+ function batchFor(f,k,lod){
+  let key=f*1000+k*3+lod,group=batches.get(key);
+  if(!group){
+   let model=Pavilion.make(f,k,lod),geometry=legionGeometry(T,model,f);
+   group={geometry,model,last:frame,capacity:0,obj:null};batches.set(key,group);
+  }
+  group.last=frame;
+  let n=group.obj?.count||0;
+  if(n===group.capacity){
+   const old=group.obj;
+   group.capacity=Math.max(8,n*2);
+   const obj=new T.InstancedMesh(group.geometry,material,group.capacity);
+   const attr=new T.InstancedBufferAttribute(new Float32Array(group.capacity*4),4).setUsage(T.DynamicDrawUsage);
+   if(old){
+    obj.instanceMatrix.array.set(old.instanceMatrix.array);
+    attr.array.set(group.geometry.attributes.company.array);
+    scene.remove(old);old.dispose()
+   }
+   group.geometry.setAttribute('company',attr);
+   obj.count=n;obj.castShadow=true;obj.receiveShadow=true;obj.frustumCulled=false;
+   obj.instanceMatrix.setUsage(T.DynamicDrawUsage);
+   obj.customDepthMaterial=depth;group.obj=obj;scene.add(obj);
+  }
+  return group;
+ }
+ function begin(){
+  counts.fill(0);occupied=0;frame++;now=performance.now();
+  if(sim!==game.frame){tickAt=now;sim=game.frame}
+  for(let {obj} of batches.values())obj.count=0;
+  contacts.count=cargo.count=0;
+ }
+ const amber=new T.Color(0xffab29),jade=new T.Color(0x6affdc);
+ function add(a,fall=0){
+  let p=project(a,lift(a)),pixels=a.w*view.sx;
+  const margin=pixels*1.8+36;
+  if(p.x < -margin||p.x>view.w+margin||p.y< -margin||p.y>view.h+margin)return;
+  const picked=chosen.includes(a),n=counts[0]+counts[1]+counts[2];
+  let lod=low?(pixels>45&&n<50?1:2):
+    pixels>=(a.structure?100:picked?42:58)&&n<72?0:(pixels<22||n>145?2:1);
+  counts[lod]++;
+  const {model:m,obj:o}=batchFor(a.f,a.k,lod);
+  let t=game.time+(dialog?0:Math.min(DT,(now-tickAt)*rate*.001)),wind=a.wind?.end>game.frame;
+  const pos=a.structure||fall?a:followPose(a,now);
+  let sw=wind?.85:a.swing>0?Math.sin(Math.PI*a.swing/.24):!a.k&&a.wait>0?.36+.3*Math.sin(t*10):0;
+  const pose=Pavilion.animate(m,t*(a.walking?10:ground(a)?2.2:7)+(a.id||1),pos.dir||0,+!!a.walking,sw,fall,0,null,wind?1:Math.max(0,1-(game.frame-(a.lastD??-90))/10));
+  reserve(occupied+pose.length);
+  let i=o.count++,j=occupied*12;
+  for(let bone of pose){atlas.set(bone,j);j+=12}
+  const cap=a.work?6+73*(1-a.work/kinds[a.f][a.k][6]):999;
+  const lit=a.s!==me?-.47:picked?.67:0;
+  o.geometry.attributes.company.setXYZW(i,occupied,cap,lit,Math.min(1,(a.hit||0)*6));
+  occupied+=pose.length;
+  const scale=a.w/(a.structure?65:60),z=heightAt(pos.x,pos.y);
+  transform.makeScale(scale,scale,scale).setPosition(pos.x,z+lift(a)*(1-fall)+1,pos.y);
+  o.setMatrixAt(i,transform);
+  if(contacts.count<768){
+   let r=a.w*(a.structure?1.46:.95);
+   contacts.setMatrixAt(contacts.count++,transform.makeScale(r,1,r*.78).setPosition(pos.x,z+1.7,pos.y));
+  }
+  if(!a.k&&a.carrying&&cargo.count<768){
+   cargo.setColorAt(cargo.count,a.ore?amber:jade);
+   cargo.setMatrixAt(cargo.count++,transform.makeScale(4,5,4).setPosition(pos.x-scale*10*Math.cos(pos.dir),z+41*scale,pos.y-scale*10*Math.sin(pos.dir)));
+  }
+ }
+ function finish(){
+  let calls=0,triangles=0;
+  for(let [id,{obj,geometry,last}] of batches){
+   obj.visible=!!obj.count;
+   if(!obj.visible){
+    if(frame-last>250){scene.remove(obj);obj.dispose();geometry.dispose();batches.delete(id)}
+    continue
+   }
+   calls++;triangles+=obj.count*geometry.index.count/3;
+   obj.instanceMatrix.needsUpdate=true;
+   geometry.attributes.company.needsUpdate=true;
+  }
+  if(occupied)palette.value.needsUpdate=true;
+  for(let o of [contacts,cargo]){o.visible=!!o.count;if(o.count)o.instanceMatrix.needsUpdate=true}
+  if(cargo.count)cargo.instanceColor.needsUpdate=true;
+  stat={calls,triangles,bones:occupied,levels:[...counts],uploadBytes:atlas.byteLength};
+ }
+ return {begin,add,finish,get stat(){return stat},dispose(){palette.value.dispose();depth.dispose()}};
+}
+
+// The codex shares the battle meshes and shaders. A small studio viewport
+// provides a closer look at surface finishes and joint animation.
+let studio;
+function archiveModel(ctx,actor,state){
+ if(studio===false)return false;
+ if(!studio){
+  try{studio=buildStudio(THREE)}catch(e){console.warn('图录使用兼容绘制',e);studio=false;return false}
+ }
+ studio.show(ctx,actor,state);
+ return true;
+}
+function buildStudio(T){
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+ if(!renderer.capabilities.floatVertexTextures){renderer.dispose();throw Error('缺少骨骼纹理支持')}
+ renderer.setSize(560,530,false);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(-65,65,61.5,-61.5,1,600);
+ const bronze=new T.MeshStandardMaterial({color:0x46392e,metalness:.48,roughness:.37});
+ const jade=new T.MeshStandardMaterial({color:0x163538,metalness:.28,roughness:.33});
+ const brass=new T.MeshStandardMaterial({color:0xd8ae67,metalness:.5,roughness:.26,emissive:0x3b2103});
+ const table=new T.Group();
+ function piece(geo,mat,y){
+  let obj=new T.Mesh(geo,mat);obj.position.y=y;obj.receiveShadow=true;table.add(obj);return obj
+ }
+ piece(new T.CylinderGeometry(43,44,4,80),bronze,-4);
+ piece(new T.CylinderGeometry(42,43,2,80),jade,-1);
+ for(let r of [33,40,42])piece(new T.TorusGeometry(r,r===42?.44:.17,6,96),brass,.05).rotation.x=Math.PI/2;
+ for(let i=0;i<32;i++){
+  let a=i*Math.PI/16,gem=piece(new T.OctahedronGeometry(i%4===0?1.7:.65),brass,.02);
+  gem.position.set(Math.cos(a)*36.8,0,Math.sin(a)*36.8);
+  gem.scale.y=.26;
+ }
+ scene.add(table);
+ let keyLight=new T.DirectionalLight(0xffe0b0,2.7);
+ keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);
+ Object.assign(keyLight.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:10,far:340});
+ keyLight.shadow.normalBias=.4;keyLight.shadow.bias=-.0003;
+ keyLight.position.set(-90,156,88);
+ let edge=new T.DirectionalLight(0xace9ff,3.5);edge.position.set(100,105,-110);
+ scene.add(keyLight,edge,new T.HemisphereLight(0xfff7e2,0xb49d83,1.6));
+ const mat=forgeMaterial(T),palette={value:new T.DataTexture(new Float32Array(768*4),768,1,T.RGBAFormat,T.FloatType)};
+ rigShader(mat,palette,{value:new T.Vector2(1/768,1)},false);
+ const shadow=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
+ rigShader(shadow,palette,{value:new T.Vector2(1/768,1)},true);
+ let mesh,rig,k=-1;
+ function show(ctx,a,u){
+  const token=a.f*100+a.k;
+  if(k!==token){
+   if(mesh){scene.remove(mesh);mesh.dispose();mesh.geometry.dispose()}
+   k=token;rig=Pavilion.make(a.f,a.k,0);
+   const geo=legionGeometry(T,rig,a.f);
+   geo.setAttribute('company',new T.InstancedBufferAttribute(new Float32Array([0,999,0,0]),4));
+   mesh=new T.InstancedMesh(geo,mat,1);
+   mesh.frustumCulled=false;mesh.customDepthMaterial=shadow;mesh.castShadow=mesh.receiveShadow=true;
+   scene.add(mesh);
+   // Fit the bind pose vertically and account for outstretched wings.
+   const pose=Pavilion.animate(rig,1,0,0,0,0,0);
+   let height=4,radius=4;
+   for(let i=0;i<rig.verts.length;i+=3){
+    const m=pose[rig.rig[i/3]],x=rig.verts[i],y=rig.verts[i+1],z=rig.verts[i+2];
+    height=Math.max(height,m[8]*x+m[9]*y+m[10]*z+m[11]);
+    radius=Math.max(radius,Math.hypot(m[0]*x+m[1]*y+m[2]*z+m[3],m[4]*x+m[5]*y+m[6]*z+m[7]))
+   }
+   let scale=Math.min(86/height,59/radius,1.35);
+   mesh.setMatrixAt(0,new T.Matrix4().makeScale(scale,scale,scale).setPosition(0,ground(a)?1:8,0));mesh.instanceMatrix.needsUpdate=true;
+   let center=height*scale*.46+(ground(a)?0:6);
+   cam.position.set(0,center+77,205);cam.lookAt(0,center,0);
+   edge.color.set([0x88f7fd,0xff9678,0xffcf84][a.f]);
+  }
+  const act=u.pose===2?Math.pow(Math.max(0,Math.sin(u.time*3.3)),2):0;
+  const bones=Pavilion.animate(rig,u.time*(a.walking?8:ground(a)?2:5),a.dir,+a.walking,act*.6,0,0,null,act);
+  bones.forEach((p,i)=>palette.value.image.data.set(p,i*12));
+  palette.value.needsUpdate=true;
+  table.rotation.y=-a.dir;
+  renderer.render(scene,cam);
+  ctx.drawImage(renderer.domElement,0,0);
+ }
+ return {show};
+}

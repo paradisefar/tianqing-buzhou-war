@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const art=Array.from({length:37},(_,i)=>loadImage('art/'+i+'.webp')), fields=mapPics.map(loadImage), crossing=loadImage('art/bridge.webp'), jadeRock=loadImage('art/jade.webp');
 function loadImage(url){const img=new Image();img.src=url;return img}
-const canvas=$('land'),c=canvas.getContext('2d',{alpha:false}),mini=$('mini'),mc=mini.getContext('2d');
+const canvas=$('land'),c=canvas.getContext('2d',{alpha:true}),mini=$('mini'),mc=mini.getContext('2d');
 const view={w:0,h:0,x:W/2,y:H/2,z:1,sx:1,sy:1,px:0,py:0};
 let game,chosen=[],drag=null,pointer=null,ability='',playing=false,dialog='',frameTime=0,selectionFlash=0;
 function ready(img){return img.complete&&img.naturalWidth}
@@ -255,18 +255,14 @@ function drawMan(a,t){
  let up=!ground(a)?27+Math.sin(t*4+a.id)*4:0;
  let x=a.x,y=a.y,dy=y-h-up;
  if(!onView(x,y,w*1.72))return;
- if(view.sx<.395&&!b){circle(x,y,14,team,'#101e1c',3);if(picked)circle(x,y,21,null,'#fff1b6',3);return}
+ if(view.sx<.395&&!b){circle(x,y,14,team,'#101e1c',3);if(picked)path([x-9,y+14,x,y+19,x+9,y+14],null,'#afffda',3,false);return}
  if(a.f===0&&b&&a.link){const node=game.people.find(e=>e.id===a.link&&e.s===a.s&&game.sees(me,e));if(node){
    c.save();c.setLineDash([10,12]);c.lineDashOffset=-t*22;path([x,y,node.x,node.y],null,'#94ffe982',2.2,false);c.restore()
  }}
  if(a.boost>0||a.guard||a.haste)glow(x,y-h*.45,w*.93,team+'a7');
  if(a.wood)circle(x,y,w*.55,'#49e99725','#9dff83aa',2,.44);
- if(picked&&!b&&a.range>65&&chosen.length===1){c.save();c.setLineDash([7,6]);circle(x,y,game.reach(a),team+'09',team+'8c',1.6);c.restore()}
-
- if(picked&&b&&a.atk){c.save();c.setLineDash([8,6]);circle(x,y,a.range,team+'09',team+'85',1.7);c.restore()}
- circle(x,y,w*.47,'#0c170e70',null,1,.44);circle(x,y,w*.35,'#080c0ba8',null,1,.44);
- if(picked||a===hovered){circle(x,y,w*.50,team+'43',picked?'#fff2ae':team,2.6,.49);circle(x,y,w*.55,null,team,1.3,.48)}
- else if(!b)circle(x,y,w*.36,null,team+'aa',1.5,.49);
+ circle(x,y,w*.34,'#0c170e6a',null,1,.4);
+ if(picked||a===hovered)path([x-w*.17,y+w*.17,x,y+w*.23,x+w*.17,y+w*.17],null,picked?'#adffe5':team,2.1/view.sx,false);
  let size=w*(b?2.16:a.k===21?2.19:a.k===0?2.22:2.42);
  let n=view.sx>1.25?b?304:194:b?204:view.sx<.68?76:118;
 

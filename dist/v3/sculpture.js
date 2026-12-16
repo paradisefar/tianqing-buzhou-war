@@ -1,11 +1,15 @@
 'use strict';
-/* 雕塑工坊。局部坐标 x 向前，z 向上。三角网格、分层骨骼、正交投影、浮点深度缓冲。 */
+/* 雕塑工坊。骨骼采用局部坐标，X 向前，Z 向上。近景、战场和远景分别建模；
+   轮廓、挂饰与动作共享同一设计，细部在生成几何体前裁减。 */
 const Pavilion=(()=>{
  const cache=new Map(),library=new Map(),{cos,sin,PI,abs,max,min,sqrt}=Math;
  const palettes=[
- ['#0b393f','#087b77','#71dfba','#fee09b','#e2f7df','#262639','#b83b32','#84ffde'],
- ['#3d1923','#b33127','#ff7648','#ffd686','#d2ba98','#292336','#00a399','#ffb899'],
- ['#462558','#ac5712','#f39c29','#ffe491','#fff3db','#392d51','#139bc1','#fff8ac']];
+ ['#0b393f','#087978','#65d5ba','#e4b45d','#ebeedb','#202333','#b7392f','#8fffe5',
+  '#e8b486','#a36146','#144b53','#58bdaa','#f3f5dd','#255c6a','#99602a','#ffdf91','#26353d','#779599','#77442f','#2d746b','#103c46','#fff7a6','#c48b47','#e8863d'],
+ ['#451a31','#a02538','#ed6841','#e3a757','#f6d9b1','#212238','#1c8789','#ff9781',
+  '#cd8872','#853d44','#6a223a','#c5412b','#d7d4ba','#643459','#99502e','#ffca79','#342337','#937985','#612831','#893748','#461939','#ffdea4','#bd7847','#fc5623'],
+ ['#41264a','#b45519','#fa9e2c','#e7b454','#fff0ce','#231b3b','#1f888d','#fff3a4',
+  '#dfa788','#985042','#622d42','#db6b20','#fce7c9','#705068','#9e5427','#ffe4a2','#352548','#947387','#6a383a','#9d5830','#3d2545','#fff6af','#c47c46','#fc6d1d']];
  const rgb=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
  const paints=palettes.map(d=>d.map(rgb));
  function mat(x,y,z,rx,ry,rz){
@@ -17,293 +21,998 @@ const Pavilion=(()=>{
    r.push(p[i]*q[j]+p[i+1]*q[j+4]+p[i+2]*q[j+8]+(j===3?p[i+3]:0));
   return r
  }
- function make(f,k){
-  let bones=[],verts=[],faces=[],rig=[],key=f*100+k;
+ function make(f,k,lod=0){
+  const key=f*100+k,id=lod*1000+key;
+  if(library.has(id))return library.get(id);
+  const bones=[],verts=[],faces=[],rig=[],hi=lod===0,mid=lod<2,ring=hi?16:mid?8:5;
   function bone(parent,x,y,z,axis='',phase=1){return bones.push([parent,x,y,z,axis,phase])-1}
   function v(b,x,y,z){rig.push(b);verts.push(x,y,z);return verts.length-3}
   function face(a,b,c,col){faces.push(a,b,c,col)}
-  function band(b,x,y,z,r,s,h,col,top=.8,n=8,offset=0,tilt=0){
-   let lo=[],hi=[];
-   for(let i=0;i<n;i++){
-    let t=(i+.5)*PI*2/n,l=cos(t)*r,w=sin(t)*s;
-    lo.push(v(b,x+l,y+w,z+tilt*l));hi.push(v(b,x+l*top+offset,y+w*top,z+h+tilt*l*top))
-   }
-   for(let i=0;i<n;i++){
-    let j=(i+1)%n;face(lo[i],lo[j],hi[i],col);face(hi[i],lo[j],hi[j],col);
-    if(i>0&&i<n-1){face(hi[0],hi[i],hi[j],col);face(lo[0],lo[j],lo[i],col)}
+  function strip(a,b,col){
+   for(let i=0;i<a.length;i++){let j=(i+1)%a.length;
+    if(a[i]!==a[j])face(a[i],a[j],b[j],col);
+    if(b[i]!==b[j])face(b[j],b[i],a[i],col)
    }
   }
-  function rod(b,p,q,r,col,end=0,n=5){
-   let [x,y,z]=p,a=q[0]-x,c=q[1]-y,d=q[2]-z,l=Math.hypot(a,c,d)||1; a/=l;c/=l;d/=l;
-   let h=Math.hypot(a,c),u=h?-c/h:1,vv=h?a/h:0,lo=[],hi=[];
-   for(let i=0;i<n;i++){
-    let t=TAU*i/n,ux=u*cos(t)-d*vv*sin(t),uy=vv*cos(t)+d*u*sin(t),uz=(a*vv-c*u)*sin(t);
-    lo.push(v(b,x+r*ux,y+r*uy,z+r*uz));hi.push(v(b,q[0]+end*ux,q[1]+end*uy,q[2]+end*uz))
-   }
-   for(let i=0;i<n;i++){let j=(i+1)%n;face(lo[i],lo[j],hi[i],col);if(end)face(hi[i],lo[j],hi[j],col);
-    if(i>0&&i<n-1){face(lo[0],lo[j],lo[i],col);if(end)face(hi[0],hi[i],hi[j],col)}}
+  function lid(arr,rev,col){
+   if(arr[0]===arr[1])return;
+   let a=arr.map(i=>v(rig[i/3],verts[i],verts[i+1],verts[i+2]));
+   if(rev)a.reverse();
+   for(let i=2;i<a.length;i++)face(a[0],a[i-1],a[i],col)
   }
-  function gem(b,x,y,z,r,col,zz=1){band(b,x,y,z-r*zz,0.01,.01,r*zz,col,r/.01,6);band(b,x,y,z,r,r,r*zz,col,.01,6)}
-  function hoop(b,x,z,r,color,w=1.2){
-   for(let i=0;i<16;i++){let t=TAU*i/16,d=TAU/16;rod(b,[x,r*sin(t),z+r*cos(t)],[x,r*sin(t+d),z+r*cos(t+d)],w,color,w,4)}
+  // Section lofts. A row is [height, half depth, half width, front offset, side offset, glaze].
+  function form(b,x,y,z,rows,col,n=ring,cap=true,angle=0){
+   let prev;
+   for(let [h,r,w=r,dx=0,dy=0,tint=col] of rows){
+    let a=[];
+    if(!r&&!w)a=Array(n).fill(v(b,x+dx,y+dy,z+h));
+    else for(let j=0;j<n;j++){
+     let t=TAU*j/n+angle;
+     a.push(v(b,x+dx+cos(t)*r,y+dy+sin(t)*w,z+h))
+    }
+    if(prev)strip(prev,a,tint);else if(cap)lid(a,true,col);
+    prev=a
+   }
+   if(cap)lid(prev,false,col)
+  }
+  function band(b,x,y,z,r,s,h,col,top=.9,n=mid?8:5,offset=0){
+   form(b,x,y,z,[[0,r,s],[h,r*top,s*top,offset]],col,n,true,PI/n)
+  }
+  function egg(b,x,y,z,a,d,h,col,n=ring,m=hi?6:mid?4:3){
+   let rows=[[ -h,0 ]];for(let j=1;j<m;j++){
+    let t=PI*j/m;rows.push([-h*cos(t),a*sin(t),d*sin(t)])
+   }
+   rows.push([h,0]);form(b,x,y,z,rows,col,n,false)
+  }
+  function gem(b,x,y,z,r,col,zz=1){
+   form(b,x,y,z,[[-r*zz,0],[0,r],[r*zz,0]],col,mid?6:4,false)
+  }
+  // Sweep a tapering circular profile along a chain, keeping a stable frame through bends.
+  function sweep(b,chain,col,n=mid?5:3,closed=false){
+   let prev,u0=0,u1=0,u2=0;
+   for(let j=0;j<chain.length;j++){
+    let [x,y,z,s,tint=col]=chain[j],p=chain[max(0,j-1)],q=chain[min(chain.length-1,j+1)];
+    let a=q[0]-p[0],c=q[1]-p[1],d=q[2]-p[2],l=Math.hypot(a,c,d)||1;
+    a/=l;c/=l;d/=l;
+    let dot=a*u0+c*u1+d*u2;
+    u0-=a*dot;u1-=c*dot;u2-=d*dot;
+    let r=Math.hypot(u0,u1,u2);
+    if(r<.01){
+     if(abs(d)>.96){u0=d;u1=0;u2=-a}else{u0=-c;u1=a;u2=0}
+     r=Math.hypot(u0,u1,u2)||1
+    }
+    u0/=r;u1/=r;u2/=r;
+    let h0=c*u2-d*u1,h1=d*u0-a*u2,h2=a*u1-c*u0,arr=[];
+    if(!s)arr=Array(n).fill(v(b,x,y,z));
+    else for(let i=0;i<n;i++){let t=i*TAU/n,o=s*cos(t),w=s*sin(t);arr.push(v(b,x+o*u0+w*h0,y+o*u1+w*h1,z+o*u2+w*h2))}
+    if(prev)strip(prev,arr,tint);else if(closed)lid(arr,true,col);
+    prev=arr
+   }
+   if(closed)lid(prev,false,col)
+  }
+  function rod(b,p,q,r,col,end=0,n=mid?5:3){sweep(b,[[...p,r],[...q,end]],col,n,true)}
+  function hoop(b,x,z,r,col,w=1.15){
+   let a=[],n=hi?28:mid?16:9;
+   for(let i=0;i<=n;i++){let t=i*TAU/n;a.push([x,r*cos(t),z+r*sin(t),w])}
+   sweep(b,a,col,hi?6:mid?4:3)
+  }
+  function box(b,x,y,z,a,d,h,col){
+   let p=[[x-a,y-d],[x+a,y-d],[x+a,y+d],[x-a,y+d]];
+   for(let j=0;j<4;j++){
+    let p0=p[j],p1=p[(j+1)%4],i=v(b,...p0,z),l=v(b,...p1,z),m=v(b,...p1,z+h),n=v(b,...p0,z+h);
+    face(i,l,m,col);face(m,n,i,col)
+   }
+   let top=p.map(s=>v(b,...s,z+h)),bottom=p.map(s=>v(b,...s,z));
+   face(...top.slice(0,3),col);face(top[2],top[3],top[0],col);face(bottom[2],bottom[1],bottom[0],col);face(bottom[0],bottom[3],bottom[2],col)
+  }
+  // Broad silk and feather vanes. A shallow central fold catches rim light.
+  function vane(b,p,q,width,col,tint=col,bend=0){
+   let [x,y,z]=p,dx=q[0]-x,dy=q[1]-y,dz=q[2]-z,t=Math.hypot(dx,dy)||1;
+   let l=v(b,x,y,z),tail=v(b,...q),u=v(b,x+dx*.49,y+dy*.49,z+dz*.49+width*.46+bend);
+   for(let s of [-1,1]){
+    let i=v(b,x+dx*.33-s*dy*width/t,y+dy*.33+s*dx*width/t,z+dz*.33+bend*.7),
+        j=v(b,x+dx*.71-s*dy*width*.6/t,y+dy*.71+s*dx*width*.6/t,z+dz*.71+bend*.7);
+    if(s>0){face(l,u,i,col);face(i,u,j,col);face(j,u,tail,tint)}
+    else{face(l,i,u,col);face(i,j,u,col);face(j,tail,u,tint)}
+   }
   }
   const root=bone(-1,0,0,0,'root'),body=bone(root,0,0,0,'chest');
   let style='',size=1;
-  const beast=k===3||k===6||k===8||k===13||k===15||k===21||k===17&&f===1;
-  const flight=[7,18,19].includes(k)||f===2&&k===21;
-  function crowns(head,z,beak,variant){
-   band(head,0,0,z,7,7,7,0,1.13);
-   band(head,1,0,z+1,7,6.8,5,4,.93);
-   band(head,0,0,z+5.5,8.5,9.2,3,3,.9);
-   band(head,-1,0,z+8,8.3,8.4,5,1,.48);
-   for(let d of [-1,1]){
-    rod(head,[6,d*2,z+3.2],[7,d*5,z+4.6],1.1,0,1.2,4);
-    gem(head,7.5,d*3,z+3.9,1.04,7,.6);
-    if(variant!==0){
-     rod(head,[0,d*5,z+9],[-3-f*2,d*(8+f),z+17],2.35,3,1);
-     rod(head,[-3-f*2,d*(8+f),z+17],[f===1?-1:-10,d*(10+f),z+22+(variant%3)*2],1.35,f===0?4:3);
-     if(!f)rod(head,[-2,d*7,z+14],[2,d*11,z+19],1,3)
-    }
-   }
-   if(beak)rod(head,[6,0,z+3],[18,0,z+1],3.6,3);
-   else if(variant)gem(head,7.3,0,z+8,2.3,7,1.5);
-   if(f===2&&variant)hoop(head,-5,z+7,12,3,.75)
+  const beast=[3,6,8,13,15,21].includes(k),flight=[7,18,19].includes(k)||f===2&&k===21;
+  function crest(b,x,y,z,dir,span,col=3){
+   sweep(b,[[x,y,z,span*.27],[x-2,y+dir*span*.39,z+span*.48,span*.18],[x-span*.48,y+dir*span*.52,z+span*.68,span*.10],[x-span*.73,y+dir*span*.48,z+span,0]],col);
+   if(hi)sweep(b,[[x-2,y+dir*span*.39,z+span*.46,span*.10],[x+2,y+dir*span*.64,z+span*.77,0]],15)
   }
-  function wings(b,h,span){
+  function wingPair(b,h,span){
    for(let s of [-1,1]){
     let w=bone(b,0,5*s,h,'wing',s),tip=bone(w,0,span*.5*s,4,'tip',s);
-    rod(w,[0,0,0],[0,s*span*.56,4],6,1,3);
-    for(let j=0;j<10;j++){
-     let o=j/10,r=j<5?w:tip,d=o-(j<5?0:.5),z=j<5?7*o:0;
-     rod(r,[1,span*s*d,z],[-23+14*o,s*span*(d+.23),z+(f===0?3:6)+3*sin(j)],4.9,j<3?1:j%2?4:2,.15,5);
-     rod(r,[4,span*s*d,z+1],[-7,s*span*(d+.15),z+3],2.85,j%3?3:1,.65,4)
-    }
-   }
-  }
-  function tail(parent,x,y,z,length,spread,count,col,wiggle){
-   let last=bone(parent,x,y,z,'tail',wiggle);
-   for(let j=0;j<count;j++){
-    let p=length/count,r=4.3-2.6*j/count;
-    rod(last,[0,0,0],[-p,spread/count,3],r,j===count-1?3:col,r*.83,6);
-    last=bone(last,-p,spread/count,3,'tail',wiggle+j*.17)
-   }
-   gem(last,0,0,0,2.8,7)
-  }
-  if(buildType(k)){
-   style='hall';size=.92;
-   const tier=k===4?3:k===5?3:k===11?1:2,rad=k===5?14:k===4?24:21;
-   band(root,0,0,0,rad+6,rad+6,4,5,.96,8);
-   band(root,0,0,4,rad+4,rad+4,2,3,1,8);
-   for(let j=0;j<tier;j++){
-    let z=6+j*14,r=rad*(1-j*.17);
-    band(root,0,0,z,r*.78,r*.78,11,0,.96,8);
-    for(let u=0;u<8;u++){
-     let a=u*PI/4,x=cos(a)*r,y=sin(a)*r;
-     rod(root,[x*.7,y*.7,z],[x*.7,y*.7,z+12],1.9,3,1.45,6);
-     rod(root,[x*.75,y*.75,z+9],[x*1.25,y*1.25,z+15],2.4,3,.4);
-     if(j===0&&k!==11)gem(root,x*.77,y*.77,z+6,1.85,7,1.8)
-    }
-    band(root,0,0,z+10,r*1.19,r*1.19,1.5,3,.96);
-    band(root,0,0,z+11,r*1.13,r*1.13,7,1,.35);
-    band(root,0,0,z+16,r*.49,r*.49,2,2,.86)
-   }
-   // Segment each eave into raised tile ribs. Alternate bronze ends and glaze.
-   for(let j=0;j<tier;j++){
-    let z=6+j*14,r=rad*(1-j*.17);
-    for(let i=0;i<48;i++){
-     let d=i*TAU/48,dx=cos(d),dy=sin(d),a=.924/cos(d-Math.round(d*4/PI)*PI/4);
-     rod(root,[dx*r*.43*a,dy*r*.43*a,z+17.7],[dx*r*1.135*a,dy*r*1.135*a,z+11.4],.33,i%6?0:3,.48,4);
-     if(i%6===3){rod(root,[dx*r*a,dy*r*a,z+12],[dx*r*1.42,dy*r*1.42,z+16],1.63,3,.42);gem(root,dx*r*1.33,dy*r*1.33,z+12,1.5,7,1.8)}
-     if(i%2===1)rod(root,[dx*r*.747,dy*r*.747,z+3],[dx*r*.747,dy*r*.747,z+8],.75,7,.81,4)
-    }
-   }
-   let z=tier*14+8;
-   if(f===0){
-    for(let i=0;i<8;i++){let a=i*PI/4;gem(root,cos(a)*(rad+2),sin(a)*(rad+2),8,3.5,4,2.3)}
-    if(k===4||k===10)hoop(root,0,z+9,14,3,.9)
-   }else if(f===1){
-    for(let i=0;i<9;i++){
-     let a=i*TAU/9,r=rad+4,b=bone(root,cos(a)*r,sin(a)*r,4,'fin',i);
-     rod(b,[0,0,0],[cos(a)*5,sin(a)*5,z*.48],4,0,3);
-     rod(b,[cos(a)*5,sin(a)*5,z*.48],[-cos(a)*8,-sin(a)*8,z*.8],3.2,2,.24);
-     gem(b,0,0,7,5,6,1.32)
-    }
-   }else{
-    let b=bone(root,0,0,z+5,'wheel');hoop(b,0,0,15,3,1.9);
-    for(let i=0;i<16;i++){let a=i*TAU/16;rod(b,[0,14*cos(a),14*sin(a)],[0,23*cos(a),23*sin(a)],2.1,i%2?2:3)}
-   }
-   if(k===4||k===9){
-    for(let i=0;i<6;i++)band(root,rad-3+i*2,0,i*.7,11-i,12-i,1.1,i%2?3:5,.99,8);
-    for(let d of [-1,1]){rod(root,[rad,d*12,0],[rad,d*12,28],.8,3,.7);band(root,rad,d*12,14,.8,4,12,6,.9,6);gem(root,rad+1,d*12,20,2,3,1.7)}
-   }
-
-   if([10,12].includes(k)){let b=bone(root,0,0,z+6,'wheel');hoop(b,0,0,13,3);gem(b,0,0,0,8,7,1.4);if(k===12)hoop(b,0,0,18,2)}
-   else{band(root,0,0,z,4,4,8,3,.12);gem(root,0,0,z+9,3,7)}
-   if(k===9||k===4)for(let s of [-1,1]){band(root,0,s*rad,5,6,6,14,1);band(root,0,s*rad,19,9,9,7,3,.01)}
-  }else if(flight){
-   style='bird';size=k===21?.83:k===18?.78:.86;
-   let head=bone(body,10,0,21,'neck');
-   rod(body,[-18,0,15],[7,0,18],5,0,9,8);rod(body,[7,0,18],[12,0,23],8,1,5,7);
-   crowns(head,0,true,k);wings(body,19,k===7?31:k===18?37:k===21?38:25);
-   if(k===21||k===7&&f===2){
-    rod(body,[4,0,16],[-3,0,3],3,3,1.2);rod(body,[-3,0,3],[1,0,2],1.8,0,1);
-    if(k===21){
-     hoop(body,-7,26,22,3,2.1);hoop(body,-7,26,27,2,1);
-     for(let i=0;i<12;i++){
-      let d=TAU*i/12;rod(body,[-7,25*cos(d),26+25*sin(d)],[-7,32*cos(d),26+32*sin(d)],3,i%2?4:3)
+    sweep(w,[[0,0,0,5],[2,s*span*.24,3,4],[0,s*span*.54,4,2]],1);
+    sweep(tip,[[0,0,0,2.9],[-1,s*span*.43,3,1],[-9,s*span*.72,5,0]],3);
+    for(let row=0;row<(hi?3:mid?2:1);row++){
+     const count=hi?16:mid?12:8;
+     for(let i=0;i<count;i++){
+      let t=i/count,a=i<count/2?w:tip,d=i<count/2?t:t-.5,z=d*7+row*.88;
+      let mapped=k===7&&f===0?4:f===1?10:f===2&&k===7?5:k===14?2:12;
+      vane(a,[2,d*span*s,z],[-17-9*sin(t*PI)+row*8,s*(d*span+5+t*t*span*.37),z+3*t-6*sin(t*PI)+row*2],
+       (1.22+row*.25)*span/count,row===2?3:row===1?1:mapped,(i%3===0?3:row===0?mapped:2),1.7);
+      if(hi&&row===0)sweep(a,[[1,d*span*s,z+.7,.15],[-12,s*(d*span+3+t*t*span*.22),z+2*t-3*sin(t*PI)+3,0]],15,3)
      }
     }
    }
-   if(k===7&&!f){rod(head,[0,0,11],[-5,0,21],5,6,1.2);rod(head,[10,0,3],[26,0,-2],2.6,5)}
-   if(k===19&&f===0)gem(head,20,0,0,4,6);
-   if(k===19&&f===2){for(let j=-2;j<=2;j++)rod(body,[-9,j*3,16],[-36,j*7,26+4*cos(j)],4.2,j%2?2:6)}
-   if(k===18&&!f){for(let j=0;j<6;j++)gem(body,-5-j*5,0,18+2*j,6-j*.6,j%2?3:1)}
-   for(let d=-1;d<=1;d++)tail(body,-11,d*3,16,19+(k===19?11:3),d*11,3,d===0?3:2,d);
-   if(k===18)hoop(body,-3,22,18,3,1);
-   if(k===19)gem(body,6,0,8,7,7,1.25);
-   for(let s of (k===19&&f===2?[0]:[-1,1]))rod(body,[-3,s*4,15],[-10,s*6,5],2.4,3,.55)
-  }else if(f===1&&(k===17||k===8||k===21||k===3)){
-   style='serpent';size=k===21?.72:k===8?.78:.84;
-   let n=k===21?9:k===8?9:1;
-   for(let i=0;i<25;i++){
-    let a=i*.43,b=a+.43,l=18+i*.17;
-    rod(body,[l*cos(a),l*sin(a),7+i*.37],[l*cos(b),l*sin(b),7+(i+1)*.37],7.6,i%3===0?3:1,7.6,7)
+  }
+  function tail(parent,x,y,z,length,spread,count,col,wiggle,fluffy=false){
+   let last=bone(parent,x,y,z,'tail',wiggle),r=fluffy?2.88:2.26;
+   for(let j=0;j<count;j++){
+    let p=length/count,sz=(j+1)/count,
+     h=fluffy?(3.05+2.84*cos(1.31*wiggle)+1.9*sin(sz*5+wiggle)):(-.91+1.82*sin(sz*4.7)+1.39*sin(wiggle))*((mid?4:2)/count);
+    if(k===13&&!f)h+=3.32*cos(wiggle);
+    if(k===3)h+=4.18*sin(sz*3.14);
+    if(k===6&&!f)h-=.53;
+    let nx=-p,ny=spread/count,nr=fluffy?1.85+sin(PI*sz)*3.2:2.32-1.31*sz;
+    sweep(last,[[.22,-ny*.034,-h*.05,r],[nx-.34,ny*1.05,h*1.05,nr]],j===count-1&&fluffy?4:col,hi?8:5);
+    if(hi&&fluffy)for(let s of [-1,1])vane(last,[0,s*r*.7,1],[nx-3,ny+s*nr,h+2],2,col,4,1);
+    last=bone(last,nx,ny,h,'tail',wiggle+j*.44);r=nr
+   }
+   if(fluffy)sweep(last,[[0,0,0,r],[-6,0,0,0]],4);
+   else{
+    sweep(last,[[1,0,0,r],[0,0,0,r*1.4],[-3,.4,0,2.24],[-7,1,-2,0]],f===1?6:k===13?1:3);
+    if(hi)for(let s of [-1,1])vane(last,[-1,0,.4],[-7,s*1.76,-3],1.51,k===6?0:3,col)
+   }
+  }
+  // Hipped roofs with raised corners. Each side is a curved ribbon from
+  // ridge to drip line. Tile seams follow this exact surface.
+  function pagoda(b,x,y,z,r,h,ratio=1,small=false){
+   let seg=!mid?2:small?4:hi?12:6,steps=hi&&!small?4:mid?2:1;
+   for(let i=0;i<4;i++){
+    let sn=sin(i*PI/2),cs=cos(i*PI/2);
+    function pt(s,t){
+     const d=.14+t*.86,bend=s*s*s*s*.21*t*t;
+     return [x+r*d*(cs-sn*s),y+r*ratio*d*(sn+cs*s),z+h*((1-t)**1.63+bend)]
+    }
+    let prev;
+    for(let a=0;a<=steps;a++){
+     let row=[];
+     for(let j=0;j<=seg;j++)row.push(v(b,...pt(2*j/seg-1,a/steps)));
+     if(prev)for(let j=1;j<=seg;j++){
+      let col=a===steps&&j%2&&hi?19:20;
+      face(prev[j-1],row[j-1],row[j],col);face(prev[j],prev[j-1],row[j],col)
+     }
+     prev=row
+    }
+    let edge=[];
+    for(let j=0;j<=seg;j++){
+     let [u,o,t]=pt(j*2/seg-1,1),a=v(b,u,o,t-.92);
+     if(j){face(prev[j-1],edge[j-1],a,14);face(prev[j-1],a,prev[j],14)}
+     edge.push(a)
+    }
+    if(mid){
+     let cable=[];
+     for(let j=0;j<=seg;j++)cable.push([...pt(j*2/seg-1,1),small?.26:.42]);
+     sweep(b,cable,3,4)
+    }
+    let ridge=[];
+    for(let j=0;j<=steps;j++){
+     let [u,o,t]=pt(-1,j/steps);ridge.push([u,o,t+.4,small?.47:.68])
+    }
+    let [u,o,t]=pt(-1,1);ridge.push([x+1.14*(u-x),y+1.14*(o-y),t+h*.42,0]);
+    sweep(b,ridge,3,mid?5:3);
+    if(!mid||small)continue;
+    if(hi){
+     for(let j=1;j<seg;j++){
+      let channel=[],s=j*2/seg-1;
+      for(let l=0;l<=steps;l++){
+       let [p,q,z0]=pt(s,l/steps);channel.push([p,q,z0+.04,.14+l*.056])
+      }
+      sweep(b,channel,j%6?19:22,4)
+     }
+    }
+    if(hi||r>15){
+     let t1=t-1.9;
+     rod(b,[u,o,t],[u,o,t1],.15,3,.15,3);
+     form(b,u,o,t1,[[-3.4,0],[-2.9,.79],[-2,1.05],[-.8,1.05],[0,.61,.61,0,0,3]],f===2?23:21,6);
+     if(hi)rod(b,[u,o,t1-3],[u,o,t1-5.6],.34,6,.15,4)
+    }
+   }
+   box(b,x,y,z-.96,r*.92,r*ratio*.92,.7,0);
+   box(b,x,y,z+h-.53,r*.15,r*ratio*.15,.7,3)
+  }
+  function hall(x,y,z,r,h,ratio=1,mini=false){
+   box(root,x,y,z,r,ratio*r,h,16);
+   if(mid){
+    box(root,x,y,z-.1,r*1.08,r*ratio*1.08,.94,17);
+    box(root,x,y,z+h-1.8,r*1.14,r*ratio*1.14,1.6,18)
+   }
+   for(let i=0;i<4;i++){
+    let sn=sin(i*PI/2),cs=cos(i*PI/2);
+    const place=(s,t,up)=>[x+r*(cs*t-sn*s),y+r*ratio*(sn*t+cs*s),z+up];
+    const facade=(s,t,up,depth,width,height,color)=>{
+     let [a,c,d]=place(s,t,up),w=width*r;
+     box(root,a,c,d,i%2?w:depth,i%2?depth:w*ratio,height,color)
+    };
+    facade(0,1.012,h*.18,.15,.86,h*.58,hi?21:22);
+    for(let s of mid?[-1,-.36,.36]:[-1]){let [u,o]=place(s,1.035,0);
+     if(mid&&!mini){
+      band(root,u,o,z,.85,.85,h,18,.8,hi?6:4);
+      if(hi){
+       box(root,u,o,z+h-2,1.3,1.3,1,3);
+       box(root,u,o,z+h-1,1.75,1.75,.75,14);
+       box(root,u,o,z,.98,.98,1,3)
+      }
+     }else box(root,u,o,z,.65,.65,h,14)
+    }
+    if(hi&&!mini){
+     for(let j=-6;j<7;j++)facade(j*.13,1.03,h*.16,.22,.024,h*.61,0);
+     for(let p of [.28,.65])facade(0,1.04,p*h,.19,.89,.23,14);
+     facade(0,1.07,h*.12,.36,.28,h*.64,10);
+     facade(0,1.09,h*.12,.36,.018,h*.64,3);
+     facade(0,1.095,.16,.24,.38,.64,14)
+    }
+   }
+  }
+  function flag(x,y,h,s,col){
+   rod(root,[x,y,2],[x,y,h],.48,14,.28,5);
+   gem(root,x,y,h,1.1,15,1.6);
+   if(!mid){box(root,x,y+s*2,h-9,.14,2,8,col);return}
+   let o=bone(root,x,y,h-1,'streamer',s),last;
+   for(let j=0;j<=7;j++){
+    let t=j/7,a=v(o,-9*t,-2*sin(6*t),.7*sin(t*3)),
+     m=v(o,-9*t,-2*sin(6*t)+.5,1.7*sin(t*3)-4),
+     c=v(o,-9*t,-2*sin(6*t),.7*sin(t*3)-8+1.8*t);
+    if(j){let [p,q,u]=last;
+     face(p,a,m,j===1||j===7?3:col);face(m,q,p,col);
+     face(q,m,c,col);face(c,u,q,j===1||j===7?3:col)
+    }
+    last=[a,m,c]
+   }
+   gem(o,-4,-1,-3,1.4,3,1.5)
+  }
+  function complex(){
+   style='hall';size=.83;
+   let palace=k===4,tower=k===5,camp=k===9,study=k===10,mine=k===11,shrine=k===12,
+    r=tower?10:palace?14:camp?18:mine?16:12,
+    ratio=camp?1.15:tower?1:palace?1.1:1.04,
+    floors=palace||tower?3:study?2:1;
+   // Bronze footings, carved stone plinth, access stairs.
+   let rad=tower?16:palace?26:24;
+   box(root,0,0,0,rad,rad,3,16);
+   box(root,0,0,3,rad*.99,rad*.99,1.5,17);
+   if(mid)box(root,0,0,3.1,rad*1.01,rad*1.01,.44,14);
+   for(let j=0;j<(mid?5:1);j++){
+    const s=mid?j:4;
+    box(root,rad+3.7-j*1.86,0,.72*s,mid?1:5,8,1.02,17);
+    if(hi)box(root,rad+4.72-j*1.86,0,.72*s,.12,8,.94,14)
+   }
+   if(hi){
+    for(let d of [-1,1]){
+     box(root,0,rad*d,4.5,rad,.35,1.1,14);
+     for(let j=0;j<8;j++)box(root,(j/7-.5)*rad*2,rad*d,4.3,.74,.74,2.8,17);
+     box(root,0,rad*d,6.4,rad,.48,.59,3);
+     sweep(root,[[rad+5,d*8,.5,.73],[rad-4,d*8,5,.8],[rad-5,d*8,6.4,0]],3,5)
+    }
+   }
+   let top=4.5;
+   if(!shrine){
+    for(let j=0;j<floors;j++){
+     let half=r*(1-j*.17),h=tower?12:camp?15:mine?10:9.2-j*.67;
+     hall(0,0,top,half,h,ratio);top+=h;
+     pagoda(root,0,0,top,half*(tower?1.56:1.39),j===floors-1?8.1:7,ratio);
+     top+=j===floors-1?8.1:4.3
+    }
+   }else{
+    for(let j=0;j<3;j++)band(root,0,0,top+j*2,24-2*j,24-2*j,2,j===1?3:16,1);
+    band(root,0,0,top+6,17,17,1,7,.98,hi?20:8);top+=6
+   }
+   if(palace||camp||mine){
+    for(let d of [-1,1]){
+     const x=palace?9:mine?-8:17,y=d*(palace?22:mine?19:21);
+     if(mid){
+      hall(x,y,4.5,5.6,9,1,true);pagoda(root,x,y,13.5,8,6,1,true);
+      gem(root,x,y,20.6,1.5,7,1.6)
+     }
+     if(palace||camp)flag(rad-3,d*13,palace?29:35,d,6);
+     if(mine)for(let j=0;j<4;j++){
+      let x=9+j*3,y=d*20;
+      if(hi)box(root,x,y,4.5,1.45,2,2.5,18);
+      gem(root,x,y,7+j%2,2.2,j%2?7:3,1.8)
+     }
+    }
+   }
+   if(f===1&&!tower){
+    for(let j=0;j<(mid?8:4);j++){
+     let a=TAU*j/(mid?8:4)+.39,dx=cos(a),dy=sin(a),x=rad*dx,y=rad*dy,h=palace?27:shrine?21:13;
+     let b=bone(root,x,y,4,'fin',j);
+     sweep(b,[[0,0,0,3],[dx*3,dy*3,h*.45,2.9],[dx*2,dy*2,h*.78,1.6,2],[-dx*3,-dy*3,h,0,4]],1,hi?8:4);
+     if(hi)gem(b,dx*5,dy*5,h*.44,1.6,7,2)
+    }
+   }
+   if(study||shrine||tower||palace){
+    let r=shrine?17:study?14:tower?7:10,z=top+r*.85;
+    let b=bone(root,0,0,z,'wheel',f+1);
+    if(!tower||f===2)hoop(b,0,0,r,3,.82);
+    gem(b,0,0,0,r*.46,7,1.44);
+    if(f===2||shrine&&f===0){
+     let count=mid?12:6;
+     for(let i=0;i<count;i++){let a=TAU*i/count,c=cos(a),s=sin(a);
+      rod(b,[0,c*r,s*r],[0,c*r*1.48,s*r*1.48],1.46,i%2?2:3,0,4)
+     }
+    }
+    if(mid&&study){
+     let b2=bone(root,0,0,z,'wheel',-2);
+     hoop(b2,0,0,11,2,.66)
+    }
+    if(tower||palace)form(root,0,0,top-1,[[0,3],[5,2],[9,0]],3,6)
+   }else{
+    for(let j of [-1,1])crest(root,0,j*2,top-1,j,7);
+    gem(root,0,0,top+1,3.5,7,1.5)
+   }
+  }
+  function faceMask(head,heavy,robe){
+   let skin=heavy?16:8,front=heavy?17:9;
+   form(head,0,0,0,[[-1,1.66,1.85,2.64],[.12,3.13,2.84,1.68],[1.8,4.1,3.75,.94],[3.25,4.6,4.19,.76],[4.12,4.54,4.21,.59],[5.27,4.83,4.49,.43],[7,4.9,4.8,0],[10,.8,.8]],skin);
+   if(hi&&!heavy){
+    // Soft lower cheek planes, upper lip, angled lower eyelids and fringe.
+    for(let d of [-1,1]){
+     egg(head,4.23,2.36*d,3.07,.59,.84,.72,8,7,4);
+     sweep(head,[[5.22,.77*d,4.11,.097],[4.97,2.01*d,3.77,.11],[4.31,3.05*d,4.09,.04]],9,4);
+     sweep(head,[[5.59,.24*d,7.1,.51],[5.16,2.65*d,6.1,.63],[3.76,3.94*d,5.19,.34],[2.83,3.87*d,2.27,0]],5,5);
+     sweep(head,[[1.66,4.14*d,5.44,.75],[1.92,4.31*d,2.13,.42],[2.49,4.07*d,1.17,0]],5,5)
+    }
+    sweep(head,[[4.87,-1.25,1.61,.02],[5.01,-.45,1.77,.15],[5.08,0,1.72,.11],[5.01,.45,1.77,.15],[4.87,1.25,1.61,.02]],9,4)
+   }
+   if(mid){
+    for(let s of [-1,1]){
+     // Brows follow the cheek plane. Deep inset slit and reflective point.
+     sweep(head,[[5.42,s*.58,4.91,.18],[5.04,s*2.28,5.11,.28],[4.38,s*3.34,5.57,.04]],5,4);
+     egg(head,4.86,s*1.94,4.21,.32,1.16,.43,heavy?7:4,8,5);
+     if(!heavy)egg(head,5.09,s*1.87,4.22,.19,.45,.45,5,6,4);
+     if(hi){
+      gem(head,5.31,s*1.77,4.32,.095,12,.85);
+      egg(head,0,s*4.48,3.32,.87,.62,1.49,front,6,3);
+      rod(head,[0,s*4.66,3],[0,s*4.87,1.4],.3,15,.24);
+      gem(head,0,s*4.85,1.2,.55,7,1.63)
+     }
+     if(heavy){
+      if(hi){
+       sweep(head,[[6.54,.3*s,5.86,.58],[6.08,3.56*s,6.18,.44],[4.28,5.21*s,6.71,.41],[1.04,6.43*s,7.06,.59]],15,5);
+       sweep(head,[[5.89,.41*s,2.48,.46],[4.66,2.81*s,1.91,.36],[3.1,4.11*s,2.46,.39]],14,5);
+       for(let j=0;j<3;j++)sweep(head,[[5.55-j*.41,s*(.57+j*.94),2.74,.29],[4.98-j*.39,s*(.6+j*.99),.77,.26],[4.16-j*.28,s*(.41+j*.7),-.81,.12]],j===2?3:14,4)
+      }
+      sweep(head,[[1,s*4.91,6.1,1.36],[2.97,s*4.39,2.82,1.25],[4.13,s*2.67,.5,.48]],3);
+      sweep(head,[[4.41,s*3.24,2,1.02],[5.28,s*.2,2.31,1.02]],16)
+     }
+    }
+    if(hi){
+     sweep(head,[[5.16,0,4.93,.36],[5.51,0,3.24,.46],[5.81,0,2.86,.52],[5.03,0,2.57,.48]],skin,7);
+     sweep(head,[[4.76,-1.16,1.34,.08],[5.08,0,1.42,.15],[4.76,1.16,1.34,.08]],heavy?front:9,4)
+    }
+   }
+   form(head,-1,0,0,[[2,3.8,5.1,-1.34],[6.39,6.01,5.58,.63],[10.4,4.63,4.25],[12,1.2]],heavy?0:5,ring);
+   if(k===0){
+    // Woven hat, turned-up lining, dark central tuft and tied chin cords.
+    form(head,0,0,0,[[6.35,4.5],[6.45,11.76],[7.22,12.3],[9.39,7.63,7.63,0,0,22],[12.2,3],[12.2,0]],3,hi?20:mid?12:6,false);
+    band(head,0,0,11.5,3.3,3.3,1.42,6,.8);
+    if(hi){
+     for(let j=0;j<16;j++){let t=j*TAU/16;
+      sweep(head,[[cos(t)*12.26,sin(t)*12.26,7.1,.13],[cos(t)*7,sin(t)*7,9.96,.14],[cos(t)*2,sin(t)*2,12.26,.1]],j%4?14:15,3)
+     }
+     for(let s of [-1,1])sweep(head,[[0,s*6,6.39,.17],[2.77,s*4.84,.4,.15],[3.8,s*.4,-1.2,.14]],18,4)
+    }
+   }else if(heavy){
+    form(head,0,0,0,[[5,5.7,6],[6,6.3,6.9],[6.9,6.54,6.74,0,0,15],[9.36,6.1,6.4,-.36,0,0],[12,4.48,4.86,-.83,0,1],[13.4,.01,.01,-1.4,0,0]],3,ring);
+    for(let s of [-1,1]){
+     crest(head,0,s*4.61,8,s,f===1?12:8,f===1?4:3);
+     if(hi)for(let i=0;i<4;i++)vane(head,[-1,s*5,7-i*1.64],[-7,s*7,3-i*2],2,1,i%2?3:2);
+     if(f===2&&mid)for(let j=0;j<5;j++)vane(head,[0,s*5,6+j*.66],[-12,s*8,8+j*2.8],1.92,j%2?2:4,15,1.9)
+    }
+    if(mid){
+     sweep(head,[[6.11,0,4.58,.32],[6.73,0,7.56,.93],[5.41,0,10.27,.87],[2.36,0,12.94,.59],[-3,0,13.16,.58]],3,6);
+     for(let s of [-1,1]){
+      for(let i=1;i<=3;i++){
+       let a=s*.73*i;
+       sweep(head,[[6.34*cos(a),6.91*sin(a),6.95,.34],[6.01*cos(a)-.42,6.39*sin(a),9.27,.36],[4.54*cos(a)-.83,4.9*sin(a),12.06,.32],[-1,0,13.45,.15]],i===2?14:3,4)
+      }
+     }
+    }
+    gem(head,6.79,0,6.31,.69,7,1.47);
+    let q=bone(head,-1,0,12,'plume');
+    sweep(q,[[0,0,0,1.4],[-2,0,4,1.8],[-7,0,6,2.2],[-13,0,4,1.6],[-18,0,-1,0]],6);
+    if(hi)for(let d of [-1,1])sweep(q,[[0,0,1,.3],[-3,d*1.41,5.3,.5],[-10,d*1.8,5,.7],[-17,d*1.5,2,0]],d>0?2:23,4)
+   }else{
+    form(head,0,0,0,[[6,5.9,6.1],[7,6.14,6.31],[7.6,5.03,5.15]],3,ring);
+    if(f===1)for(let s of [-1,1])crest(head,0,s*5,5,s,11,4);
+    else if(f===2&&k===2)hoop(head,-5,7,12,3,.69);
+    else if(k===2)for(let s of [-1,1])crest(head,0,s*4.4,7,s,9,3);
+    if(robe||k===14)for(let s of [-1,1]){
+     let b=bone(head,-3,s*3.6,6,'locks',s);
+     sweep(b,[[0,0,0,1.72],[-1,s, -5,1.5],[-3,s*2,-11,1.2],[-7,s*3,-16,0]],5,mid?6:3);
+     if(hi)sweep(b,[[1.67,0,0,.29],[.35,s,-5,.24],[-2,s*2,-11,.11]],3,4)
+    }
+    let b=bone(head,-2.4,0,10,'plume');
+    egg(b,0,0,2.2,3.56,3.25,3.57,5,mid?8:5,mid?4:3);
+    band(b,0,0,0,3.28,3.2,1.4,3);
+    gem(head,6.04,0,6.63,.67,7,1.33);
+    if(mid)for(let i=0;i<3;i++){
+     let p=(i-1)*1.6;
+     sweep(b,[[0,0,1,.47],[-3,p*3.5,2,.34],[-4,p*5,4.2,0]],15);
+     gem(b,-3,p*3.4,2,.76,i===1?3:6)
+    }
+   }
+  }
+  function shawl(side,robe,heavy){
+   if(!k)return;
+   let start=bone(body,-4.67,side*4.45,39,'sash',side),prev=[],last=start;
+   let count=mid?5:2,length=(robe?35:heavy?26:20)/count,width=robe?4.2:heavy?4.8:2.35;
+   for(let j=0;j<=count;j++){
+    let t=j/count,w=width*(.72+.45*t),row=[];
+    for(let r=0;r<=4;r++){
+     let u=r*.5-1;
+     row.push(v(last,-1.44*cos(u*PI+t*2)-1.64,width*.54*t+u*w,1.16*u*u+t*u*side*2.7))
+    }
+    if(j)for(let l=0;l<4;l++){
+     let color=j===count?3:l===0||l===3?10:heavy?6:1;
+     face(prev[l],row[l],row[l+1],color);face(prev[l],row[l+1],prev[l+1],color);
+    }
+    if(j<count)last=bone(last,-(robe?1.17:1.34),side*.46,-length,'silk',side*(1+t));
+    if(hi&&j===count)gem(last,-1,side,1,.54,22,1.8);
+    prev=row
+   }
+  }
+  function workerBasket(){
+   form(body,-9.41,0,0,[[19,3.7,4.1],[20,4.12,5],[33,5.4,6.17],[34,5.65,6.35,0,0,22],[34.3,4.7,5.3,0,0,14],[30,4.5,5,0,0,5]],18,hi?16:mid?10:5);
+   if(mid){
+    for(let i=0;i<(hi?12:6);i++){
+     let a=TAU*i/(hi?12:6);
+     sweep(body,[[-9.41+4.33*cos(a),5.1*sin(a),20,.35],[-9.41+5.7*cos(a),6.45*sin(a),34,.35]],3,4)
+    }
+    for(let z of [21,29,32])band(body,-9.41,0,z,5.3+(z-28)*.1,6.1+(z-28)*.1,.74,z===29?1:22,1,10);
+    gem(body,-10,-2,34,2.55,7,1.78);
+    gem(body,-9,2,34,2.9,2,1.32)
+   }
+   if(hi)for(let s of [-1,1])sweep(body,[[-10,s*6,29,.48],[-1,s*6,39,.78],[4,s*4.25,38.44,.8],[6,s*5.1,33,.84],[3,s*6,26,.76],[-9,s*4,23,.6]],14,6)
+  }
+  function human(){
+   style='human';size=.94;
+   let robe=[2,16,20].includes(k),heavy=k===1||k===17,giant=k===17,
+    radius=giant?1.39:heavy?1.15:robe?.88:1,skin=f===1&&heavy?17:8;
+   for(let s of [-1,1]){
+    let thigh=bone(root,0,s*3.64,24,'leg',s),shin=bone(thigh,1.6,0,-11.23,'knee',s),foot=bone(shin,-1,0,-10.4,'foot',s);
+    form(thigh,0,0,0,[[-12,2.85,2.77,1.51],[-6,3.71,3.65,.7],[.84,3.95,3.86]],5,mid?8:4);
+    form(shin,0,0,0,[[-10.81,2.38,2.33,-1],[-6,3.21,2.84,-1],[-3,3.35,2.86,-.61],[.81,2.91,2.62]],0,mid?7:4);
+    form(foot,0,0,0,[[-2.41,4.99,2.68,1.76],[-1.4,5.2,2.81,1.74,0,14],[.56,4.62,2.78,1.57],[2.34,2.17,2.39]],5,mid?8:5);
+    if(mid){
+     egg(shin,2.46,0,-.45,1.45,2.67,3.25,heavy?3:1,7,4);
+     band(shin,-.6,0,-4.6,3.57,3.22,.87,heavy?3:14,.98,7);
+     if(hi){
+      for(let i=0;i<4;i++)sweep(shin,[[1.3,-1.93,-5.43-i*1.3,.31],[2.14-.18*i,0,-6-i*1.3,.36],[1.36,1.93,-5.43-i*1.3,.3]],i%2?22:17,4);
+      gem(shin,3.9,0,-.36,1.11,0,1.74)
+     }
+    }
+    let arm=bone(body,0,s*7.67*radius,36.4,'arm',s),wrist=bone(arm,1.1,s*2,-9.43,'wrist',s);
+    sweep(arm,[[0,0,1,2.73],[.17,s*.6,-3.5,3.73],[1.1,s*2,-9.54,robe?4.69:2.53]],heavy?16:1,mid?8:4,true);
+    sweep(wrist,[[0,0,0,2.5],[4,s*.27,-.4,2.43],[8,.1,-.97,1.68]],k?0:skin,mid?8:4);
+    egg(wrist,8.34,0,-.87,2.3,1.9,2.38,k?5:skin,mid?7:5,mid?4:3);
+    if(mid){
+     rod(wrist,[1.33,.14,-.19],[2.33,.16,-.24],2.91,22,2.87,7);
+     rod(wrist,[6,0,-.74],[7.11,0,-.87],2.28,3,2.25,7);
+     if(hi){
+      for(let i=0;i<4;i++)sweep(wrist,[[8.55,s*1.24,-2.32+i*.91,.61],[10.1,s,-2.42+i*.95,.62],[10.14,-s*.45,-2.4+i*.9,.45]],k?16:9,5);
+      rod(wrist,[6.9,-s,1.32],[9.5,-s*1.2,.34],1,k?16:9,.70)
+     }
+    }
+    if(!k){
+     band(arm,.23,s*1.19,-6,4.11,4.06,1.73,12,1.02,7);
+     if(s===-1)sweep(wrist,[[9.1,0,-6.8,.74],[8.21,0,7,.88],[11,0,10.26,1.7,17],[13.9,0,10.3,0,7]],18)
+    }else{
+     // Layered pauldrons, gilt edges and cabochons.
+     let span=heavy?5.98:4.18;
+     form(arm,0,s*1.73,0,[[-3.8,span*1.03,span,-1],[-2.93,span*1.08,span*1.12,-1,0,3],[.66,span,span,-2,0,0],[2.6,span*.66,span*.8,-2.6,0,1],[3.74,1.7,1.85,-3,0,3]],14,ring);
+     if(mid){
+      egg(arm,.38,s*(span+1.76),.07,.98,.42,1.22,3,7,4);
+      if(hi){
+       const rx=span+.24,dy=1.73;
+       for(let i=0;i<7;i++){
+        let a=PI*i/7;
+        sweep(arm,[[rx*cos(a)-1,s*(dy+rx*1.1*sin(a)),-2.9,.29],[span*cos(a)-2,s*(dy+span*sin(a)),.66,.26],[-2.6+span*.66*cos(a),s*(dy+span*.81*sin(a)),2.6,.22]],i%3?14:3,4)
+       }
+       for(let i=0;i<5;i++){
+        let t=i*.51+.21;
+        gem(arm,-.96+(span+.51)*cos(t),s*(1.66+span*1.15*sin(t)),-3.27,.36,15)
+       }
+      }
+      if(heavy)for(let j=0;j<(hi?4:2);j++){
+       band(arm,.18,s*(2+j*.39),-3.66-j*1.56,5.44-j*.53,5.38-j*.53,1.67,j%2?1:14,1.12,7,-.59)
+      }
+     }
+     if(f===2||k===14||f===1&&heavy)for(let j=0;j<(mid?5:2);j++){
+      vane(arm,[-1,s*3,1-j],[-11-j,s*(9+j),14-j*3.3],2.14, f===1?6:j%2?2:4,3,1)
+     }
+     if(s>0&&heavy&&f===1){
+      for(let j=-1;j<=1;j++){
+       sweep(wrist,[[5,j*1.41,-1,1.26],[10,s*2+j*2,-1,1.49],[15,2+j*2.71,.63,1.23],[19,j*2.94,3.53,0]],4,mid?6:4)
+      }
+     }
+     if(s>0&&heavy&&f!==1){
+      // Embossed guardian medallion.
+      const r=giant?12:10;
+      sweep(wrist,[[8,0,-1,3],[9.5,2,-1,r],[11,2.8,-1,r,3],[13,3.8,-1,r*.69,1],[14,4.3,-1,2,0]],0,hi?16:mid?10:6,true);
+      sweep(wrist,[[14,4,-1,3.6],[15.41,4.64,-1,2.64],[16,5,-1,1.2]],3,mid?9:5,true);
+      egg(wrist,16.04,5.07,-1,.64,1.05,1.12,7,7,4);
+      if(hi)for(let j of [4,7,9.86]){
+       let arr=[];
+       for(let i=0;i<=28;i++){
+        let t=TAU*i/28,c=j*cos(t),d=j*sin(t);
+        arr.push([15.41-j*.27-c*.46,5.21-j*.14+c*.89,-1+d,.29])
+       }
+       sweep(wrist,arr,j===7?14:3,4)
+      }
+      if(f===2)for(let j=0;j<(mid?9:5);j++){
+       let t=TAU*j/(mid?9:5);
+       sweep(wrist,[[11-4*cos(t),3+8*cos(t),-1+9*sin(t),1.68],[10-5*cos(t+.11),3+10*cos(t+.11),-1+11*sin(t+.11),1.19],[11-7*cos(t+.24),3+13*cos(t+.24),-1+14*sin(t+.24),0]],15,4)
+      }
+      if(hi)for(let i=0;i<12;i++){
+       let t=TAU*i/12,c=cos(t),d=sin(t);
+       sweep(wrist,[[14.5-c*1.6,4.4+c*2.84,d*3.2-1,.37],[13.83-c*3.16,4.1+c*5.51,d*6.1-1,.61],[11.8-c*4.65,3.1+c*7.98,d*9-1,.2]],i%2?3:15,4)
+      }
+     }
+     if(s<0){
+      const height=robe?18:k===14?15:giant?11:14;
+      rod(wrist,[5,-.15,-16],[12,.12,height],1.1,18,.92,6);
+      if(mid)for(let j of [-1,1])rod(wrist,[8.47+1.13*j,0,5*j],[8.62+1.13*j,0,5*j+.93],1.36,3,1.23,7);
+      if(robe||k===14){
+       egg(wrist,12,0,height,2.44,2.44,2.9,7,ring,mid?6:3);
+       if(hi)for(let j=0;j<6;j++){
+        let a=TAU*j/6;
+        sweep(wrist,[[11.42,0,height-3.41,.58],[11.64+3*cos(a),3*sin(a),height-1.3,.32],[12+3*cos(a),3*sin(a),height+2.54,0]],3,4)
+       }
+       if(mid)hoop(wrist,12,height,5.8,3,.51);
+       for(let d of [-1,1])crest(wrist,11,d*1.26,height-3.7,d,7,15)
+      }else{
+       form(wrist,12,0,height,[[-3,1.4,1.5,-1],[0,2.9,1.6],[3,2.7,1.31,.77],[12,0,0,2.47]],giant?3:17,6);
+       gem(wrist,13.88,0,height,1.13,15,1.52)
+      }
+     }
+    }
+    shawl(s,robe,heavy)
+   }
+   const wide=radius*(robe?11.7:heavy?8.45:7),low=robe?3:heavy?13:16;
+   form(body,0,0,0,[[low,wide,wide*1.12,-1.91],[low+1.13,wide,wide*1.12,-1.8,0,3],[22,6.27*radius,7.31*radius,-.45],[26,5.9*radius,6.77*radius]],1);
+   form(body,0,0,0,[[23,5.8*radius,6.5*radius],[27,5.3*radius,6.3*radius],[34,6.89*radius,8.79*radius,.38],[37.21,5.48*radius,8.16*radius,-.24],[39.9,3.46,3.7]],heavy?16:10);
+   if(mid){
+    for(let j=0;j<(hi?12:6);j++){
+     let t=j*TAU/(hi?12:6);
+     sweep(body,[[6.6*cos(t)*radius,7.29*sin(t)*radius,24,.42],[wide*cos(t)-1.83,wide*1.12*sin(t),low+1,robe?.53:.31]],j%3?0:3,4);
+    }
+    for(let s of [-1,1])sweep(body,[[0,s*3.8,39,.8],[4.3*radius,s*4.5,37.56,.7],[6.98*radius,s*1.64,33,.8],[6.2*radius,-s*3.6,29,.55]],robe?4:3,5);
+    if(heavy)for(let j=0;j<4;j++)band(body,.38,0,26+j*2.28,5.72*radius+j*.47,6.49*radius+j*.69,1.23,j%2?1:17,1.06,10);
+    if(hi&&heavy)for(let j=0;j<10;j++){
+     let t=TAU*j/10;
+     for(let l=0;l<3;l++)gem(body,cos(t)*(6.65+.47*l)*radius+.4,sin(t)*(7.64+.73*l)*radius,27.6+l*2.29,.54,3)
+    }
+   }
+   band(body,0,0,23,6.49*radius,7.68*radius,2.31,14,.99);
+   band(body,0,0,24,6.8*radius,7.89*radius,.67,3,.99);
+   box(body,6.68*radius,0,22.94,.55,1.67,2.43,3);
+   box(body,7.26*radius,0,23.44,.21,1.12,1.42,1);
+   if(k){
+    egg(body,7.21*radius,0,33,.94,2.2,2.61,14,mid?8:4,4);
+    egg(body,7.96*radius,0,33,.57,1.21,1.59,7,mid?9:4,4)
+   }
+   if(hi){
+    // Embroidered hem and staggered lamellar plates. A front slit exposes
+    // the leggings when the leading foot advances.
+    for(let side of [-1,1]){
+     for(let i=0;i<6;i++){
+      let a=side*(i+.5)*.42,c=cos(a),d=sin(a);
+      const seam=[];
+      for(let j=0;j<5;j++){
+       let t=j*.25,xx=wide*(1-t)+6.21*radius*t,yy=wide*1.12*(1-t)+7.31*radius*t,z=low+1+(21-low)*t;
+       seam.push([(xx+.28)*c-1.89+1.48*t,(yy+.3)*d,z,.22])
+      }
+      sweep(body,seam,robe?13:heavy?17:14,4);
+      for(let j=0;j<3;j++){
+       let a1=a+.142*(j-1),t=i%2===1?.76:1;
+       gem(body,(wide+.26)*cos(a1)-1.89,(wide*1.12+.24)*sin(a1),low+(j===1?3.17:2.21)*t,.48,j===1?3:22,1.38)
+      }
+     }
+     if(heavy){
+      for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+       let a=side*(i+.63)*.32,rx=radius*(6.41+.43*j),ry=radius*(7.31+.68*j),dx=rx*cos(a)+.49,dy=ry*sin(a);
+       sweep(body,[[dx,dy,27+j*2.19,1.27],[dx+.31,dy+.13*side,28.11+j*2.19,1.25]],(i+j)%3===0?1:0,5,true);
+       gem(body,dx+1.37*cos(a),dy+1.36*sin(a),27.48+j*2.19,.32,3)
+      }
+     }else{
+      sweep(body,[[1.11,side*3.72,39.7,.38],[4.87*radius,side*5.07,37,.44],[7.68*radius,side*2.14,33,.39],[6.98*radius,-side*3.6,29,.42]],3,5);
+      for(let j=0;j<4;j++){
+       let a=side*(j+.71)*.43;
+       egg(body,6.82*radius*cos(a),7.74*radius*sin(a),24,.46,.46,.56,15,6,3)
+      }
+     }
+    }
+   }
+   if(giant&&f===2){
+    band(body,0,0,27,11,13.1,12,0,1.14);
+    for(let d of [-1,1]){
+     egg(body,10.72,d*5.6,34,2,3.31,1.48,7);
+     sweep(body,[[6,d*10,38,1.88],[10,d*7.3,36.51,2.1],[12,d*1.5,35,.64]],3);
+     crest(body,0,d*8,37,d,15,3)
+    }
+    hoop(body,-8,28,19,3)
+   }else{
+    band(body,0,0,37.31,3.44,3.39,4.69,skin);
+    let head=bone(body,.36,0,40.51,'neck');faceMask(head,heavy,robe);
+    if(giant)for(let s of [-1,1])crest(head,0,s*5,6,s,15);
+    // Fit the cranium, helm and separate pendants as one scaled assembly.
+    const headRatio=.846;
+    for(let i=head+1;i<bones.length;i++)for(let j=1;j<4;j++)bones[i][j]*=headRatio;
+    for(let i=0;i<rig.length;i++)if(rig[i]>=head)for(let j=i*3;j<i*3+3;j++)verts[j]*=headRatio;
+    if(!k)workerBasket();
+    if(k===14)wingPair(body,34,17);
+    if(f===1&&k===2)for(let d of [-1,1]){
+     for(let j=0;j<(hi?7:4);j++){
+      let p=j/(hi?7:4);
+      vane(body,[-2,d*5,33],[-7,d*(12+9*p),53-p*21],2.96,6,j%2?2:3,1.74)
+     }
+    }
+    if(f===2&&k===2){
+     let disk=bone(body,-9,0,39,'wheel',2);
+     for(let j=0;j<(mid?10:5);j++){
+      let a=TAU*j/(mid?10:5);vane(disk,[0,9*cos(a),9*sin(a)],[-4,19*cos(a+.13),19*sin(a+.13)],1.94,2,15,2)
+     }
+    }
+    if(k===16&&f===1)for(let s of [-1,1]){
+     let fin=bone(body,-5,s*7,35,'fin',s);
+     for(let j=0;j<6;j++)vane(fin,[0,0,0],[-20+1.6*j,s*(4+j*2.1),8-j*3.98],3.29,j%2?6:1,2,1)
+    }
+    if(k===16)for(let s of [-1,1]){
+     if(!f){
+      sweep(head,[[0,s*2,9,1.85],[-2,s*5,17,2.53],[-3,s*7.4,22,1.72],[-3,s*8,24,0]],4);
+      if(mid)rod(head,[1.6,s*3.1,11],[-1.1,s*7.5,22],1.11,9)
+     }else if(f===1)for(let j=0;j<4;j++)vane(head,[0,s*4,5-j],[-9-j,s*(11+j),9-j*2.77],1.83,2,3);
+     else crest(head,0,s*4,7,s,12)
+    }
+    if(k===20||k===16&&f===2){
+     let b=bone(body,-8,0,37,'wheel',1);
+     hoop(b,0,0,k===20?22:15,3,.76);
+     if(k===20)for(let i=0;i<7;i++){let a=TAU*i/7;gem(b,0,22*cos(a),22*sin(a),2.4,7)}
+    }
+   }
+  }
+  function animalHead(h,bird=false,horns=false,serpent=false){
+   let ivory=k===6&&f===0,hide=ivory?4:f===2&&k===6?2:f===2&&k===7?5:serpent?1:0;
+   if(mid)egg(h,0,0,1,8.4,7.3,7.46,hide,hi?12:8,hi?7:4);
+   else band(h,0,0,-5,8,7,12,hide,.84,6);
+   if(bird){
+    let length=k===7&&f===0?21:9;
+    sweep(h,[[4,0,0,3.46],[7,0,.31,3.21],[6+length*.74,0,-.82,1.72],[6+length,0,-3.4,0]],k===7&&f===0?5:3,mid?7:4);
+    if(mid)for(let j=0;j<3;j++)vane(h,[3,1.1*j-1,6],[-10-4*j,-4+j*4,11+2.5*sin(j*1.8)],2,k===7&&!f?6:3,2,3)
+   }else{
+    sweep(h,[[4,0,-1.5,5.23],[9,0,-1.55,4.27],[12,0,-2.14,3.31]],hide===2?4:hide,mid?8:4,true);
+    egg(h,11.89,0,-1,1.51,3.51,1.9,5,mid?7:4,mid?4:3);
+    let jaw=bone(h,4,0,-2.63,'jaw');
+    sweep(jaw,[[0,0,-1,2.71],[5,0,-2.87,2.18],[8,0,-2.7,1.62]],ivory?4:serpent?2:1,mid?8:4,true);
+    if(hi)sweep(jaw,[[0,0,-.79,1.44],[6.88,0,-1.44,1.17]],6,6);
+    if(hi){
+     for(let s of [-1,1]){
+      egg(h,12.85,s*1.52,-.31,.57,.74,.61,16,7,3);
+      sweep(h,[[11.64,s*2.02,-3.39,.24],[8.45,s*3.84,-2.94,.27],[5.53,s*4.61,-3.51,.14]],5,5)
+     }
+     for(let t=-2;t<=2;t++)vane(h,[-3,t*2.14,6.78],[-12-2*cos(t),t*3.87,10+1.41*cos(t)],2.9,hide,t%2?4:3,1.87)
+    }
+    if(mid||serpent)for(let s of [-1,1]){
+     sweep(h,[[8.71,s*3.36,-2.8,1.06],[9.25,s*3.19,-5.1,.77],[8.84,s*2.87,-(serpent?8.47:6.14),0]],4);
+     if(hi)for(let j=0;j<3;j++)rod(h,[5+j,s*3.42,-3.6],[5.4+j,s*3.09,-5.2],.48,12,0,4)
+    }
+   }
+   for(let s of [-1,1]){
+    let eye=serpent?21:7;
+    if(mid){
+     egg(h,5.54,s*4.84,2.07,2.03,1.29,1.15,5,8,4);
+     egg(h,6.12,s*5.12,2.12,1.44,.98,.87,eye,8,4);
+     sweep(h,[[6.8,s*2.91,2.87,.92],[4.33,s*5.91,4.26,1.03],[-1.04,s*7.33,5.18,0]],3);
+     if(hi){
+      egg(h,6.81,s*5.81,2.21,.34,.27,.62,5,6,3);
+      gem(h,7.14,s*5.74,2.51,.23,12)
+     }
+    }else gem(h,6,s*4.65,2,1.57,eye);
+    if(!bird){
+     sweep(h,[[-1.66,s*4.6,4,2.44],[-3.24,s*6.58,7.92,1.86],[-5.71,s*7.8,11,0]],hide,mid?6:3);
+     if(mid)rod(h,[.18,s*5.36,4.79],[-4.61,s*7.53,10],1.28,9)
+    }
+    if(horns){
+     crest(h,-2,s*3.52,6.68,s,k===3?13:k===21?14:10,f===0?4:3);
+     if(mid&&f===0)for(let i=0;i<2;i++){
+      let j=i*3;
+      sweep(h,[[-4-j,s*(8.26+i),11+j,1.09],[-1-j,s*(11+i),15+j,.67],[0-j,s*(12+i),18+j,0]],3)
+     }
+    }
+    if(mid&&!bird){
+     for(let j=0;j<(hi?6:3);j++){
+      let z=4-j*(hi?1.58:3.62);
+      vane(h,[2,s*5,z],[-8-j,s*(9+2*sin(j)),z+1.96-j*.74],2.52,j%2?hide:1,j%3?2:3,1)
+     }
+     if(horns||serpent){
+      let whisker=bone(h,9.1,s*3.72,-1.82,'locks',s);
+      sweep(whisker,[[0,0,0,.52],[2.63,s*4,.71,.46],[-2.6,s*8,-1,.34],[-10,s*9,-6,.19],[-16,s*12,-4,0]],3,hi?5:3)
+     }
+    }
+   }
+   if(horns||k===21)egg(h,5.91,0,5.86,1.32,.92,1.5,3,mid?8:4,4)
+  }
+  function bird(){
+   style='bird';size=k===21?.77:k===18?.79:.84;
+   let dragon=k===18&&!f,sun=k===21&&f===2,hawk=k===7&&f===2,
+       coat=hawk?5:sun?16:dragon?1:k===7&&!f?4:f===1?0:2;
+   sweep(body,[[-17,0,16,2.24],[-9,0,16,6.74],[1,0,16,8.72],[8,0,18,6.61],[13,0,21,3.77]],coat,ring);
+   let head=bone(body,13,0,23,'neck');
+   animalHead(head,!dragon,dragon);
+   wingPair(body,20,k===7?31:k===18?37:sun?38:28);
+   if(sun||hawk||k===19&&f===2){
+    let count=k===19?1:3;
+    for(let j=0;j<count;j++){
+     const s=j-(count-1)/2,b=bone(body,s?2:5,s*4,14,'talon',s);
+     sweep(b,[[0,0,0,2.14],[-3,s*2,-6,1.71],[-2,s*2,-10,.94]],3);
+     for(let l=-1;l<=1;l++)sweep(b,[[-2,s*2,-10,.79],[1,s*2+l*1.66,-10,.63],[3,s*2+l*2,-12,0]],14,4)
+    }
+   }else for(let s of [-1,1])sweep(body,[[-3,s*4,15,1.81],[-11,s*6,8,1.14],[-7,s*7,7,0]],14);
+   if(mid){
+    for(let j=0;j<(hi?4:2);j++)for(let q=-3;q<=3;q++){
+     let a=q*.45,offset=7-j*4;
+     vane(body,[offset,6.82*sin(a),17+7.25*cos(a)], [offset-9,11*sin(a),17+7.26*cos(a)],2.34,coat,j===1?3:j%2?2:4,1.5)
+    }
+    gem(body,6,0,24,2.61,7,1.27)
+   }
+   if(sun||k===18){
+    let disk=bone(body,-6,0,24,'wheel',1);
+    hoop(disk,0,0,sun?24:16,3,1.21);
+    if(sun)for(let j=0;j<16;j++){
+     let a=TAU*j/16;sweep(disk,[[0,23*cos(a),23*sin(a),1.91],[0,28*cos(a),28*sin(a),1.2],[0,33*cos(a+.14),33*sin(a+.14),0]],j%2?2:15)
+    }
+   }
+   if(k===19){
+    if(!f)gem(head,15,0,-4.5,3.64,6);
+    if(f===1)for(let d of [-1,1])crest(head,0,d*2,4,d,13);
+    gem(body,5,0,7,4.67,7,1.31)
+   }
+   if(dragon)tail(body,-14,0,16,34,0,6,1,.79);
+   else for(let d=-2;d<=2;d++){
+    let q=bone(body,-11,d*2,16,'tail',d*.86),col=hawk?5:sun?2:d%2?1:4,tip=[-19-8*cos(d)+abs(d),d*7,6+5*sin(d)];
+    vane(q,[0,0,0],tip,4.32,col,d%2?3:2,4);
+    if(hi)rod(q,[0,0,1],[tip[0],tip[1],tip[2]+1],.52,15)
+   }
+  }
+  function serpent(){
+   style='serpent';size=k===21?.75:k===8?.76:.85;
+   let n=k===21||k===8?9:1,curve=[];
+   for(let i=0;i<=(mid?29:15);i++){
+    let t=i/(mid?29:15),a=t*11.68,r=21-10*t;
+    curve.push([r*cos(a),r*sin(a),4.95+11.62*t,min(8.5,56*t),i%6?0:14])
+   }
+   sweep(body,curve,1,hi?10:mid?7:4);
+   if(hi)for(let i=2;i<curve.length;i++){
+    let [x,y,z,r]=curve[i],a=i/29*11.68;
+    vane(body,[x,y,z+r],[x+sin(a)*5,y-cos(a)*5,z+r+3],3,1,i%3?2:3)
    }
    for(let i=0;i<n;i++){
     let a=n===1?0:TAU*i/n,r=n===1?8:29,z=n===1?39:38-8*cos(a)+(i%2)*7;
-    let neck=bone(body,0,0,12,'neck',i);
-    let h=bone(neck,r*cos(a),r*sin(a),z-12,'neck',i*.8);
-    rod(neck,[0,0,0],[r*cos(a),r*sin(a),z-12],n===1?10:6,i%2?1:0,n===1?8:4.3,7);
-    if(n===1){crowns(h,0,false,k);if(k===17)for(let j of [-1,1])rod(h,[0,j*6,1],[-11,j*22,-7],6,2,1.6)}
-    else{band(h,0,0,-2,7,6,8,1,1.1,6);band(h,0,0,5,7,6,3,3,.45,6);gem(h,6,0,2,3,i%2?7:3)}
-    rod(h,[1,0,0],[11,0,-2],5.2,2,3.8,6);
-    for(let j of [-1,1]){rod(h,[7,j*3,-1],[9,j*4,-8],1.5,4);rod(h,[0,j*3,5],[-6,j*6,13],2,3)}
+    let neck=bone(body,0,0,12,'neck',i),x=r*cos(a),y=r*sin(a),
+     h=bone(neck,x,y,z-12,n===1?'neck':'hydra',i*.8);
+    sweep(neck,[[0,0,0,n===1?10:5.84],[x*.24-4,y*.66,(z-12)*.38,n===1?9.4:5.31],[x*.72-5,y*.92,(z-12)*.87,n===1?8.31:4.24,1],[x,y,z-12,n===1?6:3.61,3]],i%2?1:0,n===1?ring:mid?6:4);
+    if(n===1)animalHead(h,false,true,true);
+    else{
+     egg(h,1,0,1.91,7.63,6.17,6.14,i%2?1:0,hi?10:mid?6:4,hi?5:3);
+     if(mid){
+      sweep(h,[[2,0,1,4.31],[8,0,-1,3.66],[11,0,-1.74,2.86]],k===8?16:1,6,true);
+      if(hi){
+       let jaw=bone(h,4,0,-1.46,'jaw');
+       sweep(jaw,[[0,0,0,2.24],[4,0,-3.12,2.32],[7,0,-3.84,1.48]],2,6,true);
+       sweep(h,[[4,0,.32,2.11],[8,0,-2.63,2.18],[10,0,-3.92,1.27]],5,6);
+       egg(h,11.04,0,-1.14,.86,2.54,1.71,0,6,4);
+       for(let p=1;p<=3;p++){
+        let t=p/5;
+        vane(neck,[x*t-6,y*t,(z-12)*t],[x*t-12,y*t,(z-12)*t+5],2.3,1,3,1.7)
+       }
+      }
+      for(let j of [-1,1]){
+       rod(h,[8,j*2.42,-3],[9,j*2.27,-8.3],.92,4);
+       if(hi){
+        crest(h,0,j*3,6,j,6,3);
+        sweep(h,[[6.73,j*2.1,4.02,.56],[4.69,j*4.87,5.27,.83],[-1,j*6.81,5,0]],3,5);
+        sweep(h,[[4.66,j*3.14,2.14,.82],[1,j*6.11,.88,.67],[-3,j*7.11,-1.72,0]],14,4)
+       }
+       gem(h,6,j*3.6,3,1.4,k===21?21:7,.69)
+      }
+     }else gem(h,5.8,0,2,3,7)
+    }
    }
-   if(k===8){gem(body,0,0,38,11,7,1.9);hoop(body,0,29,26,3,1.5)}
+   if(k===8){
+    egg(body,0,0,35,6,6,8.71,7,ring,6);
+    if(mid)for(let j=0;j<8;j++){
+     let a=j*TAU/8,x=cos(a),y=sin(a);
+     sweep(body,[[0,0,23,1.4],[x*8,y*8,31,1.33],[x*7,y*7,38,.86],[x*4,y*4,44,0]],3,5)
+    }
+    hoop(body,0,29,26,3,1.09)
+   }
    if(k===3)for(let j of [-1,1])tail(body,-5,j*4,22,25,j*18,4,3,j);
-  }else if(beast){
-   style='beast';size=k===21?.83:.88;
-   let tall=k===15||k===8?13:10,len=k===6?18:16;
-   rod(body,[-len,0,19],[len,0,22],tall,1,tall+1,9);
-   rod(body,[-len+1,0,23],[len,0,27],tall*.77,0,tall*.85,8);
+   if(k===17)for(let j of [-1,1])for(let q=0;q<5;q++)vane(body,[0,j*4,35-q*3],[-12-q,j*(20+q),45-q*6],4,2,q%2?4:3)
+  }
+  function quadruped(){
+   style='beast';size=k===21?.78:.9;
+   const shell=k===15,heavy=shell||k===8,tall=heavy?12.8:k===13?9.33:9.86,len=k===6?18:16,z=heavy?20:21,
+    fox=k===6&&f===1,leopard=k===6&&f===2,ivory=k===6&&!f,
+    hide=ivory?4:fox?6:leopard?2:k===13&&f===2?12:1;
+   sweep(body,[[-len-3,0,z,2.31],[-len+1,0,z,8.12],[-len+7,0,z,tall*.99],[1,0,z+1,tall*.92],[9,0,z+1,tall*1.12],[15,0,z+3,tall*.94],[19,0,z+5,tall*.52]],hide,ring);
+   if(mid)sweep(body,[[-len,0,z+4,4.25],[-8,0,z+5,tall*.64],[7,0,z+6,tall*.7],[16,0,z+6,tall*.53]],0,ring);
+   if(mid&&!heavy){
+    // Overlapping scale plates follow the changing radius of the spine.
+    for(let j=0;j<(hi?8:4);j++){
+     const x=14-j*(hi?3.64:6.75),h=z+5+tall*(.7-.1*(j/8)),half=3.92+.55*cos(j);
+     vane(body,[x+2,0,h],[x-6.94,0,h+1.21],half,ivory?17:0,j%3===0?3:1,1.61);
+     for(let d of [-1,1]){
+      let q=hi?3:2;
+       for(let i=0;i<q;i++){
+        let a=(i+.5)*.46;
+        vane(body,[x+1,d*tall*sin(a),z+1+tall*cos(a)],
+          [x-6.32,d*(tall+2.6)*sin(a+.24),z+2+tall*cos(a+.24)],2.59,ivory?4:hide,(i+j)%4?1:14,1.27)
+       }
+     }
+    }
+   }
    for(let end of [-1,1])for(let s of [-1,1]){
-    let leg=bone(body,12*end,s*7,19,'leg',s*end),foot=bone(leg,-3,0,-10,'paw',s*end);
-    rod(leg,[0,0,2],[-3,0,-9],5.5,2,3.7);
-    rod(foot,[0,0,1],[2,0,-8],3.7,0,2.5);
-    band(foot,4,0,-10,5,3,4,3,.65,6)
-   }
-   const heads=k===21&&f===1?5:k===8&&f===1?3:1;
-   for(let i=0;i<heads;i++){
-    let off=i-(heads-1)*.5,h=bone(body,16-abs(off)*6,off*11,25+(heads>1?10-abs(off)*4:0),'neck',i+1);
-    if(heads>1)rod(h,[-9,-off*7,-11],[0,0,2],6,2,5);
-    crowns(h,0,k===21&&f===2,k);rod(h,[5,0,1],[15,0,-1],5.3,4,3.8,6);
-    for(let s of [-1,1])rod(h,[8,6*s,3],[1,11*s,-5],1.6,3)
-   }
-   for(let j=-2;j<=2;j++){
-    let x=j*6;
-    band(body,x,0,24,5,tall+2,6,j%2?3:2,.56,6,-4);
-    if(k!==15)rod(body,[x,0,29],[x-6,0,33+(k===13?7:2)],3.5,3)
-   }
-   if(k===15){band(body,0,0,28,22,17,7,3,.91);band(body,0,0,34,19,15,8,0,.42);gem(body,0,0,42,6,7)}
-   if(k===8){let turret=bone(body,-4,0,32,'wheel');hoop(turret,0,9,13,3,1.8);gem(turret,0,0,10,8,7,1.45)}
-   if(k===21&&f!==1){hoop(body,-8,26,23,3);wings(body,29,26)}
-   if(k===6&&f===0)for(let q of [-1,1]){for(let i=0;i<3;i++){gem(body,i*9-9,10*q,23,4,4);gem(body,i*9-9,13*q,23,2,0)}}
-   if(k===6&&f===2)for(let d of [-1,1])for(let i=-2;i<=2;i++)gem(body,6*i,d*10,21+(i%2)*4,2.7,0);
-   if(k===13&&f===0)for(let d of [-1,1])for(let i=-2;i<=2;i++)rod(body,[i*5,d*7,27],[i*5-6,d*14,39],3.8,0);
-   if(k===13&&f===1)wings(body,24,21);
-   if(k===13&&f===2)rod(body,[17,0,33],[35,0,55],4.8,4);
-   if(k===15&&!f){for(let i=0;i<6;i++){let d=TAU*i/6;band(body,11*cos(d),9*sin(d),32,6,6,6,1,.6,6)}tail(body,-16,0,30,12,10,6,3,.3)}
-   if(k===15&&f===2)rod(body,[25,0,26],[36,0,43],6,4);
-   if(k===3&&f===2)for(let i=0;i<13;i++){let d=TAU*i/13;gem(body,13,13*cos(d),27+13*sin(d),6,i%2?2:3,1.25)}
-   let tails=k===6&&f===1||k===13&&f===0?9:k===3?3:1;
-   for(let i=0;i<tails;i++){let w=(i-(tails-1)*.5);tail(body,-15,w*2,20,(tails===9?24:16)-abs(w)*1.5,w*(tails===9?6:4),4,i%2?4:2,i*.3)}
-  }else{
-   style='human';size=.88;
-   const robe=[2,16,20].includes(k),heavy=[1,17].includes(k);
-   for(let s of [-1,1]){
-    let leg=bone(root,0,s*4.5,20,'leg',s),shin=bone(leg,1,0,-9,'knee',s);
-    band(leg,1,0,-10,3.8,4,11,5,1.12);
-    band(shin,0,0,-10,3.4,3.7,10,0,1.1);band(shin,0,0,-3,4.1,4.1,2.4,3);
-    band(shin,2,0,-11,5.7,3.8,4,5,.92);
-    let arm=bone(body,0,s*10,32,'arm',s),wrist=bone(arm,1,s*2,-10,'wrist',s);
-    rod(arm,[0,0,0],[1,s*2,-10],4.4,1,3);
-    rod(wrist,[0,0,0],[8,0,-4],3.3,3,2.5);gem(wrist,8,0,-4,3,5);
-    band(arm,0,0,-4,heavy?8:6,heavy?7:5,5,3,.89,6,-1);
-    band(arm,-1,0,1,heavy?7:5,heavy?6:4,4,1,.54,6,-3);
-    if(s===1&&heavy){rod(wrist,[6,0,-3],[9,2,-3],11.8,3,10,8);rod(wrist,[9,2,-3],[12,3,-3],9,1,7,8);gem(wrist,13,3,-3,5,7)}
-    if(s===-1&&k){
-     rod(wrist,[6,0,-17],[12,0,17],1.45,3,1.35,6);gem(wrist,12,0,18,robe?5.3:3.8,7,1.45);
-     if(k===14||k===20)hoop(wrist,11,16,k===20?8:6,3,1)
+    let y=s*(heavy?8.2:6.48),hind=end<0,dx=hind?2.4:-2.3,phase=s*end;
+    let leg=bone(body,12*end,y,z,'leg',phase),foot=bone(leg,dx,0,-10.17,'paw',phase);
+    sweep(leg,[[0,0,3.2,heavy?6.27:5.12],[-dx*.4,s*.44,-2.7,heavy?5.84:4.66],[dx,0,-10,heavy?4:3.09]],hide,mid?8:5);
+    sweep(foot,[[0,0,.71,heavy?4.21:3.1],[hind?-2:1,0,-3.71,heavy?3.45:2.41],[.7,0,-8.57,heavy?3:2.51]],0,mid?7:4);
+    form(foot,2,0,10.17-z,[[0,4.61,3.22],[1.1,4.87,3.46],[2.53,4.46,3.11,-.14,0,16],[3.8,2.65,2.44,-1.2,0,0]],16,mid?8:4);
+    if(mid){
+     band(foot,.75,0,-7.1,heavy?4.1:3.3,heavy?4:3.4,1.49,3,.95,7);
+     for(let j=-1;j<2;j++){
+      egg(foot,5.02,j*1.63,11.71-z,1.8,.96,1.5,hide,mid?6:4,3);
+      rod(foot,[5,j*1.56,11.86-z],[7.17,j*1.63,10.56-z],.76,4)
+     }
+     egg(leg,0,s*3,1.5,5,3.4,5.3,heavy?0:hide,8,5)
     }
    }
-   band(body,0,0,robe?5:14,robe?14:11,robe?16:13,robe?17:8,1,.58,8);
-   band(body,0,0,20,7,8,13,0,1.36,8);
-   for(let z of [20,24,28,32])band(body,1,0,z,7+(z-19)*.22,8+(z-18)*.24,2.35,z===20?3:2,.96);
-   gem(body,10,0,30,3.5,7,1.23);
-   let head=bone(body,0,0,34,'neck');
-   if(k===17&&f===2){
-    band(body,0,0,19,12,15,15,0,1.2);
-    for(let d of [-1,1]){gem(body,13,d*6,30,3.6,7,.6);rod(body,[8,11*d,34],[13,d*3,31],2.4,3,1.3)}
-    band(body,3,0,21,11,11,2.6,6,.84);hoop(body,-9,25,20,3,1.8)
-   }else crowns(head,0,false,k);
-   if(k===14)for(let j of [-1,1])for(let i=0;i<4;i++)rod(body,[-6,j*6,26+i*3],[-21,j*(16+i*2),21+i*9],3.6,i%2?2:4,.6);
-   if(k===20)for(let i=0;i<7;i++){let a=TAU*i/7;gem(body,-8,22*cos(a),33+22*sin(a),3,7)}
-   if(k===2){band(head,0,0,12,11,10,5,3,.7,7);band(head,-1,0,16,7,7,8,1,.27,6)}
-   if(k===16&&f===1)for(let d of [-1,1])rod(head,[2,d*4,9],[-12,d*18,15],5,2,.9);
-   if(!k){band(head,0,0,7,14,14,6,3,.18,10);band(body,-10,0,18,7,8,16,1,1.07);gem(body,-10,0,34,6,7)}
-   if(k===16){for(let s of [-1,1])rod(head,[0,s*3,9],[-7,s*8,26],3,4,1.7)}
-   if(k===20||k===14)hoop(body,-9,33,k===20?21:15,3,k===20?1.8:1);
-   if(k===17)for(let s of [-1,1])rod(body,[1,s*9,31],[-12,s*17,44],4,3);
-   tail(body,-5,0,33,robe?23:12,0,3,6,.8)
-  }
-  // Secondary silhouettes use the same joint hierarchy in portraits, GLB and battle.
-  if(style==='human'){
-   for(let side of [-1,1]){
-    let cape=bone(body,-6,side*6,32,'sash',side);
-    for(let j=0;j<5;j++){
-     band(cape,-2-j*1.4,side*j*.96,-4.4*j,2,5,4.9,j===4?3:f===1?6:1,1,6,1.5);
-     gem(cape,-4-j*1.4,side*j*.96,-4.4*j,1.14,3)
+   const head=bone(body,18,0,heavy?25:28,'neck');
+   animalHead(head,k===13&&f===1,k===3&&!f||ivory||k===21);
+   if(mid)for(let s of [-1,1]){
+    for(let j=0;j<(hi?10:6);j++){
+     let t=j/(hi?10:6),a=t*PI*.84;
+     let u=14+cos(a)*8,y=s*(tall+1)*sin(a),h=z+tall*cos(a)+5;
+     vane(body,[u,y,h],[u-12,s*(tall+3.82)*sin(a),h+3.5-6*t],2.49,
+      k===3&&f===2?j%2?2:3:hide,j%3?2:15,2.4)
     }
-    if(f===1)for(let j=0;j<4;j++)rod(body,[0,side*10,26-j*3],[-10,side*(21-j),35-j*3],3.1,j%2?2:6)
-    if(f===2)for(let j=0;j<5;j++)rod(body,[-5,side*9,30-j*2],[-20,side*(21-j),47-j*4],2.6,j%2?3:4);
-    if(f===0&&k===1)for(let j=0;j<4;j++)band(body,-1,side*11,23+j*2.5,7,5,2.7,j%2?1:3,.88,7)
+    sweep(body,[[6,s*tall,z,.44],[6,s*tall*.7,z+8,.64],[7,0,z+tall+2,.67]],14);
+    if(hi)for(let i=0;i<7;i++){
+     let x=i*3.61-11;
+     for(let row=0;row<3;row++){
+      let y=s*tall*(1.05-.19*row),h=z+row*4;
+      if(leopard||ivory)egg(body,x,y,h,1.27,.59,1.23,0,6,3);
+      else vane(body,[x+2,y,h], [x-3.38,y+s*1.4,h-2.16],1.84,row===2?3:0,row%2?1:2,1.12)
+     }
+    }
    }
-   if(!k)for(let i=0;i<12;i++){let a=i*PI/6;rod(body,[-11+6*cos(a),7*sin(a),18],[-11+7*cos(a),9*sin(a),34],.71,3,.71)}
+   if(shell){
+    form(body,0,0,0,[[25,19.9,15.6],[29,22,17.53],[31,22,17.66,0,0,3],[37,17,14,0,0,0],[42,8,7,0,0,1],[43,0]],16,ring);
+    if(mid)for(let j=0;j<8;j++){
+     let a=j*TAU/8;
+     band(body,11.74*cos(a),9.3*sin(a),34,6.25,5.11,5,14,.97,6);
+     band(body,11.74*cos(a),9.3*sin(a),39,5.95,4.8,2.28,1,.61,6)
+    }
+    gem(body,0,0,43,5.28,7);
+    if(!f)tail(body,-16,0,30,12,10,6,3,.3);
+    if(f!==0)for(let d of [-1,1])sweep(head,[[9,d*3,-4,2.32],[15,d*4,0,1.56],[20,d*3,11,0]],4)
+   }
+   if(k===8){
+    let turret=bone(body,-4,0,32,'wheel',1);
+    band(body,-4,0,32,13,12,4,14,1.18);hoop(turret,0,12,13,3,1.4);gem(turret,0,0,12,7,7,1.45);
+    if(f===2){let b=bone(head,8,0,-2,'jaw');sweep(b,[[0,0,0,3.74],[6,0,-8,2.52],[6,0,-16,2.16],[12,0,-20,1.71],[16,0,-16,1.54]],17)}
+   }
+   if(k===21){hoop(body,-8,26,23,3);wingPair(body,29,26)}
+   if(k===13&&!f)for(let d of [-1,1])for(let i=-2;i<=2;i++)vane(body,[i*5,d*7,27],[i*5-6,d*14,39],3.8,0,3);
+   if(k===13&&f===1)wingPair(body,24,21);
+   if(k===13&&f===2)sweep(head,[[0,0,7,3.3],[5,0,16,2.4],[16,0,29,0]],4);
+   if(k===3&&f===2)for(let i=0;i<(mid?17:8);i++){
+    let a=TAU*i/(mid?17:8),d=sin(a),p=cos(a);
+    sweep(head,[[-6,6*p,5*d,3.11],[-4,9*p,9*d,2.27],[-9,16*p,16*d,0]],i%2?2:3)
+   }
+   let tails=fox||k===13&&!f?9:k===3?3:1;
+   for(let i=0;i<tails;i++){
+    let w=i-(tails-1)*.5;
+    tail(body,-15,w*1.5,21,(tails===9?25:21)-abs(w)*1.7,w*(tails===9?6:4),mid?4:2,i%2?4:hide,i*.4,fox)
+   }
   }
-  if(style==='beast'&&k===6&&!f)for(let d of [-1,1]){
-   let b=bone(body,16,d*4,33,'antler',d);
-   for(let j=0;j<4;j++){rod(b,[-4*j,d*4*j,j*5],[-4*j-4,d*(4*j+4),5*j+5],1.8,4,1.3);rod(b,[-4*j,d*4*j,j*5],[1-4*j,d*(4*j+2),5*j+9],1.3,3)}
+  if(buildType(k))complex();
+  else if(flight)bird();
+  else if(f===1&&[17,8,21,3].includes(k))serpent();
+  else if(beast)quadruped();
+  else {
+   human();
+   // Give humans a narrow, upright build. Keep armor and hand-held objects
+   // attached by scaling the entire joint hierarchy in the same basis.
+   const width=k===17?.91:k===1?.86:.83;
+   for(let i=0;i<verts.length;i+=3){verts[i]*=width;verts[i+1]*=width;verts[i+2]*=1.09}
+   for(let b of bones){b[1]*=width;b[2]*=width;b[3]*=1.09}
   }
-  const model={key,bones,verts:new Float32Array(verts),faces:new Uint16Array(faces),rig:new Uint8Array(rig),style,size};
-  library.set(key,model);return model
+  // Surface normals in local joint coordinates. Caps and mitred corners use
+  // separate vertices. The strip sides share a smoothly shaded profile.
+  if(verts.length>65535||bones.length>128)throw Error('Profile exceeds packed mesh bounds: '+id);
+  const normals=new Float32Array(verts.length);
+  for(let i=0;i<faces.length;i+=4){
+   let a=faces[i],b=faces[i+1],c=faces[i+2],x=verts[b]-verts[a],y=verts[b+1]-verts[a+1],z=verts[b+2]-verts[a+2],
+       u=verts[c]-verts[a],w=verts[c+1]-verts[a+1],t=verts[c+2]-verts[a+2];
+   let nx=y*t-z*w,ny=z*u-x*t,nz=x*w-y*u;
+   for(let j=i;j<i+3;j++){let l=faces[j];normals[l]+=nx;normals[l+1]+=ny;normals[l+2]+=nz}
+  }
+  for(let i=0;i<normals.length;i+=3){
+   let l=Math.hypot(normals[i],normals[i+1],normals[i+2]);
+   if(l){normals[i]/=l;normals[i+1]/=l;normals[i+2]/=l}else normals[i+2]=1
+  }
+  const model={key,lod,bones,verts:new Float32Array(verts),normals,faces:new Uint16Array(faces),rig:new Uint8Array(rig),style,size};
+  library.set(id,model);return model
  }
  function animate(model,t,yaw,walk,swing,fall,tilt,local=null,cast=0){
-  const pose=[],gait=sin(t)*walk,flap=sin(t*.79),root=mat(0,0,0,tilt,0,0);
+  let {style,key}=model,k=key%100,f=Math.floor(key/100);
+  const pose=[],root=mat(0,0,0,tilt,0,0),human=style==='human',hall=style==='hall',
+   bird=style==='bird',beast=style==='beast',gait=sin(t)*walk,heel=cos(t)*walk,flap=sin(t*.79),
+   breath=sin(t*.92),heavy=k===1||k===17,robust=k===15||k===8,ritual=k===2||k===20||k===16,
+   action=min(1,max(0,swing)),charge=min(1,max(0,cast)),faint=fall*fall*(3-2*fall);
   for(let [parent,x,y,z,axis,sg] of model.bones){
    let rx=0,ry=0,rz=0;
    switch(axis){
-    case 'fin':rx=.11*sin(t+sg);ry=.15*cos(t+sg);break;
-    case 'antler':ry=.42*cast;rx=sg*.48*cast;break;
-    case 'sash':ry=.32+.22*sin(t*.6)*walk+.4*cast;rx=sg*(.08+.14*sin(t*.41));break;
-    case 'root':rz=yaw;z=walk*1.8*abs(gait)+.52*sin(t*.5);rx=fall*1.48;z-=fall*5;break;
-    case 'chest':ry=swing*.31;rz=gait*.08-swing*.2;x=7*swing;break;
-    case 'neck':ry=-.085*sin(t+sg)+swing*.18;rz=.1*sin(t*.63+sg);break;
-    case 'leg':ry=.68*gait*sg;break;
-    case 'knee':case 'paw':ry=max(0,-gait*sg)*.75;break;
-    case 'arm':ry=-gait*sg*.48+swing*1.35;rx=sg*(.07+swing*.25);break;
-    case 'wrist':ry=-.03+swing*.7;break;
-    case 'wing':rx=sg*(.11+flap*.6+swing*.4);rz=sg*.15;break;
-    case 'tip':rx=sg*(.34*sin(t*.79-1.14)-.05);break;
-    case 'tail':ry=.17*sin(t*.9+sg);rz=.18*cos(t*.5+sg);break;
-    case 'wheel':rz=t*.15;rx=t*.13;break;
-   }
-   if(cast){
-    let k=model.key%100,f=Math.floor(model.key/100);
-    if(axis==='chest'){rz+=cast*(k===1?1.05:.22*f);ry+=cast*(k===0?.56:k===6?-.38:-.17);z-=cast*(k===1?4:2)}
-    if(axis==='wing')rx=sg*(.35-cast*.28);
-    if(axis==='neck')ry+=cast*(f===1?.53*sin(t+sg):-.42);
-    if(axis==='arm'){ry+=cast*(sg===1?.69:-1.1);rz+=sg*cast*.64}
-    if(axis==='knee')ry+=cast*.38
+    case 'root':
+     rz=yaw;rx=faint*1.44;
+     if(!hall)z=bird?-flap*1.71:(human?.86:1.38)*gait*gait;
+     z-=faint*2;break;
+    case 'chest':{
+     const pivot=human?26:beast?19:0;
+     if(!hall){
+      ry=(human?.054:.048)*walk+.018*breath+(human?.16:.22)*action;
+      rx=(human?.034:.062)*heel;rz=gait*(human?.115:.058)-action*(heavy?.35:.12);
+      z+=(human?.41:.82)*breath;
+      if(charge){
+       rz+=charge*(heavy?.66:.22*f);
+       ry+=charge*(!k?.38:k===6?-.32:ritual?-.24:-.11);
+       z+=charge*(heavy?-1.94:ritual?2.24:-.82)
+      }
+      // Rotate the chest around the waist so the stride stays planted.
+      x+=action*(human?1.43:4.43)-pivot*sin(ry);
+      y+=pivot*sin(rx);
+      z+=pivot*(1-cos(ry)*cos(rx))
+     }
+     break
+    }
+    case 'neck':
+     ry=-.046*sin(t+sg)+action*(beast?.22:.11)+charge*(f===1?.39*sin(t+sg):-.34);
+     rz=.092*sin(t*.63+sg)-gait*.034;
+     if(style==='serpent'){rx=.086*cos(t+sg);rz+=.14*sin(t*.57+sg)}
+     break;
+    case 'hydra':rz=sg*TAU/7.2+.23*cos(t*.61+sg);ry=.082*sin(t*.92+sg)+.18*charge;break;
+    case 'jaw':ry=.055+.09*(1+cos(t*.69))+.44*action+.67*charge;break;
+    case 'leg':
+     ry=(human?.45:robust?.34:.59)*gait*sg-(human?.27:.16)*max(0,sg*heel)-.15*charge;
+     rx=.04*sg*(1+action+charge);break;
+    case 'knee':ry=.08+.89*max(0,heel*sg)+.27*charge;break;
+    case 'foot':ry=-.44*gait*sg-.51*max(0,sg*heel);break;
+    case 'paw':ry=.58*max(0,heel*sg)-.12*charge;break;
+    case 'arm':
+     ry=-(k?.31:.51)*gait*sg+(sg===1&&heavy?-.22:0)-action*(sg===1?.56:ritual?1.21:.89);
+     rx=sg*(.19+.046*breath+.21*action);rz=.07*gait;
+     if(charge){ry-=charge*(ritual?1.52:sg===1?.41:.97);rx+=sg*charge*(ritual?.61:.33);rz+=sg*charge*.5}
+     break;
+    case 'wrist':
+     ry=.24*heel*sg+.04*sin(t*.66+sg)+(k?.16:.51)+action*(k?.94:.27)-charge*(ritual?.45:.13);
+     rx=.12*sg*charge;break;
+    case 'wing':rx=sg*(.12+flap*.59+action*.4-charge*.34);rz=sg*(.15+.12*cos(t*.79));break;
+    case 'tip':rx=sg*(.34*sin(t*.79-1.14)-.05+.2*charge);break;
+    case 'talon':ry=.34+.14*cos(t+sg)-action*.89;break;
+    case 'tail':ry=.16*sin(t*.78+sg)+.061*charge;rz=.16*cos(t*.53+sg);break;
+    case 'plume':ry=.21+.09*sin(t*.66)+.14*heel+.41*charge;rz=.16*sin(t*.73);break;
+    case 'locks':ry=.14+.12*cos(t*.62+sg)+.27*walk+.36*charge;rx=sg*.061*breath;break;
+    case 'sash':ry=.15+.19*walk+.29*charge+.079*breath;rx=sg*(.17+.16*action);break;
+    case 'silk':ry=.079*sin(t*.64-abs(sg)*5)+.074*walk+.12*charge;rx=.041*cos(t*.55-abs(sg)*4);break;
+    case 'streamer':rz=.32*sg*sin(t*1.2+sg);ry=.1*breath;break;
+    case 'wheel':rz=t*.15*sg;rx=t*.13*sg;break;
+    case 'fin':rx=.09*sin(t+sg);ry=.12*cos(t+sg);break
    }
    if(local)local.push([x,y,z,rx,ry,rz]);
    pose.push(compose(parent<0?root:pose[parent],mat(x,y,z,rx,ry,rz)))
@@ -312,7 +1021,7 @@ const Pavilion=(()=>{
  }
  let work=new Float32Array(20000),depth=new Float32Array(20000);
  function raster(f,k,t,yaw,walking,swing,fall,pitch,light,n,accent,boost){
-  let m=library.get(100*f+k)||make(f,k),pose=animate(m,t,yaw,walking,swing,fall,pitch);
+  let m=make(f,k,n>200?0:n<94?2:1),pose=animate(m,t,yaw,walking,swing,fall,pitch);
   const canvas=document.createElement('canvas');canvas.width=canvas.height=n;
   let cc=canvas.getContext('2d'),im=cc.createImageData(n,n),pix=im.data;
   const {verts,rig,faces}=m,scale=n/115*m.size;

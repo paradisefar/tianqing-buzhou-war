@@ -34,19 +34,36 @@ function exportModel(f,k){
   origin.push(pos);
   bind.push(1,0,0,0,0,1,0,0,0,0,1,0,-pos[0],-pos[1],-pos[2],1)
  }
- let xyz=[],joints=[],weights=[];
- for(let i=0;i<m.rig.length;i++){
-  const j=m.rig[i];joints.push(j,0,0,0);weights.push(1,0,0,0);
-  xyz.push(...origin[j].map((v,h)=>(m.verts[i*3+h]+v)))
+ // Pack each primitive independently. Retain the vertex normals from the game
+ // instead of relying on the importer to weld across bevels and dye seams.
+ const pigments=['玄','主釉','亮釉','金','象牙','墨','织锦','灵玉','肤','赭','暗锦','明锦','素绢','绛绢','古铜','描金','玄铁','精钢','木','瓦','瓦底','灯','黄铜','火'];
+ const materials=[];
+ const byColor=new Map();
+ for(let i=0;i<m.faces.length;i+=4){
+  let c=m.faces[i+3];
+  if(!byColor.has(c))byColor.set(c,[]);
+  byColor.get(c).push(m.faces[i]/3,m.faces[i+1]/3,m.faces[i+2]/3);
  }
- const attributes={POSITION:buf(xyz,'VEC3',5126,34962,true),JOINTS_0:buf(joints,'VEC4',5121,34962),WEIGHTS_0:buf(weights,'VEC4',5126,34962)};
- for(let q=0;q<8;q++){
-  let tri=[];
-  for(let j=0;j<m.faces.length;j+=4)if(m.faces[j+3]===q)tri.push(m.faces[j]/3,m.faces[j+1]/3,m.faces[j+2]/3);
-  if(tri.length){assert(Math.max(...tri)<m.rig.length);primitives.push({attributes,indices:buf(tri,'SCALAR',5123,34963),material:q})}
+ for(let [q,faces] of byColor){
+  const xyz=[],normals=[],joints=[],weights=[],tri=[],map=new Map();
+  for(let i of faces){
+   if(!map.has(i)){
+    let j=m.rig[i];assert(Number.isInteger(j)&&j<m.bones.length);
+    map.set(i,map.size);joints.push(j,0,0,0);weights.push(1,0,0,0);
+    for(let h=0;h<3;h++){
+     xyz.push(m.verts[i*3+h]+origin[j][h]);normals.push(m.normals[i*3+h]);
+    }
+   }
+   tri.push(map.get(i))
+  }
+  const attributes={POSITION:buf(xyz,'VEC3',5126,34962,true),NORMAL:buf(normals,'VEC3',5126,34962),JOINTS_0:buf(joints,'VEC4',5121,34962),WEIGHTS_0:buf(weights,'VEC4',5126,34962)};
+  const rgb=Pavilion.paints[f][q].map(n=>n/255),metal=[3,14,15,16,17,22].includes(q),glow=[7,21,23].includes(q);
+  primitives.push({attributes,indices:buf(tri,'SCALAR',5123,34963),material:materials.length});
+  materials.push({name:pigments[q],doubleSided:true,
+   pbrMetallicRoughness:{baseColorFactor:[...rgb.map(n=>n**2.2),1],metallicFactor:metal?.62:.03,roughnessFactor:metal?.34:glow||q===19?.27:.72},
+   emissiveFactor:rgb.map(n=>glow?n**2.2*.85:0)})
  }
  let skin={joints:nodes.map((_,i)=>i),inverseBindMatrices:buf(bind,'MAT4'),skeleton:0};
- const materials=Pavilion.paints[f].map((rgb,i)=>({name:'釉色_'+i,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...rgb.map(n=>(n/255)**2.2),1],metallicFactor:i===3?.4:.1,roughnessFactor:.66},emissiveFactor:rgb.map(n=>i===7?n/440:0)}));
  for(let [anim,duration] of (m.style==='hall'?[['Idle',4]]:[['Idle',2.8],['Walk',1.26],['Cast',.96],['Technique',1.1],['Fall',.9]])){
   const poses=[],times=[],samplers=[],channels=[],n=24;
   for(let j=0;j<=n;j++){
@@ -73,7 +90,7 @@ function exportModel(f,k){
  const mesh=nodes.push({name,mesh:0,skin:0})-1;
  // Only the rig carries the basis transform so even simple glTF viewers show an upright model.
  const root=nodes.push({name:'Zup_to_Yup',children:[0],rotation:quat(-PI/2,0,0),scale:[.035,.035,.035]})-1;
- let doc={asset:{version:'2.0',generator:'Tianqing / Pavilion v0.4-dev'},scene:0,scenes:[{nodes:[root,mesh]}],nodes,meshes:[{name,primitives}],skins:[skin],materials,animations,buffers:[{byteLength:bytes}],bufferViews:views,accessors:acc};
+ let doc={asset:{version:'2.0',generator:'Tianqing / Pavilion v3'},scene:0,scenes:[{nodes:[root,mesh]}],nodes,meshes:[{name,primitives}],skins:[skin],materials,animations,buffers:[{byteLength:bytes}],bufferViews:views,accessors:acc};
  let json=pad(Buffer.from(JSON.stringify(doc)),32),len=28+json.length+bytes;
  let head=Buffer.alloc(20),bh=Buffer.alloc(8);
  [0x46546c67,2,len,json.length,0x4e4f534a].forEach((v,i)=>head.writeUInt32LE(v,i*4));bh.writeUInt32LE(bytes);bh.writeUInt32LE(0x004e4942,4);

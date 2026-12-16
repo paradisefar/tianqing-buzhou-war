@@ -22,7 +22,8 @@ for (const version of ['v3', 'v0.2']) {
   const file = asset(version + '/index.html');
   const html = fs.readFileSync(file, 'utf8');
   assert(html.includes(version), 'Missing version on ' + file);
-  for (const [, url] of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
+  for (const [, ref] of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
+    const url = ref.split('?')[0];
     const file = asset(path.join(version, url, url.endsWith('/') ? 'index.html' : ''));
     if (version === 'v3' && url.endsWith('.js')) {
       new vm.Script(fs.readFileSync(file, 'utf8'), {filename: file});
@@ -40,8 +41,20 @@ for (const name of ['three.module.min.js', 'three.core.min.js', 'three-LICENSE.t
   asset('v0.2/lib/' + name);
 }
 asset('v3/THREE-LICENSE.txt');
-const {War, arts, branches, maps, teams, mapPics} = require('../dist/v3/war.js');
+asset('v3/PEERJS-LICENSE.txt');
+for (const file of ['peerjs.min.js','authority.js','online.js','host-worker.js']) {
+  const source = asset('v3/' + file);
+  new vm.Script(fs.readFileSync(source, 'utf8'), {filename: file});
+}
+const menu=fs.readFileSync(asset('v3/index.html'),'utf8');
+assert.match(menu, /id="online"/);
+assert.match(menu, /id="lens"/);
+const {War, arts, branches, maps, teams, mapPics, paths, openings, recruits} = require('../dist/v3/war.js');
 assert.equal(teams.length, 3);
+assert.equal(paths.length, 3);
+assert.equal(openings.length, 15);
+for(let f=0;f<3;f++)for(let k of recruits)assert(arts[f*100+k]?.name);
+
 assert.equal(maps.length, 3);
 assert.equal(Object.keys(arts).length, 48);
 assert.equal(Object.keys(branches).length, 27);
@@ -52,4 +65,4 @@ for (let m = 0; m < maps.length; m++) {
   assert(game.sides[0].harvest > 0);
 }
 for (const file of mapPics) asset('v3/' + file);
-console.log('OK: v3 and v0.2, ' + seen.size + ' site files, 3 maps, 48 skills and 27 research nodes.');
+console.log('OK: v3.1 and v0.2, ' + seen.size + ' site files, 3 maps, 48 skills, 27 research nodes, 3 paths and 15 openings.');
