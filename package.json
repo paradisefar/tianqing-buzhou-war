@@ -1,8 +1,9 @@
 {
   "name": "tianqing-buzhou-war",
-  "version": "3.1.0-dev",
+  "version": "3.2.0-dev",
   "private": true,
   "scripts": {
-    "build": "node tests/site.cjs"
+    "build": "node tests/site.cjs",
+    "stress": "node tests/storm.cjs"
   }
 }

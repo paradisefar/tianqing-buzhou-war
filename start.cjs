@@ -11,7 +11,7 @@ function server(duel){
  return http.createServer({maxHeaderSize:8192,requestTimeout:9000},(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");
   if(req.method==='GET'){
    const pathname=req.url.split('?',1)[0];
    const f=pathname==='/'?'index.html':pathname.slice(1);
@@ -40,7 +40,7 @@ function launch(){
  app.on('error',err=>{console.log('无法启动房间：'+err.message);process.exitCode=1});
  app.listen(0,'0.0.0.0',()=>{
   const port=app.address().port;
-  console.log('\n天倾 · 山海拓疆   v3.1 开发版   |   局域网双人大厅\n');
+  console.log('\n天倾 · 山海拓疆   v3.2 开发版   |   局域网双人大厅\n');
   console.log('请先在本机打开，点击「加入对战」成为房主  http://127.0.0.1:'+port+'/#'+room.code);
   console.log('同一局域网的朋友打开以下地址加入');
   let addresses=[];

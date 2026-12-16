@@ -5,7 +5,8 @@ root=Path('dist/v3')
 read=lambda p: (root/p).read_text(encoding='utf-8')
 assets={p.relative_to(root).as_posix():'data:image/webp;base64,'+base64.b64encode(p.read_bytes()).decode() for p in sorted(root.rglob('*.webp'))}
 assert len(assets)==44
-html=read('index.html').replace('?v=310','').replace('<link rel="stylesheet" href="duel.css">','').replace('<script src="duel.js"></script>','').replace('<title>天倾 · 山海拓疆 v3.1</title>','<title>天倾 · 山海拓疆 v3.1 | 离线单人版</title>').replace('<a id="classic" href="../v0.2/">旧版 v0.2</a>', '')
+html=read('index.html').replace('?v=320','').replace('<link rel="stylesheet" href="duel.css">','').replace('<script src="duel.js"></script>','').replace('<title>天倾 · 山海拓疆 v3.2</title>','<title>天倾 · 山海拓疆 v3.2 | 离线单人版</title>').replace('<a id="classic" href="../v0.2/">旧版 v0.2</a>', '')
+html=html.replace('<script src="wire.js"></script>','').replace('<script src="cloud.js"></script>','')
 html=html.replace('<button id="online" class="red">联网对战</button>', '')
 for name in ('hud.css','tactics.css'):
     html=html.replace('<link rel="stylesheet" href="'+name+'">','<style>'+read(name)+'</style>')
@@ -15,10 +16,10 @@ css=read('art.css').replace('url(flood.webp)','var(--flood-art)')
 css=':root{--flood-art:url("'+assets.pop('flood.webp')+'")}\n'+css
 html=html.replace('<link rel="stylesheet" href="art.css">','<style>'+css+'</style>')
 html=html.replace('<meta charset="UTF-8">','''<meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">''')
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">''')
 html=html.replace('<body>', '''<body>
 <noscript><div style="position:fixed;inset:0;display:grid;place-items:center;background:#0c191b;color:#fff0cf;z-index:1000;padding:10vw;font-size:18px;line-height:1.8">当前预览器未启用游戏脚本。请下载这个 HTML 文件，用浏览器打开后游玩。</div></noscript>''')
-for name in ('three.js','war.js','sculpture.js','drawing.js','legion.js','terrain.js','splendor.js','world.js','example.js','tutorial.js','app.js'):
+for name in ('three.js','kernel.js','war.js','sculpture.js','drawing.js','legion.js','terrain.js','splendor.js','backdrop.js','mist-gpu.js','meter.js','world.js','example.js','tutorial.js','app.js','benchmark.js'):
     data=read(name)
     if name=='drawing.js':
         data=data.replace('img.src=url;', 'img.src=embeddedArt[url];')

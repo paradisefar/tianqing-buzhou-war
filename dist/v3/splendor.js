@@ -579,7 +579,7 @@ const Splendor = (() => {
     const canSee=b=>wide||game.visible(me,b);
     const events=game.fx.length ? game.fx.filter(z=>z.type!==2&&canSee(z)&&
       (z.tx==null||canSee({x:z.tx,y:z.ty}))) : game.fx;
-    lite=low||px<.58||events.length>40;
+    lite=low||px<.58||events.length>40||game.people.length>210;
     count=low?840:lite?1460:2180;
     // Drop trails on a new game, perspective change or seek. No historical
     // enemy state is retained, including in replays and network snapshots.

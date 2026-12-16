@@ -1,0 +1,7 @@
+{
+ "name":"tianqing-duel",
+ "private":true,
+ "version":"3.2.0",
+ "scripts":{"start":"node main.cjs"},
+ "dependencies":{"ws":"8.23.3"}
+}

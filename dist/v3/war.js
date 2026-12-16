@@ -1,4 +1,7 @@
 'use strict';
+if(typeof module==='object'&&module.exports&&typeof require==='function'&&typeof process==='object'&&!process.env.NO_WASM){
+ try{require('./kernel.js')}catch{}
+}
 const W=4320,H=2700,TAU=Math.PI*2,DT=.05,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),sq=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2,dist=(a,b)=>Math.sqrt(sq(a,b)),bank=y=>W/2+54*Math.sin((y-H/2)*Math.PI/420)+27*Math.sin((y-H/2)*Math.PI/210);
 // A speed selection controls wall time only. Orders, cooldowns and replays use 20 fixed ticks per game second.
 const GAME_RATES=Object.freeze([.25,.5,.75,1,1.5,2]), DEFAULT_RATE=.5;
@@ -145,7 +148,8 @@ class Routes{
  }
  find(from,target,ok){
   if(from===target)return [target];
-  let h=[],costs=[],t=++this.epoch,{scores,parent,visit,end}=this;
+  let h=this.heap??=[],costs=this.weights??=[],t=++this.epoch,{scores,parent,visit,end}=this;
+  h.length=costs.length=0;
   function push(v,c){let i=h.length;while(i){let p=(i-1)>>1;if(costs[p]<=c)break;h[i]=h[p];costs[i]=costs[p];i=p}h[i]=v;costs[i]=c}
   function pop(){
    let x=h[0],v=h.pop(),c=costs.pop(),i=0;
@@ -503,7 +507,8 @@ class War{
   if(Math.abs(dx)>1)e.face=Math.sign(dx);return false
  }
  spatial(){
-  const s=this.bins=new Map;
+  const s=this.bins||(this.bins=new Map);
+  for(const bucket of s.values())bucket.length=0;
   for(let e of this.people)if(e.hp>0){
    let id=(e.x/135|0)+40*(e.y/135|0);let b=s.get(id);if(b)b.push(e);else s.set(id,[e])
   }
@@ -754,7 +759,8 @@ class War{
   let reach=this.reach(e),stuck=e.structure||e.mode==='hold'||e.k===8&&e.boost>0;
   if(!a&&e.atk&&e.mode!=='move'){
    let best=1e6;
-   for(const t of this.people){
+   if(this.fast&&!e.relay)a=this.fast.choose(this,e,reach,stuck,canAir(e.k));
+   else for(const t of this.people){
     if(Math.abs(t.x-e.x)>reach+168||Math.abs(t.y-e.y)>reach+168||e.s===t.s||t.hp<=0||!this.sees(e.s,t)||!ground(t)&&!canAir(e.k))continue;
     let d=dist(e,t)-t.r;
     if(d>reach+(stuck?0:e.range>65?46:99)&&!this.viaPrism(e,t))continue;
@@ -932,7 +938,15 @@ class War{
     for(let e of this.people)if(e.s!==z.s&&!e.structure&&sq(e,z)<z.r**2)this.damage(e,39,z.s)
    }
   }
-  for(let i=0,n=this.people.length;i<n;i++)this.stepUnit(this.people[(this.frame%2)?i:n-i-1]);
+  const count=this.people.length;
+  this.fast=globalThis.TQKernel?.start(this);
+  for(let i=0;i<count;i++){
+   const j=this.frame%2?i:count-i-1,u=this.people[j];
+   this.stepUnit(u);
+   if(count!==this.people.length)this.fast=null;
+   if(this.fast)this.fast.move(j,u)
+  }
+  this.fast=null;
   this.people=this.people.filter(e=>e.hp>0);this.separate();this.capture();
   this.fx=this.fx.filter(e=>(e.life-=DT)>0);this.rites=this.rites.filter(e=>e.left>0);
   if(this.frame%200===0)this.stats.push(this.sides.map(p=>[p.harvest,p.gems,this.army(p.s).length,p.kills,p.tech.reduce((a,b)=>a+b,0),Math.ceil(p.hq.hp)]));

@@ -1,6 +1,20 @@
-# 腾讯云自动部署《天倾》v3.1
+# 腾讯云自动部署《天倾》v3.2
 
-**v3.1 联网房间**　发布整个 `dist/` 后，玩家通过同一个 HTTPS 站点进入「联网对战」。浏览器按需加载 PeerJS 信令客户端，房主在 Web Worker 运行模拟，网页使用 WebRTC 交换指令和快照。默认公网信令和中继可用性受网络影响。自建服务与测试方法见 [联网对战](online.md)。保留原站点的部署路径，如果应用已在独立域名下正常打开，请勿重复添加项目名。
+[正式站](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/) 同时使用 CloudBase 静态托管和上海的云托管服务。网页与对战服是两次独立发布。先确保新旧协议兼容，升级服务前确认没有进行中的房间。云托管单实例更新会清空内存房间。
+
+## 对战服 tianqing-duel
+
+1. Node.js 22 或 24 下，在仓库根目录执行以下命令。最后一步生成包含运行时依赖和许可的 Docker 构建目录。
+
+```sh
+npm --prefix server ci --ignore-scripts
+node tests/cloud.cjs
+node tools/stage-server.cjs
+```
+
+2. 在同一环境的云托管中选择已有的 `tianqing-duel`，从 `build/cloudrun/` 作为构建根目录发布，使用内含 Dockerfile，端口 8080，开放公网 HTTPS 和 WebSocket。当前单实例最小、最大实例数均为 1，0.5 vCPU、1 GB，常驻按量计费。不要直接横向扩容，多个实例之间尚未共享房间。建议在腾讯云设置预算及流量告警。
+3. 访问 [健康检查](https://tianqing-duel-366843-12-1562608434.sh.run.tcloudbase.com/health) 确认 `version=3.2`、`protocol=tq32`，再用两个浏览器测试建房和重连。健康检查本身不验证模拟线程。服务的配置上限为 12 个房间，未验证 12 局同时运行的性能。
+4. 更换域名时，从服务端将 `TQ_ORIGIN` 设为网页源（含 https，无末尾斜杠），网页端在加载 `cloud.js` 前配置 `window.TQ_SERVER='wss://自己的服务域名/duel'`。请勿在生产环境启用 `TQ_LOCAL`。未配置的其他站点只开启好友直连。无需在网页中写入腾讯云凭据。
 
 ## CloudBase 云开发 · 静态网站托管
 
@@ -18,8 +32,10 @@
 | 安装命令 | 清空 |
 | 构建命令 | 清空 |
 | 构建产物目录 | `./dist` |
-| 部署路径 | `/`（本游戏独占站点根路径时） |
+| 部署路径 | 现有云应用用 `/buzhoushan2`。仅独占静态托管根目录时用 `/` |
 | Node.js | 若需选择，使用 22 |
+
+现有应用 `buzhoushan2` 的发布命令为 `tcb hosting deploy ./dist /buzhoushan2`。访问应用独立域名时直接打开根路径，不要再次追加应用名。若遇到 NoSuchKey，检查托管存储内是否存在 `buzhoushan2/index.html` 和 `buzhoushan2/v3/index.html`。
 
 `dist/` 内已经包含完整的静态网页、脚本和游戏资源，跳过安装和构建仍可随 Git 推送自动发布。请发布整个 `dist/`，这样首页和两个版本目录都会保留。
 
@@ -28,9 +44,9 @@
 ### 首次连接与验收
 
 1. 已连接 GitHub 的站点可沿用现有项目。首次连接时，在「静态网站托管」→「新建部署」→「Git 仓库」→「个人仓库」中授权 GitHub，选中本仓库及 `main`，按上表配置后点击「部署」。
-2. 打开新任务的日志。静态方式应跳过安装和构建。选择 npm 检查方式时，构建日志应包含 `OK: v3.1 and v0.2`。两种方式都要等到上传和部署成功。
+2. 打开新任务的日志。静态方式应跳过安装和构建。选择 npm 检查方式时，构建日志应包含 `OK: v3.2 and v0.2`。两种方式都要等到上传和部署成功。
 3. 使用本次部署提供的访问地址打开首页，确认进入 `/v3/`，能点击「单人对战」→「进入战场」。通过标题页的「旧版 v0.2」检查 `/v0.2/`。
-4. 此后将修改推送或合并到已关联的 `main`，检查部署记录中出现相同提交的任务。静态托管只发布网页，局域网房间按 [README](../README.md) 单独启动。
+4. 如需自动发布，在站点部署配置中启用 Git 推送触发并选定生产分支。此后将修改推送或合并到已关联的 `main`，检查部署记录中出现相同提交的任务。静态托管只发布网页，局域网房间按 [README](../README.md) 单独启动。
 
 [CloudBase 官方构建配置](https://docs.cloudbase.net/hosting/web-hosting-guide) · [Git 仓库部署](https://docs.cloudbase.net/hosting/web-hosting)
 
@@ -53,7 +69,7 @@
 1. 登录 [腾讯云 EdgeOne Makers 控制台](https://console.cloud.tencent.com/edgeone/makers)。首次使用按提示开通并核对所选套餐。
 2. 在项目列表点「创建项目」，选择「导入已有 Git 仓库」→ GitHub。若已绑定本仓库，直接打开已有项目并检查下文的配置。
 3. 在 GitHub 授权页面选择 **Only select repositories**，勾选 [paradisefar/tianqing-buzhou-war](https://github.com/paradisefar/tianqing-buzhou-war)。返回控制台，选择这个仓库。
-4. 选择生产分支 `main`。Git 标签 `v3.1` 标记此次发行时的快照，后续更新跟随 `main`。
+4. 选择生产分支 `main`。Git 标签 `v3.2` 标记此次发行时的快照，后续更新跟随 `main`。
 5. 根据域名备案情况选择加速区域。绑定自定义域名时，「中国大陆」和「全球」均要求工信部备案。「全球（不含中国大陆）」无需工信部备案。
 
 ### 2. 构建配置
@@ -74,14 +90,14 @@
 点击「开始部署」。游戏资源已入库，构建命令通过 `tests/site.cjs` 检查两个版本的文件、脚本、游戏数据和三张地图的开局。日志应出现类似下行的结果，资源数量可随版本变化。
 
 ```text
-OK: v3.1 and v0.2, 99 site files, 3 maps, 48 skills, 27 research nodes, 3 paths and 15 openings.
+OK: v3.2 and v0.2, 107 site files, 3 maps, 48 skills, 27 research nodes, 3 paths and 15 openings.
 ```
 
 ### 3. 开启持续部署并验收
 
 1. 进入「项目设置」→「环境管理」→「生产」→「编辑」，确认关联分支为 `main`，开启「自动部署」并保存。其他分支的预览部署可按需开启。
 2. 打开「部署记录」，确认最新一次生产部署成功，提交号与 GitHub 上 `main` 的最新提交一致。
-3. 从「项目概览」点击「预览」。确认首页出现「v3.1 开发版」，点击「单人对战」→「进入战场」，确认地图加载、单位活动且资源增加。回到标题页，点击「旧版 v0.2」核对旧版入口。
+3. 从「项目概览」点击「预览」。确认首页出现「v3.2 开发版」，点击「单人对战」→「进入战场」，确认地图加载、单位活动且资源增加。回到标题页，点击「旧版 v0.2」核对旧版入口。
 4. 下次更新时先在本地执行 `npm run build`，再将修改推送或合并到 `main`。部署记录应自动增加一条对应新提交的生产任务。
 
 ### 4. 长期访问与域名

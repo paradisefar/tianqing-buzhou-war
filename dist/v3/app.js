@@ -184,6 +184,7 @@ function ending(){
 }
 let cameras={},subPool=[],subIndex=0;
 function startGame(tape=null){
+ Meter.reset();
  resetLens();
  skillKind=-1;skillStage=0;planCursor=planAck=0;planChoice=-1;comboSetting=pathNotice=false;planStamp=treeStamp=skillStamp='';
  $('tree4').hidden=true;hidePanel();$('home').hidden=$('scene').hidden=true;$('play').hidden=false;
@@ -217,6 +218,7 @@ function issue(o){
  if(localGame){send(o.kind,o);return true}
  let msg=game.execute(me,o);
  if(msg){notify(msg,'warn');return false}
+ if(o.kind==='order'&&o.ids?.length>=6)planFormation(o.ids);
  planAccepted(o);recording.log.push([game.frame,o]);tone(330,.16,.018);refresh();return true
 }
 function advance(){
@@ -613,7 +615,7 @@ function animate(now){
  let dt=Math.min(.24,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
  if(dialog==='book')exhibit(now);
  if(!dialog&&playing&&!scrubbing){
-  scrollEdges(now,dt);
+  Meter.frame(now);scrollEdges(now,dt);
   if(keyMove.size)panAt(view.x,view.y,dt*1030*(keyMove.has('ARROWRIGHT')-keyMove.has('ARROWLEFT')),dt*1030*(keyMove.has('ARROWDOWN')-keyMove.has('ARROWUP')));
   lag+=dt*rate;
   if(localGame)lag=0;while(lag>=DT&&game.over<0){lag-=DT;advance()}
@@ -626,7 +628,7 @@ function animate(now){
    }else eyeFrame=game.frame+12
   }
   if(now>uiTime){refresh();uiTime=now+105}
-  battlefieldSound();render();if(game.over>=0)ending()
+  battlefieldSound();render();Meter.end();if(game.over>=0)ending()
  }else if(!playing&&!dialog&&now>frameTime){ambience(now);frameTime=now+32}
  requestAnimationFrame(animate)
 }
@@ -982,7 +984,7 @@ function wireStrategy(p,box){
  if(box.dataset.tab==='tree')refreshNodes(p)
 }
 $('turn4').onclick=()=>{orbit+=Math.PI/4;render()};
-$('quality4').onclick=()=>{low=!low;$('quality4').innerText=low?'低':'高';render()};
+$('quality4').onclick=Meter.quality;
 $('legacy4').onclick=()=>inspect4('tree');
 $('coach4').onclick=()=>inspect4('guide');
 function inspect4(tab,force=false){
@@ -1016,3 +1018,30 @@ function inspect4(tab,force=false){
  if($('lab4'))$('lab4').onclick=()=>{game.lab=game.clear=true;p.amber=p.jade=9999;p.faith=100;for(let u of game.own(me)){u.cool=u.follow=0;u.wind=null}inspect4(tab,true)};
  if($('spawn4'))['ally4','foe4'].forEach((id,s)=>$(id).onclick=()=>{let v=centers[game.snap(xy(view.x+(s?55:-55),view.y))],u=game.add(s,+$('spawn4').value,v.x,v.y);if(!s)pick([u])})
 }
+
+// Precompute independent formation paths during the gap before the next tick.
+// Entries are advisory. A late or stale result cannot change an issued order.
+const planFormation=(()=>{
+ let worker,current,version,batch=0,disabled=false;
+ return ids=>{
+  if(disabled||!window.Worker||location.protocol==='file:'||document.querySelector('meta[http-equiv="Content-Security-Policy"]'))return;
+  try{
+   if(!worker){
+    worker=new Worker('routes-worker.js?v=320');
+    worker.onerror=()=>{disabled=true;worker.terminate()};
+    worker.onmessage=({data})=>{
+     if(current!==game||data.version!==batch||version!==game.version)return;
+     for(const [key,path] of data.results)if(game.paths.size<2000)game.paths.set(key,path)
+    }
+   }
+   const next=current!==game||version!==game.version;
+   if(next){batch++;current=game;version=game.version}
+   const chosen=new Set(ids),tasks=[];
+   for(const u of game.people)if(u.goal&&ground(u)&&chosen.has(u.id)&&!u.lock){
+    const from=cell(u),dest=cell(u.goal),f=game.free(u);
+    if(game.walkable[f][dest]&&!game.paths.has((f*L+from)*L+dest))tasks.push([f,from,dest])
+   }
+   worker.postMessage({version:batch,walkable:next?game.walkable:null,tasks:tasks.slice(0,256)})
+  }catch{disabled=true}
+ }
+})();

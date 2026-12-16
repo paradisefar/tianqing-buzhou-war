@@ -42,7 +42,7 @@ for (const name of ['three.module.min.js', 'three.core.min.js', 'three-LICENSE.t
 }
 asset('v3/THREE-LICENSE.txt');
 asset('v3/PEERJS-LICENSE.txt');
-for (const file of ['peerjs.min.js','authority.js','online.js','host-worker.js']) {
+for (const file of ['routes-worker.js','peerjs.min.js','authority.js','online.js','host-worker.js']) {
   const source = asset('v3/' + file);
   new vm.Script(fs.readFileSync(source, 'utf8'), {filename: file});
 }
@@ -65,4 +65,4 @@ for (let m = 0; m < maps.length; m++) {
   assert(game.sides[0].harvest > 0);
 }
 for (const file of mapPics) asset('v3/' + file);
-console.log('OK: v3.1 and v0.2, ' + seen.size + ' site files, 3 maps, 48 skills, 27 research nodes, 3 paths and 15 openings.');
+console.log('OK: v3.2 and v0.2, ' + seen.size + ' site files, 3 maps, 48 skills, 27 research nodes, 3 paths and 15 openings.');

@@ -27,3 +27,18 @@
 #panel #spec .codexSkill{color:var(--jade);font-size:1.1em}
 #panel #model{height:clamp(240px,35vh,345px)}
 @media(max-width:680px){#panel #model{height:clamp(160px,25vh,240px)}}
+
+#telemetry{position:absolute;pointer-events:none;left:14px;top:90px;z-index:5;margin:0;background:rgba(6,20,23,.89);border:1px solid #957f55;border-left:3px solid #6fdec2;color:#e8ddbd;padding:9px 13px;font:12px/1.62 ui-monospace,monospace;text-align:left;text-shadow:none;letter-spacing:0;white-space:pre}
+#telemetry::first-line{font-weight:bold;color:#87ebcf}
+#meterButton[aria-pressed=true]{color:#7ff4d5}
+#tools4 #quality4{min-width:44px}
+@media(max-width:740px){#telemetry{font-size:10px;left:6px;top:65px;padding:6px}#tools4 #meterButton{display:none}}
+#benchOpen{padding:0 6px;color:#f4d595;background:none;border:0;border-left:1px solid #ebcc8a77;font:inherit;cursor:pointer}
+#benchBar{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#071c20f5;color:#f2dab0;z-index:40;display:flex;align-items:center;gap:15px;padding:8px 12px;border:1px solid #ab8b56;font-size:14px;white-space:nowrap}
+#benchBar button{color:#9ce3cf;background:none;border:0;cursor:pointer}
+.benchCounts,.benchResult{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.benchResult{grid-template-columns:repeat(3,1fr);text-align:center;color:#a3c5bc;font-size:13px}
+.benchResult strong{display:block;font-size:24px;color:#ffe7b3;font-variant-numeric:tabular-nums}
+@media(max-width:560px){#benchBar{font-size:12px;gap:7px}}
+#panel:has(.benchResult) h2{font-size:clamp(17px,4.6vw,25px);letter-spacing:.08em;white-space:nowrap}
+@media(max-width:470px){.benchResult{gap:5px;font-size:11px}.benchResult strong{font-size:17px}}

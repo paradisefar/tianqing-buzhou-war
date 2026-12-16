@@ -9,28 +9,29 @@ function roomName(){return net.transport?'联网对战':'局域网对战'}
 function openInternet(code='',error=''){
  showDialog('friends','联网对战',
   '<p class="onlineSub">双人对决　·　创建房间，邀请好友一同出战</p>'+
-  '<button class="red" id="openRoom">创建房间</button>'+
+  (cloudEndpoint?'<button class="red" id="openRoom">创建云端房间</button><button id="peerRoom" class="quiet">好友直连</button>':'<button class="red" id="openRoom">创建房间</button>')+
   '<div class="onlineOr">或输入房间码</div>'+
   '<form class="joinOnline"><input id="guestCode" aria-label="房间码" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="300" placeholder="房间码或邀请链接"><button type="submit" id="enterRoom">加入房间</button></form>'+
   '<p id="netError" role="alert"></p>'+
-  '<div class="onlineNote">房主的浏览器记录战局，离开页面将解散房间。<br>通过 WebRTC 连接，使用 PeerJS 信令及网络穿透服务。对手可能看到你的网络地址，请仅邀请信任的好友。</div>',true);
+  '<div class="onlineNote">'+(cloudEndpoint?'云端房间由上海服务器裁决，断线后有 60 秒重连时间。<br>':'')+'好友直连使用 PeerJS 和 WebRTC，对手可能看到你的网络地址，房主离开即解散。</div>',true);
  $('panel').classList.add('friendsPanel');
  $('guestCode').value=code;
  $('netError').textContent=error;
- $('openRoom').onclick=()=>startInternet(true);
+ $('openRoom').onclick=()=>cloudEndpoint?joinCloud(true):startInternet(true);
+ if($('peerRoom'))$('peerRoom').onclick=()=>startInternet(true);
  el('.joinOnline').onsubmit=e=>{
   e.preventDefault();
   const text=$('guestCode').value.trim().toUpperCase();
   const room=text.match(/(?:^|#DUEL=)([A-F0-9]{10})$/)?.[1];
   if(!room){$('netError').textContent='请填写完整的 10 位房间码或邀请链接。';$('guestCode').focus();return}
-  startInternet(false,room)
+  if(room.startsWith('C'))joinCloud(false,room);else startInternet(false,room)
  };
  if(code)$('enterRoom').focus()
 }
 function loadNetScript(src){
  return new Promise((ok,fail)=>{
   const script=document.createElement('script');
-  script.src=src+'?v=310';script.onload=ok;script.onerror=()=>{script.remove();fail(Error('联机组件未加载，请刷新后重试。'))};
+  script.src=src+'?v=320';script.onload=ok;script.onerror=()=>{script.remove();fail(Error('联机组件未加载，请刷新后重试。'))};
   document.head.append(script)
  })
 }
@@ -51,6 +52,7 @@ async function startInternet(host,code=''){
   if(!window.InternetRoom)await loadNetScript('online.js');
   if(attempt!==net.epoch)return;
   if(host)code=Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+  if(host&&code.startsWith('C'))code='B'+code.slice(1);
   const room=net.transport=new InternetRoom(code,host);
   await room.start();
   if(attempt!==net.epoch)return;
@@ -94,6 +96,7 @@ function inviteBar(){
 function send(kind,data={}){
  if(!net.active||net.pending.length>30)return;
  net.pending.push({seq:++net.seq,kind,round:net.round,...data});
+ if(net.transport?.push){net.transport.flush();return}
  if(net.transport&&!net.busy&&!net.fail){
   clearTimeout(net.timer);net.timer=setTimeout(poll,0)
  }
@@ -144,7 +147,7 @@ async function joinDuel(){
  }catch{lobby('无法连接','请确认房主的终端仍在运行，使用本次房间的完整链接加入。',true)}
 }
 async function poll(){
- if(!net.active||net.busy)return;
+ if(!net.active||net.busy||net.transport?.push)return;
  net.busy=true;
  const epoch=net.epoch,then=performance.now(),sent=net.pending.slice();
  let st;
@@ -201,7 +204,11 @@ function showRoom(){
   }
  }
  if(net.transport?.host)$('depart').textContent='解散房间';
- $('depart').onclick=()=>net.transport?.host?leaveHome():roomCommand('leaveRoom');
+ $('depart').onclick=()=>{
+  if(!net.transport?.host)return roomCommand('leaveRoom');
+  if(net.transport.push)net.transport.post({op:'close'});
+  leaveHome()
+ };
  $('readyUp').onclick=()=>{
   const room=net.room;
   roomCommand('ready',{on:!room.seats[net.side].ready,revision:room.revision});
@@ -210,7 +217,7 @@ function showRoom(){
  net.drawRoom=(r)=>{
   const mine=net.side,host=mine===0,us=r.seats[mine],other=r.seats[1-mine];
   const stamp=JSON.stringify([mine,r,net.pending]);
-  if($('netPing'))$('netPing').textContent=net.transport.host?'房主在线':net.transport.latency+' ms';
+  if($('netPing'))$('netPing').textContent=net.transport.push?'云端 '+net.transport.latency+' ms':net.transport.host?'房主在线':net.transport.latency+' ms';
   if(stamp===prev)return;
   prev=stamp;
   const edits=net.pending.filter(a=>a.kind==='pick');
@@ -264,6 +271,7 @@ function applySnapshot(st){
   net.round=st.round;me=st.side;faction=st.sides[me].f;opponent=st.sides[1-me].f;mapID=st.map;modeID=st.mode;fogID=st.fog;
   startGame();chosen=[];
  }
+ if(net.transport?.push)game.netGap=Math.min(45,net.transport.jitter*1.4);
  if(st.rate!==rate)displayRate(st.rate,!fresh);
  const g=game,now=performance.now();
  let old=fresh?new Map():new Map(g.people.map(e=>[e.id,e]));
@@ -303,10 +311,10 @@ function applySnapshot(st){
  net.lastFrame=now
 }
 if(localGame){
- document.title='天倾 · 局域网对战 v3.1 开发版';
+ document.title='天倾 · 局域网对战 v3.2 开发版';
  $('watch').hidden=true;
  $('begin').innerText='加入对战';$('begin').onclick=joinDuel;
- el('.version').innerText='局域网双人对战  /  v3.1 开发版';
+ el('.version').innerText='局域网双人对战  /  v3.2 开发版';
 }
 {
  const originalPause=pause;

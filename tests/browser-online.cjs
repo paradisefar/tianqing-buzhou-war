@@ -8,16 +8,17 @@ const path=require('node:path');
 const assert=require('node:assert/strict');
 const MAX=90000;
 const tencent=process.env.TQ_TEST_TENCENT;
+const cloud=process.env.TQ_CLOUD;
 const portable=!tencent && process.env.TQ_PORTABLE==='1';
 if(tencent)assert(/^https:\/\/[a-z0-9-]+\.webapps\.tcloudbase\.com\/?$/i.test(tencent),'Expected CloudBase web app origin');
 // An HTTPS origin must use secure signalling. The published site is opt-in.
 const publicSignal=tencent||portable||process.env.TQ_TEST_PUBLIC_SIGNAL==='1';
 const turn=process.env.TQ_TEST_LOCAL_TURN==='1';
 async function run(){
- const signal=publicSignal?null:await new Promise(resolve=>require('peer').PeerServer({port:0,host:'127.0.0.1'},resolve));
+ const signal=cloud||publicSignal?null:await new Promise(resolve=>require('peer').PeerServer({port:0,host:'127.0.0.1'},resolve));
  const options=signal?{host:'127.0.0.1',port:signal.address().port,path:'/',secure:false,config:{iceServers:[]}}:{};
  if(turn)options.config={iceTransportPolicy:'relay',iceServers:[{urls:'turn:127.0.0.1:35472?transport=tcp',username:'local',credential:'testOnly'}]};
- console.log('Signalling:',publicSignal?'PeerJS public':'local','ICE:',turn?'loopback TCP TURN':publicSignal?'PeerJS defaults':'local');
+ if(cloud)console.log('Cloud server',cloud);else console.log('Signalling:',publicSignal?'PeerJS public':'local','ICE:',turn?'loopback TCP TURN':publicSignal?'PeerJS defaults':'local');
  const base=path.resolve(__dirname,portable?'../build':'../dist');
  const mime={'.js':'text/javascript','.html':'text/html','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
  const app=tencent?null:createServer((req,res)=>{
@@ -30,7 +31,7 @@ async function run(){
  if(app)await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
  const origin=tencent?new URL(tencent).origin:'http://127.0.0.1:'+app.address().port;
  console.log('Origin:',origin);
- const gameURL=origin+(portable?'/Tianqing-v3.1.html':'/v3/');
+ const gameURL=origin+(portable?'/Tianqing-v3.2.html':'/v3/');
  const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  const errors=[],pages=[];
  try {
@@ -38,6 +39,7 @@ async function run(){
    const page=await b.newPage({viewport:{width:1030,height:680}});
    await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin});
    await page.addInitScript(opts=>window.TQ_PEER_OPTIONS=opts,options);
+   if(cloud&&!tencent)await page.addInitScript(url=>window.TQ_SERVER=url,cloud);
    page.setDefaultTimeout(MAX);
    page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
    page.on('response',r=>{if(r.status()>=400)console.warn(r.status(),r.url())});
@@ -50,7 +52,7 @@ async function run(){
   await host.click('#online');
   fs.mkdirSync('evidence',{recursive:true});
   await host.screenshot({path:'evidence/online-join.jpg'});
-  await host.click('#openRoom');
+  await host.click(tencent&&!cloud?'#peerRoom':'#openRoom');
   await host.waitForSelector('#privateCode',{timeout:20000});
   const code=await host.innerText('#privateCode');
   assert.match(code,/^[A-F0-9]{10}$/);
@@ -64,7 +66,8 @@ async function run(){
   assert.equal(await guest.inputValue('#guestCode'),code);
   await guest.click('#enterRoom');
   await guest.waitForSelector('#readyUp',{timeout:25000});
-  assert.equal(await guest.evaluate(()=>net.side===1&&net.transport.link.dataChannel instanceof RTCDataChannel&&net.transport.link.dataChannel.readyState==='open'),true);
+  if(cloud)assert(await guest.evaluate(()=>net.side===1&&net.transport.push&&net.transport.ws.readyState===1));
+  else assert.equal(await guest.evaluate(()=>net.side===1&&net.transport.link.dataChannel instanceof RTCDataChannel&&net.transport.link.dataChannel.readyState==='open'),true);
   const both=fn=>Promise.all([host,guest].map(fn));
   if(turn)assert(await guest.evaluate(async()=>{
    const stats=await net.transport.link.peerConnection.getStats();
@@ -75,7 +78,7 @@ async function run(){
   await guest.click('[data-pick="0"][data-v="2"]');
   await both(p=>p.waitForFunction(()=>net.room.map===1&&net.room.seats[1]?.faction===2));
   assert(await guest.isDisabled('[data-pick="1"][data-v="0"]'));
-  console.log('OK RTCDataChannel and room settings');
+  console.log(cloud?'OK WebSocket and room settings':'OK RTCDataChannel and room settings');
   await host.screenshot({path:'evidence/online-room.jpg'});
   await both(p=>p.click('#readyUp'));
   await both(p=>p.waitForFunction(()=>playing&&game.frame>=3&&dialog===''));
@@ -96,8 +99,13 @@ async function run(){
   });
   await both(p=>p.waitForFunction(()=>game.acknowledged?.some(cmd=>cmd.kind==='skill')));
   console.log('OK both skill acknowledgements');
-  await guest.evaluate(()=>net.transport.link.close());
-  await guest.waitForFunction(()=>net.transport.link?.open&&net.fail===0&&net.side===1);
+  if(cloud){
+   await guest.evaluate(()=>{window.oldWS=net.transport.ws;net.transport.ws.close()});
+   await guest.waitForFunction(()=>net.transport.ws!==window.oldWS&&net.transport.joined&&net.fail===0&&net.side===1&&!dialog);
+  }else{
+   await guest.evaluate(()=>net.transport.link.close());
+   await guest.waitForFunction(()=>net.transport.link?.open&&net.fail===0&&net.side===1);
+  }
   await guest.waitForFunction(()=>game.frame>20);
   console.log('OK guest reconnect');
   await guest.click('#pauseGame');

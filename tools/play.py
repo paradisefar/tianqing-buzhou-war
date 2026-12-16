@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 here = Path(__file__).resolve().parent
-filename = 'Tianqing-v3.1.html'
+filename = 'Tianqing-v3.2.html'
 source = here / filename
 if not source.exists():
     source = here.parent / 'build' / filename

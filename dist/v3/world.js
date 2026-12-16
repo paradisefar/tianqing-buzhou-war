@@ -36,10 +36,12 @@ function createWorld(){
  renderer.domElement.className='field3D';
  renderer.domElement.setAttribute('aria-hidden','true');
  canvas.before(renderer.domElement);
+ const layer=backdrop(T,renderer,cam);renderer.info.autoReset=false;
  let small=[],scene,map=-1,sun,water,rocks,ore,mat;
  const mesh=(geo,m)=>{let v=new T.Mesh(geo,m);scene.add(v);v.receiveShadow=true;return v};
  function setup(){
  if(scene){
+  layer.detach();
   const gone=new Set();
   function release(x){if(x&&!gone.has(x)){gone.add(x);x.dispose()}}
   scene.traverse(o=>{
@@ -50,26 +52,30 @@ function createWorld(){
  }
  scene=new T.Scene();map=game.map;small=[];rocks=[];ore=[];
  ({sun,water}=Terrain.build({T,scene,game,map,mesh,small,rocks,ore}));
- mat=forgeMaterial(T);
+ layer.prepare(scene,water);mat=forgeMaterial(T);
  }
  let legion;
  function draw(){
  if(game.map!==map){legion?.dispose();setup();legion=createLegion(T,scene,mat)}
  Terrain.update(game.time,low,view.sx);
- let v=view,w=v.w/v.sx,h=v.h/v.sx,D=low?.73:Math.max(1,Math.min(1.6,devicePixelRatio,Math.sqrt(2800000/(v.w*v.h))));
+ let v=view,w=v.w/v.sx,h=v.h/v.sx,D=low?.73:Meter.scale*Math.max(1,Math.min(1.6,devicePixelRatio,Math.sqrt(2800000/(v.w*v.h))));
  if(renderer.domElement.width!==Math.floor(v.w*D)||renderer.domElement.height!==Math.floor(v.h*D))renderer.setSize(v.w*D,v.h*D,false);
  Object.assign(cam,{left:-w/2,right:w/2,top:h/2,bottom:-h/2});
  cam.position.set(v.x+5000*Math.cos(tilt)*Math.sin(orbit),5000*Math.sin(tilt),v.y+5000*Math.cos(tilt)*Math.cos(orbit));cam.lookAt(v.x,0,v.y);cam.updateProjectionMatrix();
  sun.position.set(v.x-750,1060,v.y-440);sun.target.position.set(v.x,0,v.y);
  let r=Math.max(w,h)*.8+110;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:10,far:4900});sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.enabled=!low;for(let o of small)o.visible=!low&&view.sx>.6;
  if(water){water.position.y=game.flood?2:-9;water.material.uniforms.t.value=game.time}
- rocks.forEach((o,i)=>o.visible=game.blocks[i].hp>0);ore.forEach((o,i)=>o.visible=game.mines[i].left!==0);
+ let changed=false;
+ for(let i=0;i<rocks.length;i++){let on=game.blocks[i].hp>0;if(rocks[i].visible!==on)changed=true;rocks[i].visible=on}
+ for(let i=0;i<ore.length;i++){let on=game.mines[i].left!==0;if(ore[i].visible!==on)changed=true;ore[i].visible=on}
  legion.begin();
  for(let z of game.fields||[])if(z.tag==="歧踪"&&(z.s===me||wide||game.visible(me,z)))legion.add({...z,k:6,f:1,id:z.id,w:46,dir:z.dir||0,walking:true});
  for(let a of game.people)if(!a.carrier&&(wide||game.sees(me,a))&&dist(a,v)<r+240)legion.add(a);
  for(let a of game.fx)if(a.type===3&&(wide||game.visible(me,a)))legion.add({...a,id:1,structure:buildType(a.k)},1-a.life/a.d);
  legion.finish();
- renderer.render(scene,cam);
+ renderer.info.reset();Meter.startGPU(renderer.getContext());
+ layer.draw(scene,v,changed,legion.stat.levels.reduce((a,b)=>a+b,0));
+ Meter.finishGPU();
  c.setTransform(canvas.width/v.w,0,0,canvas.height/v.h,0,0);
  c.clearRect(0,0,v.w,v.h)
  }
@@ -84,6 +90,7 @@ function pennant(p,width,sx,team,selected){
  c.lineJoin='round';c.lineWidth=selected?3.8:2.8;c.strokeStyle='#072221bb';c.stroke();
  c.lineWidth=selected?2.1:1.2;c.strokeStyle=selected?'#abffe3':team;c.stroke();c.restore()
 }
+let fogRef=null,maskFrame=-1,miniFrame=-1,miniGame=null,miniX,miniY,miniZoom,miniAngle,miniEye,miniTilt;
 function render(){
  if(!playing||!game||!view.w)return;
  if(!world){try{world=createWorld()}catch(e){console.error(e);world={failed:true}}}
@@ -93,10 +100,13 @@ function render(){
  function line(a,b,col,w=2){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
  function ring(a,r,color,fill=false,w=1.6){let p=project(a);circle(p.x,p.y,r*s,fill?color+'25':null,color,w,Math.sin(tilt))}
  function label(a,h,txt,col='#fff0bb'){let p=project(a,h);tag(txt,p.x,p.y,col,13)}
- if(!game.clear&&!wide){
+ if(!MistGPU.draw(!game.clear&&!wide,game.sides[me].beacons,v)&&!game.clear&&!wide){
+ if(fogRef!==game.sides[me].beacons||game.frame<maskFrame){
+ fogRef=game.sides[me].beacons;maskFrame=game.frame;
  fog.globalCompositeOperation='source-over';fog.fillStyle='#041722';fog.fillRect(0,0,mist.width,mist.height);
  fog.globalCompositeOperation='destination-out';
  for(let b of game.sides[me].beacons){let x=b.x/5,y=b.y/5,r=b.r/5;let g=fog.createRadialGradient(x,y,r*.73,x,y,r*1.08);g.addColorStop(0,'black');g.addColorStop(1,'transparent');fog.fillStyle=g;fog.fillRect(x-r*1.1,y-r*1.1,r*2.2,r*2.2)}
+ }
  c.save();c.translate(v.w/2,v.h/2);c.scale(s,s*Math.sin(tilt));c.rotate(orbit);c.globalAlpha=.67;c.drawImage(mist,-v.x,-v.y,W,H);c.restore()
  }
  Splendor.draw();
@@ -158,7 +168,10 @@ function render(){
 }}
  if(drag?.box&&pointer){let r=canvas.getBoundingClientRect(),a=project(pointer);rect(drag.x-r.x,drag.y-r.y,a.x-drag.x+r.x,a.y-drag.y+r.y,'#96ffea55')}
  if(game.flood)for(let i=0;i<160;i++)rect((i*137+t*92)%v.w,(i*i*127+t*71)%v.h,game.map===1?3:12,2,['#bcffff62','#ffffffc8','#ffd45c99'][game.map]);
- atlasDraw(mc,game,mini.width,mini.height,false)
+ if(game!==miniGame||miniFrame!==game.frame||miniX!==v.x||miniY!==v.y||miniZoom!==s||miniAngle!==orbit||miniEye!==wide||miniTilt!==tilt){
+  atlasDraw(mc,game,mini.width,mini.height,false);
+  miniFrame=game.frame;miniGame=game;miniX=v.x;miniY=v.y;miniZoom=s;miniAngle=orbit;miniEye=wide;miniTilt=tilt;
+ }
 }
 
 // Alternate close inspection perspective. The camera changes without changing simulation.

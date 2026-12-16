@@ -146,7 +146,7 @@ function followPose(u,now){
  }else if(game.frame!==v.frame){
   v.x0=v.shown.x;v.y0=v.shown.y;v.yaw0=v.shown.dir;
   v.x=u.x;v.y=u.y;v.yaw=u.dir||0;
-  v.ms=Math.min(118,(game.frame-v.frame)*DT*1000/rate);
+  v.ms=Math.min(145,(game.frame-v.frame)*DT*1000/rate+(game.netGap||0));
   v.at=now;v.frame=game.frame;
  }
  if(v.ms>0){
@@ -207,7 +207,28 @@ function createLegion(T,scene,material){
   }
   return group;
  }
+ // Share interpolated, local-space motion across a formation. Instance yaw
+ // stays independent. Attacks, falls, close-ups and casting use the full rig.
+ const clips=new Map(),slots=new Map();
+ function motion(m,phase,walking,step){
+  const offset=phase/step,frame=Math.floor(offset),blend=offset-frame;
+  function bake(n){
+   const key=m.key+'/'+m.lod+'/'+walking+'/'+step+'/'+n;
+   let out=clips.get(key);
+   if(!out){
+    const pose=Pavilion.animate(m,n*step,0,walking,0,0,0);
+    out=new Float32Array(pose.length*12);
+    for(let i=0;i<pose.length;i++)out.set(pose[i],12*i);
+    if(clips.size>=768)clips.delete(clips.keys().next().value);
+    clips.set(key,out)
+   }
+   return out
+  }
+  const a=bake(frame),b=bake(frame+1),start=occupied*12;
+  for(let j=0;j<a.length;j++)atlas[start+j]=a[j]+(b[j]-a[j])*blend;
+ }
  function begin(){
+  slots.clear();
   counts.fill(0);occupied=0;frame++;now=performance.now();
   if(sim!==game.frame){tickAt=now;sim=game.frame}
   for(let {obj} of batches.values())obj.count=0;
@@ -226,16 +247,34 @@ function createLegion(T,scene,material){
   let t=game.time+(dialog?0:Math.min(DT,(now-tickAt)*rate*.001)),wind=a.wind?.end>game.frame;
   const pos=a.structure||fall?a:followPose(a,now);
   let sw=wind?.85:a.swing>0?Math.sin(Math.PI*a.swing/.24):!a.k&&a.wait>0?.36+.3*Math.sin(t*10):0;
-  const pose=Pavilion.animate(m,t*(a.walking?10:ground(a)?2.2:7)+(a.id||1),pos.dir||0,+!!a.walking,sw,fall,0,null,wind?1:Math.max(0,1-(game.frame-(a.lastD??-90))/10));
-  reserve(occupied+pose.length);
-  let i=o.count++,j=occupied*12;
-  for(let bone of pose){atlas.set(bone,j);j+=12}
+  const walk=+!!a.walking,phase=t*(walk?10:ground(a)?2.2:7);
+  const charge=wind?1:Math.max(0,1-(game.frame-(a.lastD??-90))/10);
+  const share=lod>0&&!a.structure&&!charge&&!sw&&!fall&&!picked;
+  const lane=(a.id||1)%(lod===2?6:12);
+  const key=((m.key*3+lod)*2+walk)*16+lane;
+  let slot=share?slots.get(key):undefined;
+  if(slot===undefined){
+   reserve(occupied+m.bones.length);
+   slot=occupied;
+   if(share){
+    motion(m,phase+lane,walk,lod===2?.42:.26);slots.set(key,slot);
+   }else{
+    const pose=Pavilion.animate(m,phase+(a.id||1),pos.dir||0,walk,sw,fall,0,null,charge);
+    for(let j=0;j<pose.length;j++)atlas.set(pose[j],(slot+j)*12)
+   }
+   occupied+=m.bones.length
+  }
+  const i=o.count++;
   const cap=a.work?6+73*(1-a.work/kinds[a.f][a.k][6]):999;
   const lit=a.s!==me?-.47:picked?.67:0;
-  o.geometry.attributes.company.setXYZW(i,occupied,cap,lit,Math.min(1,(a.hit||0)*6));
-  occupied+=pose.length;
+  o.geometry.attributes.company.setXYZW(i,slot,cap,lit,Math.min(1,(a.hit||0)*6));
+
   const scale=a.w/(a.structure?65:60),z=heightAt(pos.x,pos.y);
-  transform.makeScale(scale,scale,scale).setPosition(pos.x,z+lift(a)*(1-fall)+1,pos.y);
+  if(share){
+   const yaw=pos.dir||0,x=scale*Math.cos(yaw),y=scale*Math.sin(yaw);
+   transform.set(x,0,-y,0, 0,scale,0,0, y,0,x,0, 0,0,0,1)
+  }else transform.makeScale(scale,scale,scale);
+  transform.setPosition(pos.x,z+lift(a)*(1-fall)+1,pos.y);
   o.setMatrixAt(i,transform);
   if(contacts.count<768){
    let r=a.w*(a.structure?1.46:.95);
@@ -261,7 +300,7 @@ function createLegion(T,scene,material){
   if(occupied)palette.value.needsUpdate=true;
   for(let o of [contacts,cargo]){o.visible=!!o.count;if(o.count)o.instanceMatrix.needsUpdate=true}
   if(cargo.count)cargo.instanceColor.needsUpdate=true;
-  stat={calls,triangles,bones:occupied,levels:[...counts],uploadBytes:atlas.byteLength};
+  stat={calls,triangles,shared:slots.size,bones:occupied,levels:[...counts],uploadBytes:atlas.byteLength};
  }
  return {begin,add,finish,get stat(){return stat},dispose(){palette.value.dispose();depth.dispose()}};
 }

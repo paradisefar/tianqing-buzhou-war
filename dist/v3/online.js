@@ -54,7 +54,7 @@
    this.failure='';
   }
   async start(){
-   const digest=await crypto.subtle.digest('SHA-256',encoder.encode('tq-buzhou-room-v1:'+this.code));
+   const digest=await crypto.subtle.digest('SHA-256',encoder.encode('tq-buzhou-room-v2:'+this.code));
    this.target='tq3-'+Array.from(new Uint8Array(digest).slice(0,16),v=>v.toString(16).padStart(2,'0')).join('');
    if(this.closed)throw Error('已退出');
    const source=window.TQ_PEER_OPTIONS;
@@ -62,12 +62,12 @@
    if(this.closed)throw Error('已退出');
    const peer=this.peer=new Peer(this.host?this.target:'tq3guest-'+random(),options);
    if(this.host){
-    this.worker=new Worker('host-worker.js?v=310');
+    this.worker=new Worker('host-worker.js?v=320');
     this.worker.onmessage=({data:{id,result}})=>this.resolve(id,result);
     this.worker.onerror=()=>{this.failure='房主模拟器加载失败，请刷新游戏页重试。';this.rejectAll()};
    }
    peer.on('connection',link=>{
-    if(!this.host||this.closed||link.metadata?.game!=='tq3-1'){link.close();return}
+    if(!this.host||this.closed||link.metadata?.game!=='tq3-2'){link.close();return}
     this.serve(link)
    });
    peer.on('call',call=>call.close());
@@ -103,7 +103,7 @@
    }finally{this.jobs.delete(id)}
   }
   serve(link){
-   let joined=false,busy=false,token='';
+   let joined=false,busy=false,token='';const stream=new TQStream();
    const idle=setTimeout(()=>{if(!joined)link.close()},12000);
    link.on('close',()=>{clearTimeout(idle);if(this.link===link)this.link=null});
    link.on('error',()=>link.close());
@@ -124,7 +124,13 @@
       joined=this.connected=true;
       clearTimeout(idle);
      }
-     if(link.open)link.send(await pack({id,result},gzip===true&&compressible));
+     if(link.open){
+      if(result.people){
+       const data=stream.encode(result),packet=new Uint8Array(data.length+4);
+       new DataView(packet.buffer).setUint32(0,id,true);packet.set(data,4);
+       link.send(packet.buffer)
+      }else link.send(await pack({id,result},false))
+     }
      if(result.leftRoom||result.error){
       joined=false;
       setTimeout(()=>link.close(),500)
@@ -135,12 +141,17 @@
   async dial(){
    if(this.link?.open)return;
    if(this.peer.disconnected||this.peer.destroyed)throw Error('正在等待信令服务…');
-   const link=this.peer.connect(this.target,{reliable:true,serialization:'binary',metadata:{game:'tq3-1'}});
+   const link=this.peer.connect(this.target,{reliable:true,serialization:'binary',metadata:{game:'tq3-2'}});
    if(!link)throw Error('无法建立连接，请重试。');
-   this.link=link;
+   this.link=link;const stream=new TQStream();
    link.on('data',async raw=>{
     if(this.link!==link)return;
     try{
+     if(raw instanceof ArrayBuffer){
+      const id=new DataView(raw).getUint32(0,true);
+      const result=stream.decode(new Uint8Array(raw,4));
+      Meter.network(this.latency,raw.byteLength);this.resolve(id,result);return
+     }
      const {id,result}=await unpack(raw);
      this.resolve(id,result);
     }catch{link.close()}

@@ -24,7 +24,7 @@ const Pavilion=(()=>{
  function make(f,k,lod=0){
   const key=f*100+k,id=lod*1000+key;
   if(library.has(id))return library.get(id);
-  const bones=[],verts=[],faces=[],rig=[],hi=lod===0,mid=lod<2,ring=hi?16:mid?8:5;
+  const bones=[],verts=[],faces=[],rig=[],hi=lod===0,mid=lod<2,ring=hi?20:mid?8:5;
   function bone(parent,x,y,z,axis='',phase=1){return bones.push([parent,x,y,z,axis,phase])-1}
   function v(b,x,y,z){rig.push(b);verts.push(x,y,z);return verts.length-3}
   function face(a,b,c,col){faces.push(a,b,c,col)}
@@ -58,7 +58,7 @@ const Pavilion=(()=>{
   function band(b,x,y,z,r,s,h,col,top=.9,n=mid?8:5,offset=0){
    form(b,x,y,z,[[0,r,s],[h,r*top,s*top,offset]],col,n,true,PI/n)
   }
-  function egg(b,x,y,z,a,d,h,col,n=ring,m=hi?6:mid?4:3){
+  function egg(b,x,y,z,a,d,h,col,n=ring,m=hi?8:mid?4:3){
    let rows=[[ -h,0 ]];for(let j=1;j<m;j++){
     let t=PI*j/m;rows.push([-h*cos(t),a*sin(t),d*sin(t)])
    }
@@ -92,7 +92,7 @@ const Pavilion=(()=>{
   }
   function rod(b,p,q,r,col,end=0,n=mid?5:3){sweep(b,[[...p,r],[...q,end]],col,n,true)}
   function hoop(b,x,z,r,col,w=1.15){
-   let a=[],n=hi?28:mid?16:9;
+   let a=[],n=hi?36:mid?16:9;
    for(let i=0;i<=n;i++){let t=i*TAU/n;a.push([x,r*cos(t),z+r*sin(t),w])}
    sweep(b,a,col,hi?6:mid?4:3)
   }
@@ -162,7 +162,7 @@ const Pavilion=(()=>{
   // Hipped roofs with raised corners. Each side is a curved ribbon from
   // ridge to drip line. Tile seams follow this exact surface.
   function pagoda(b,x,y,z,r,h,ratio=1,small=false){
-   let seg=!mid?2:small?4:hi?12:6,steps=hi&&!small?4:mid?2:1;
+   let seg=!mid?2:small?4:hi?16:6,steps=hi&&!small?4:mid?2:1;
    for(let i=0;i<4;i++){
     let sn=sin(i*PI/2),cs=cos(i*PI/2);
     function pt(s,t){
@@ -679,7 +679,7 @@ const Pavilion=(()=>{
   }
   function animalHead(h,bird=false,horns=false,serpent=false){
    let ivory=k===6&&f===0,hide=ivory?4:f===2&&k===6?2:f===2&&k===7?5:serpent?1:0;
-   if(mid)egg(h,0,0,1,8.4,7.3,7.46,hide,hi?12:8,hi?7:4);
+   if(mid)egg(h,0,0,1,8.4,7.3,7.46,hide,hi?16:8,hi?9:4);
    else band(h,0,0,-5,8,7,12,hide,.84,6);
    if(bird){
     let length=k===7&&f===0?21:9;
