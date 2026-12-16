@@ -8,16 +8,17 @@ const path=require('node:path');
 const assert=require('node:assert/strict');
 const MAX=90000;
 const tencent=process.env.TQ_TEST_TENCENT;
+const portable=!tencent && process.env.TQ_PORTABLE==='1';
 if(tencent)assert(/^https:\/\/[a-z0-9-]+\.webapps\.tcloudbase\.com\/?$/i.test(tencent),'Expected CloudBase web app origin');
 // An HTTPS origin must use secure signalling. The published site is opt-in.
-const publicSignal=tencent||process.env.TQ_TEST_PUBLIC_SIGNAL==='1';
+const publicSignal=tencent||portable||process.env.TQ_TEST_PUBLIC_SIGNAL==='1';
 const turn=process.env.TQ_TEST_LOCAL_TURN==='1';
 async function run(){
  const signal=publicSignal?null:await new Promise(resolve=>require('peer').PeerServer({port:0,host:'127.0.0.1'},resolve));
  const options=signal?{host:'127.0.0.1',port:signal.address().port,path:'/',secure:false,config:{iceServers:[]}}:{};
  if(turn)options.config={iceTransportPolicy:'relay',iceServers:[{urls:'turn:127.0.0.1:35472?transport=tcp',username:'local',credential:'testOnly'}]};
  console.log('Signalling:',publicSignal?'PeerJS public':'local','ICE:',turn?'loopback TCP TURN':publicSignal?'PeerJS defaults':'local');
- const base=path.resolve(__dirname,'../dist');
+ const base=path.resolve(__dirname,portable?'../build':'../dist');
  const mime={'.js':'text/javascript','.html':'text/html','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
  const app=tencent?null:createServer((req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1/');
@@ -29,12 +30,12 @@ async function run(){
  if(app)await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
  const origin=tencent?new URL(tencent).origin:'http://127.0.0.1:'+app.address().port;
  console.log('Origin:',origin);
- const gameURL=origin+'/v3/';
+ const gameURL=origin+(portable?'/Tianqing-v3.1.html':'/v3/');
  const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  const errors=[],pages=[];
  try {
   async function open(url){
-   const page=await b.newPage({viewport:{width:1220,height:800}});
+   const page=await b.newPage({viewport:{width:1030,height:680}});
    await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin});
    await page.addInitScript(opts=>window.TQ_PEER_OPTIONS=opts,options);
    page.setDefaultTimeout(MAX);
@@ -56,9 +57,10 @@ async function run(){
   await host.click('#inviteLink');
   await host.waitForFunction(()=>document.querySelector('#inviteLink').textContent==='已复制');
   const invite=await host.evaluate(()=>navigator.clipboard.readText());
-  assert.equal(invite,gameURL+'#duel='+code);
+  assert.equal(invite,portable?code:gameURL+'#duel='+code);
   console.log('OK create and copy invitation');
-  const guest=await open(invite);
+  const guest=await open(portable?gameURL:invite);
+  if(portable){await guest.click('#online');await guest.fill('#guestCode',invite)}
   assert.equal(await guest.inputValue('#guestCode'),code);
   await guest.click('#enterRoom');
   await guest.waitForSelector('#readyUp',{timeout:25000});
@@ -77,7 +79,13 @@ async function run(){
   await host.screenshot({path:'evidence/online-room.jpg'});
   await both(p=>p.click('#readyUp'));
   await both(p=>p.waitForFunction(()=>playing&&game.frame>=3&&dialog===''));
-  for(const p of [host,guest]){
+  // On software WebGL the first map shader compilation can temporarily
+  // suspend heartbeats. Confirm both clients are ticking before ordering.
+  await both(async p=>{
+   const start=await p.evaluate(()=>game.frame);
+   await p.waitForFunction(n=>game.frame>n && !net.waiting && !dialog && !net.fail, start);
+  });
+  await both(async p=>{
    const seat=await p.evaluate(()=>{
     if(game.sides[1-me].jade!==undefined)throw Error('enemy resources should be hidden');
     const unit=game.own(me,1)[0],target=game.own(me,2)[0];
@@ -85,7 +93,7 @@ async function run(){
     return [me,faction,game.frame];
    });
    console.log('Issued skill',seat);
-  }
+  });
   await both(p=>p.waitForFunction(()=>game.acknowledged?.some(cmd=>cmd.kind==='skill')));
   console.log('OK both skill acknowledgements');
   await guest.evaluate(()=>net.transport.link.close());
@@ -111,6 +119,9 @@ async function run(){
   assert.deepEqual(errors,[]);
   console.log('OK rematch lobby, guest leave, host close')
  }catch(e){
+  for(const p of pages){
+   console.error(await p.evaluate(()=>({state:dialog,frame:game?.frame,wait:net.waiting,fail:net.fail,room:!!net.room,ack:game?.acknowledged?.map(a=>a.kind)})).catch(()=>null))
+  }
   for(const p of pages)console.error((await p.locator('#panel').innerText({timeout:1000}).catch(()=>'' )).slice(0,200));
   throw e
  }finally{

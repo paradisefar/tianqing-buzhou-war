@@ -2,9 +2,17 @@
 
 选择娲皇氏、共工氏或帝俊氏，在不周川、昆仑隘、扶桑野经营本营、争夺据点。可以与电脑交战，也可以邀请好友进行一对一对战。
 
+[下载便携联机版](https://raw.githubusercontent.com/paradisefar/tianqing-buzhou-war/downloads/v3.1/Tianqing-v3.1-portable.zip) · [单人版、部署包及模型](https://github.com/paradisefar/tianqing-buzhou-war/tree/downloads/v3.1)
+
 [双人房间与网络要求](docs/online.md) · [开局定策与 48 项战技](docs/tactics.md) · [腾讯云部署](docs/tencent-cloud.md) · [实机截图与验证记录](docs/v3.1.md)
 
 ![娲皇氏在不周川开局，左下方显示混编部队的三项战技](docs/images/field.jpg)
+
+## 便携版约战
+
+双方各自在电脑上解压便携联机包，在解压目录用 Python 3 运行 `python play.py`（macOS 或 Linux 用 `python3 play.py`）。保留启动窗口，游戏会在本机浏览器打开。房主创建房间后只发十位房间码，好友在自己电脑的「联网对战」中输入。启动脚本只监听本机，无需设置端口映射。
+
+从源码生成便携版时，在仓库根目录依次运行 `python3 tools/portable.py` 和 `python3 tools/play.py`。生成的 `build/Tianqing-v3.1.html` 与 `tools/play.py` 也可放在同一目录中使用。
 
 ## 第一局
 
