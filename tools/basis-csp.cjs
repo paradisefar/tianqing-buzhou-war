@@ -46,5 +46,5 @@ replace(function craftEmvalAllocator(n){
  }
 },'}var emval_newers');
 s=s.replace('function(){return Function}()("return this")()','self');
-fs.writeFileSync('dist/v4/pbr/basis_transcoder.js','/* Tianqing: dynamic Embind code generation replaced with CSP-compatible closures. */\n'+s);
-fs.copyFileSync(path.join(dir,'basis_transcoder.wasm'),'dist/v4/pbr/basis_transcoder.wasm');
+fs.writeFileSync('dist/v41/pbr/basis_transcoder.js','/* Tianqing: dynamic Embind code generation replaced with CSP-compatible closures. */\n'+s);
+fs.copyFileSync(path.join(dir,'basis_transcoder.wasm'),'dist/v41/pbr/basis_transcoder.wasm');

@@ -1,7 +1,7 @@
 /* 将对局运行时的骨骼、网格和动作导出为 glTF 2.0。无需 npm。 */
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {Pavilion,teams,names,builds,recruits}=vm.runInNewContext(['dist/v4/war.js','dist/v4/sculpture.js'].map(s=>fs.readFileSync(s,'utf8')).join('\n')+';({Pavilion,teams,names,builds,recruits})');
+const {Pavilion,teams,names,builds,recruits}=vm.runInNewContext(['dist/v41/war.js','dist/v41/sculpture.js'].map(s=>fs.readFileSync(s,'utf8')).join('\n')+';({Pavilion,teams,names,builds,recruits})');
 const {sin,cos,PI}=Math;
 function quat(x,y,z){
  const c=cos(x/2),d=sin(x/2),e=cos(y/2),f=sin(y/2),a=cos(z/2),b=sin(z/2);
@@ -91,9 +91,9 @@ function exportModel(f,k){
  const mesh=nodes.push({name,mesh:0,skin:0})-1;
  // Only the rig carries the basis transform so even simple glTF viewers show an upright model.
  const root=nodes.push({name:'Zup_to_Yup',children:[0],rotation:quat(-PI/2,0,0),scale:[.035,.035,.035]})-1;
- const png=fs.readFileSync('dist/v4/pbr/die.png'), idx=views.push({buffer:0,byteOffset:bytes,byteLength:png.length})-1;
+ const png=fs.readFileSync('dist/v41/pbr/die.png'), idx=views.push({buffer:0,byteOffset:bytes,byteLength:png.length})-1;
  const normal=pad(png);blocks.push(normal);bytes+=normal.length;
- let doc={textures:[{source:0}],images:[{bufferView:idx,mimeType:'image/png'}],asset:{version:'2.0',generator:'Tianqing / Pavilion v4'},scene:0,scenes:[{nodes:[root,mesh]}],nodes,meshes:[{name,primitives}],skins:[skin],materials,animations,buffers:[{byteLength:bytes}],bufferViews:views,accessors:acc};
+ let doc={textures:[{source:0}],images:[{bufferView:idx,mimeType:'image/png'}],asset:{version:'2.0',generator:'Tianqing / Pavilion v41'},scene:0,scenes:[{nodes:[root,mesh]}],nodes,meshes:[{name,primitives}],skins:[skin],materials,animations,buffers:[{byteLength:bytes}],bufferViews:views,accessors:acc};
  let json=pad(Buffer.from(JSON.stringify(doc)),32),len=28+json.length+bytes;
  let head=Buffer.alloc(20),bh=Buffer.alloc(8);
  [0x46546c67,2,len,json.length,0x4e4f534a].forEach((v,i)=>head.writeUInt32LE(v,i*4));bh.writeUInt32LE(bytes);bh.writeUInt32LE(0x004e4942,4);

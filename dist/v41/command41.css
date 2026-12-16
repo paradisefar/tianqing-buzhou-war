@@ -1,0 +1,57 @@
+.trials41{display:flex;gap:8px;margin-top:9px}
+#home .trials41 button{flex:1;min-width:0;display:flex;gap:6px;align-items:center;justify-content:center;height:clamp(40px,5.8vh,62px);margin:0;padding:3px;font:600 clamp(14px,1.22vw,19px) var(--serif);letter-spacing:.12em;border:1px solid #b99555;color:#ffe4a6;background:linear-gradient(132deg,#452e17f8,#332419ec);box-shadow:inset 0 0 0 3px #15150f,inset 0 0 0 4px #e3bb762e}
+#home .trials41 #dojo{background:linear-gradient(135deg,#265248,#0e2826);color:#c6f2de;border-color:#89bdac}
+#home .trials41 button:hover{filter:brightness(1.35)}
+.trials41 small{font:11px var(--sans);letter-spacing:0;border-left:1px solid #deb77f70;padding-left:6px;opacity:.87}
+.school41{display:grid;gap:9px;text-align:left}
+.school41 p{text-align:center;font:14px var(--sans);color:#d4cca9}
+.school41 button{display:flex;align-items:center;text-align:left;gap:14px;color:#f1dcac;padding:9px 16px 9px 4px;border:1px solid #88754f;background:linear-gradient(120deg,#234640,#101e20);min-height:100px}
+.school41 button:hover,.school41 button:focus-visible{background:#33564a;border-color:#ffdd93}
+.school41 button img{object-fit:contain;width:78px;height:84px;filter:drop-shadow(0 4px 7px #001b19)}
+.school41 span{flex:1}
+.school41 b,.result41 h3{font:600 19px var(--serif);letter-spacing:.12em;color:#ffe3aa}
+.school41 em{font:14px var(--sans);margin-left:15px;color:#89d2be}
+.school41 small{display:block;font:13.5px/1.7 var(--sans);margin-top:6px;color:#d7ddd0;letter-spacing:.02em}
+.school41 kbd{position:static;display:inline-block;white-space:nowrap;border:1px solid #998765;padding:5px 10px;background:#091917;color:#ffe6b2;font:600 14px var(--sans)}
+.result41{padding:0 16px 16px;text-align:center}.result41 p{color:#cee1d6}.result41 button{font:16px var(--serif);margin:6px;padding:9px 12px}
+#drillBar{z-index:3;position:absolute;left:50%;top:52px;transform:translateX(-50%);width:max-content;max-width:68%;display:flex;align-items:center;padding:6px 7px 6px 15px;gap:8px;background:#092122ed;border:1px solid #ac8f55;color:#ffe2ab;font:14px/1.6 var(--sans)}
+#drillBar button,#match41 button{flex:none;font:13px var(--sans);color:#ffdfa6;border:1px solid #998155a6;background:#233c37;padding:7px 10px}
+#drillBar button:hover,#match41 button:hover{background:#4e6956}
+#play.practice41 :is(#tools4,#rapid,#pages,#hint,#god,#fordUI,#magic,#tactic41,#plan4){display:none}
+#play.practice41 #recruit{flex:1}
+#tactic41{position:absolute;pointer-events:none;bottom:calc(var(--cast-pad) + var(--cast-h) + 7px);left:var(--cast-left);z-index:1;color:#cdebe0;font:12px/1.4 var(--sans);letter-spacing:.045em;text-shadow:0 1px 3px #000;background:linear-gradient(90deg,#081b1ff0,#091d1bda);border-left:2px solid #8ac8b5;padding:4px 9px}
+#world:has(#bigmap:not([hidden])) :is(#tactic41,#drillBar),#world:has(#trainQ button) #tactic41,#world:has(#skillInfo:not([hidden])) #tactic41{display:none}
+#play #units41{color:#a5f6df;border-color:#5b9583;background:linear-gradient(136deg,#1e5047,#0c2b2b)}
+#tree4 .brief41{font:13px/1.55 var(--sans);color:#d0dcd0}
+#tree4 .brief41 p{margin:2px 0 6px;line-height:1.5}
+#tree4 .brief41 section{margin:10px 0}
+#tree4 .brief41 h4{color:#edd29a;font:600 15px var(--serif);display:inline-block;margin:0 12px 4px 0}
+#tree4 .brief41 h4+p{display:inline;color:#c4d8ce}
+#tree4 .brief41 #read41{color:#a2ebd5;background:#254c446e;border-left:2px solid;padding:6px 10px}
+.line41{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#tree4 .line41 button{display:flex;align-items:center;background:#111f20;color:#efd095;border:1px solid #59685a;text-align:left;padding:3px;font:16px var(--serif)}
+#tree4 .line41 button:is(:hover,[aria-pressed=true]){background:linear-gradient(124deg,#466055,#173934);border-color:#e6bf79}
+.line41 img{width:28%;height:48px;object-fit:contain;margin-right:3px}.line41 em,.line41 small{color:#a1dfcc;font:12px var(--sans)}.line41 small{display:block;color:#d1d5bd;margin-top:3px}
+#match41{margin:9px 0;padding:10px;background:#0a1619;border:1px solid #9f8455;color:#ffe5b3}
+#match41 span,.guide41{color:#9de2cc;white-space:pre-line}#match41 i{color:#ffb299;font-style:normal}#match41 p{color:#d2e6d7}#match41 button{margin-right:8px}
+@media(max-width:950px),(max-height:540px){
+ #tactic41{font-size:10px;letter-spacing:0;bottom:calc(var(--cast-pad) + var(--cast-h) + 2px)}
+ #play #tools4 button{padding-inline:6px;letter-spacing:0}
+ .trials41 small,.school41 kbd{display:none}
+ #drillBar{font-size:12px;max-width:76%;top:40px}
+ #tree4 .treeHeader button{padding:8px;letter-spacing:0}
+}
+@media(max-width:640px){
+ .line41 img,.school41 button img,#tactic41{display:none}
+ #tree4 .line41 button{font-size:13px;padding:5px}
+ .line41 small,.line41 em{font-size:10px}
+ #drillBar{max-width:96%;padding:4px}
+ #tree4 .treeHeader strong{display:none}
+ .school41 button{padding:8px}
+}
+.report41{border-block:1px solid #9b794b77;background:#1b3937a8;padding:9px 14px;text-align:left}
+.report41 div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;font:14px var(--serif);color:#c5dace}
+.report41 strong{color:#ffda98;font-size:17px}
+.report41 p{font:13px/1.4 var(--sans);margin:7px 0 1px;color:#ace0ce}
+/* A final capture message can otherwise obscure the outcome text. */
+body:has(#veil:not([hidden]) .report41) #toast{visibility:hidden}

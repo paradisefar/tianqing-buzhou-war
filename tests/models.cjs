@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { Pavilion, names, recruits, builds } = vm.runInNewContext(
-  ['war', 'sculpture'].map(file => fs.readFileSync(__dirname + '/../dist/v4/' + file + '.js','utf8')).join('\n') +
+  ['war', 'sculpture'].map(file => fs.readFileSync(__dirname + '/../dist/v41/' + file + '.js','utf8')).join('\n') +
   '\n;({Pavilion, names, recruits, builds})'
 );
 
@@ -50,5 +50,5 @@ for (let f=0; f<names.length; f++) for (const k of [...recruits, 4, ...builds]) 
     total++;
   }
 }
-assert.equal(total, 330);
+assert.equal(total, 225);
 console.log('OK', total, 'meshes, 5 poses each. Triangles per level:', triangles, 'Max joints:', boneLimit);

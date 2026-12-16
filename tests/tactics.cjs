@@ -1,7 +1,7 @@
 'use strict';
 // Run from the repository root with node tests/tactics.cjs.
 const assert = require('node:assert/strict');
-const {War, arts, paths, pathInfo, study, recruits, names, codeOf, opener, openingPaths, openings} = require('../dist/v4/war');
+const {War, arts, paths, pathInfo, study, recruits, names, codeOf, opener, openingPaths, openings} = require('../dist/v41/war');
 const {Duel} = require('../start.cjs');
 let checks=0;
 function test(name,fn){fn();checks++;console.log('OK',name)}
@@ -28,17 +28,17 @@ function advance(g,id){
  assert.equal(path(g,id),'')
 }
 
-test('48 distinct recruit actions, tactical prompts and second stages',()=>{
+test('27 distinct recruit actions, tactical prompts and second stages',()=>{
  const distinct=new Set();
  for(let f=0;f<3;f++)for(const k of recruits){
   const d=arts[f*100+k];assert(d?.combo&&d.text&&d.name&&d.cd>0,names[f][k]);distinct.add(d.name)
  }
- assert.equal(distinct.size,48);assert(Object.values(arts).filter(d=>d.again).length>=24)
+ assert.equal(distinct.size,27);assert(Object.values(arts).filter(d=>d.again).length>=17)
 });
-test('all 28 second stages can be committed once under their required conditions',()=>{
+test('all 17 active second stages can be committed once under their required conditions',()=>{
  let count=0;
  for(const [key,d] of Object.entries(arts)){
-  if(!d.again)continue;
+  if(!d.again||!recruits.includes(+key%100))continue;
   const k=+key,g=game(Math.floor(k/100)),own=d.target.startsWith('友');
   const e=trained(g,k%100),a=trained(g,d.target==='敌空'?7:1,983,1350,own?0:1);
   if(k===15)g.sides[0].tree.push('W2','W2A');
@@ -61,7 +61,7 @@ test('all 28 second stages can be committed once under their required conditions
   assert(Number.isFinite(e.hp+e.x+e.y),d.name);
   count++;
  }
- assert.equal(count,28)
+ assert.equal(count,17)
 });
 test('illegal, repeated and premature choices cannot consume resources',()=>{
  const g=game(),before=JSON.stringify(g.sides[0]);

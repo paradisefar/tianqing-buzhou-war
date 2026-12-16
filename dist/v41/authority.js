@@ -87,7 +87,7 @@ class Duel{
    this.round++;this.next=0;this.rate=this.options.rate;this.fraction=0;
    this.seats.forEach(p=>{p.again=p.paused=p.ready=false;p.notes=[];p.acknowledged=[]});
    const {left,right,map,mode,fog}=this.options;
-   this.tape={lan:true,version:4,opt:[left,1,this.round*23,map,right,mode,fog],log:[]};this.game=new War(left,1,(txt,kind,side)=>{
+   this.tape={lan:true,version:41,opt:[left,1,this.round*23,map,right,mode,fog],log:[]};this.game=new War(left,1,(txt,kind,side)=>{
     for(const p of this.seats)if(side===-1||side===p.side){
      p.notes.push([txt,kind]);if(p.notes.length>6)p.notes.shift()
     }
@@ -150,11 +150,11 @@ class Duel{
    const people=g.people.filter(e=>g.sees(id,e)).map(e=>{
     const own=e.s===id;
     const {s,k,f,x,y,hp,work,walking,face,carrying,hit,swing,wood,high,boost,guard,haste,structure,dir,shield,stun,dot,rent,powered}=e;
-    return {channel:e.channel||0,rooted:e.rooted||0,bind:own?e.bind||0:0,lastD:e.lastD??null,wind:e.wind&& (own||g.visible(id,e.wind.pos))?{name:e.wind.name,end:e.wind.end,pos:e.wind.pos}:null,carrier:e.carrier?1:0,anchor:e.anchor&&(own||g.visible(id,e.anchor))?e.anchor:null,follow:own?e.follow||0:0,mark:own?e.mark||0:0,ward:e.ward||0,ore:own?e.ore:0,id:e.id,s,k,f,x:+x.toFixed(2),y:+y.toFixed(2),hp:Math.ceil(hp),work,walking,face,carrying,hit,swing,wood,high,boost,guard,haste,structure,dir,shield,stun,dot,rent,powered,seen:[true,true],q:own?e.q:[],...(own?{link:e.link,cool:e.cool,goal:e.goal,orders:e.orders,rally:e.rally,mine:e.mine,lock:e.lock}:{})}
+    return {wall:e.wall||null,stride:own?e.stride||0:0,glide:own?e.glide||0:0,channel:e.channel||0,rooted:e.rooted||0,bind:own?e.bind||0:0,lastD:e.lastD??null,wind:e.wind&& (own||g.visible(id,e.wind.pos))?{name:e.wind.name,end:e.wind.end,pos:e.wind.pos}:null,carrier:e.carrier?1:0,anchor:e.anchor&&(own||g.visible(id,e.anchor))?e.anchor:null,follow:own?e.follow||0:0,mark:own?e.mark||0:0,ward:e.ward||0,ore:own?e.ore:0,id:e.id,s,k,f,x:+x.toFixed(2),y:+y.toFixed(2),hp:Math.ceil(hp),work,walking,face,carrying,hit,swing,wood,high,boost,guard,haste,structure,dir,shield,stun,dot,rent,powered,seen:[true,true],q:own?e.q:[],...(own?{link:e.link,cool:e.cool,goal:e.goal,orders:e.orders,rally:e.rally,mine:e.mine,lock:e.lock}:{})}
    });
    const sides=g.sides.map(u=>{
     let {path,perk,steps,s,f,hq,hold,jade,amber,faith,kills,tech,harvest,gems,lost,trained,actions,skillUsed,stock,stockMax,on,concd,shrines,links,molts}=u;
-    return {tree:s===id||done?u.tree:[],reserve:s===id?u.reserve:0,s,f,hold,hq:{x:hq.x,y:hq.y,id:hq.id},...(s===id||done?{path,perk,steps,jade,amber,faith,kills,tech,harvest,gems,lost,trained,actions,skillUsed,stock,stockMax,on,concd,shrines,links,molts}:{tech:[0,0,0,0,0,0,0]}),beacons:s===id?u.beacons:[]}
+    return {moves41:done?u.moves41:undefined,tree:s===id||done?u.tree:[],reserve:s===id?u.reserve:0,s,f,hold,hq:{x:hq.x,y:hq.y,id:hq.id},...(s===id||done?{path,perk,steps,jade,amber,faith,kills,tech,harvest,gems,lost,trained,actions,skillUsed,stock,stockMax,on,concd,shrines,links,molts}:{tech:[0,0,0,0,0,0,0]}),beacons:s===id?u.beacons:[]}
    });
    return {...status,acknowledged:p.acknowledged,frame:g.frame,tape:done?{...this.tape,winner:g.over,frames:g.frame,surrender:!!g.surrender}:null,fields:g.fields.filter(z=>z.s===id||!z.private&&g.visible(id,z)&&(!z.b||g.visible(id,z.b))).map(({x,y,s,b,r,tag,end,from,color,flip})=>({x,y,s,b,r,tag,end,from,color,flip})),notes:p.notes.splice(0),people,sides,over:g.over,seal:g.seal,surrender:!!g.surrender,time:g.time,flood:g.flood,until:g.until,fx:g.fx.filter(e=>g.visible(id,e)&&(e.tx==null||g.visible(id,{x:e.tx,y:e.ty}))),
     map:g.map,mode:g.mode,fog:Number(g.clear),blocks:g.blocks,stats:done?g.stats:[],events:done?g.events:[],

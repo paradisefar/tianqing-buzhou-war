@@ -1,5 +1,5 @@
 'use strict';
-const {War}=require('../dist/v4/war');
+const {War}=require('../dist/v41/war');
 let start=+(process.argv[2]||0),end=+(process.argv[3]||6),n=+(process.argv[4]||9);
 console.log("pair,map,seed,left,right,planL,planR,openingL,openingR,winner,side,time,result,contact,basesL,basesR,techL,techR,trainedL,trainedR,classesL,classesR");
 for(let i=start;i<end;i++)for(let m=0;m<3;m++)for(let j=0;j<n;j++)for(let swap=0;swap<=1;swap++){

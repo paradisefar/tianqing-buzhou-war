@@ -1,10 +1,13 @@
 'use strict';
 const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs');
 const {Worker,isMainThread,parentPort}=require('node:worker_threads');
-const here=fs.existsSync(__dirname+'/war.js')?'./':'../dist/v3/';
-const Stream=require(here+'wire.js');
-const Duel=require(here+'authority.js');
-const api='tq33';
+// Load the two immutable rule sets in the simulation worker only. Room lookup
+// always uses the negotiated protocol, even on reconnect with the same code.
+const protocols=['tq33','tq41'];
+function rules(version){
+ const dir=fs.existsSync(__dirname+'/war.js')?(version==='tq33'?'./classic/':'./'):(version==='tq33'?'../dist/v3/':'../dist/v41/');
+ return {Duel:require(dir+'authority.js'),Stream:require(dir+'wire.js')}
+}
 const {WebSocketServer}=require(fs.existsSync(__dirname+'/vendor/ws')?'./vendor/ws':'ws');
 const origin=process.env.TQ_ORIGIN||'https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com';
 const timeout=60000,limit=12;
@@ -20,6 +23,7 @@ function clean(a){
  return cmd
 }
 function referee(){
+ const engines=new Map(protocols.map(v=>[v,rules(v)]));
  const clients=new Map(),rooms=new Map();
  const send=(id,msg)=>parentPort.postMessage({id,msg});
  function update(c){
@@ -33,7 +37,7 @@ function referee(){
   if(c.room)c.room.sockets.delete(c.id)
  }
  function endRoom(r){
-  rooms.delete(r.code);
+  rooms.delete(r.key);
   for(const c of r.sockets.values()){send(c.id,{error:'房间已关闭'});remove(c)}
  }
  parentPort.on('message',({id,msg,ack,closed})=>{
@@ -42,13 +46,14 @@ function referee(){
    if(closed){if(c)remove(c);return}
    if(ack){if(c)c.busy=false;return}
    if(!c){
-    if(msg.op!=='join'||msg.api!==api||!/^C[A-F0-9]{9}$/.test(msg.code))throw Error('请刷新游戏并核对房间码');
-    const code=msg.code;
-    let r=rooms.get(code);
+    if(msg.op!=='join'||!engines.has(msg.api)||!/^C[A-F0-9]{9}$/.test(msg.code))throw Error('请刷新游戏并核对房间码');
+    const code=msg.code,key=msg.api+':'+code;
+    const {Duel,Stream}=engines.get(msg.api);
+    let r=rooms.get(key);
     if(msg.create===true){
      if(r||rooms.size>=limit)throw Error('房间已满，请稍后再试');
      const match=new Duel();match.code=code;
-     r={code,match,sockets:new Map(),at:Date.now(),born:Date.now(),last:0};rooms.set(code,r)
+     r={code,key,match,sockets:new Map(),at:Date.now(),born:Date.now(),last:0};rooms.set(key,r)
     }
     if(!r)throw Error('房间不存在，请检查房间码');
     const seat=r.match.join(code,msg.token);
@@ -97,7 +102,7 @@ else{
  const clients=new Map();
  const server=http.createServer((req,res)=>{
   res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
-  res.end(JSON.stringify({ok:true,version:'3.3',protocol:api}))
+  res.end(JSON.stringify({ok:true,version:'4.1',protocol:'tq33',protocols}))
  });
  const wss=new WebSocketServer({noServer:true,maxPayload:32768,perMessageDeflate:{threshold:1024,serverNoContextTakeover:true,clientNoContextTakeover:true}});
  server.on('upgrade',(req,socket,head)=>{
@@ -123,5 +128,5 @@ else{
   else {ws.send(JSON.stringify(msg));if(msg.error||msg.leftRoom)ws.close()}
  });
  setInterval(()=>{for(const ws of clients.values())if(Date.now()-ws.last>24000)ws.terminate()},5000).unref();
- server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('tq33 ready',server.address().port))
+ server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('tq41 ready',server.address().port))
 }

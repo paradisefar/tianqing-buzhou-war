@@ -7,7 +7,7 @@ try{
  const p=await b.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(100000);
  const errors=[];p.on('pageerror',e=>{console.error(e.stack);errors.push(e.message)});
  p.on('console',m=>{if(m.type()==='error'){console.error(m.text().slice(-450));errors.push(m.text().slice(0,90))}});
- await p.goto(process.argv[2]||'http://127.0.0.1:18540/v4/');
+ await p.goto(process.argv[2]||'http://127.0.0.1:18540/v41/');
  await p.mouse.move(800,600);await p.screenshot({path:'evidence/home4.jpg',quality:90});
  await p.click('#trial');await p.mouse.move(260,255);
  await p.waitForFunction(()=>playing&&game.crossing&&world?.stats?.levels?.length===5);

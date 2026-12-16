@@ -1,0 +1,3595 @@
+{
+  "version": "v4.1.0-beta.1",
+  "factions": [
+    "娲皇氏",
+    "共工氏",
+    "帝俊氏"
+  ],
+  "units": {
+    "0": "采集",
+    "1": "前卫",
+    "2": "射手",
+    "6": "游骑",
+    "13": "突袭",
+    "3": "军阵",
+    "7": "飞翼",
+    "8": "攻城",
+    "18": "天将"
+  },
+  "method": "See v4.1.md. Games are deterministic bot matches, not human rankings. winner is a faction index. ticks are simulation steps.",
+  "composition": {
+    "jade": 455,
+    "v40": [
+      {
+        "attacker": 1,
+        "defender": 6,
+        "win": 36,
+        "loss": 0,
+        "draw": 0,
+        "byFaction": [
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "attacker": 6,
+        "defender": 2,
+        "win": 32,
+        "loss": 4,
+        "draw": 0,
+        "byFaction": [
+          12,
+          8,
+          12
+        ]
+      },
+      {
+        "attacker": 2,
+        "defender": 1,
+        "win": 0,
+        "loss": 36,
+        "draw": 0,
+        "byFaction": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "attacker": 2,
+        "defender": 7,
+        "win": 36,
+        "loss": 0,
+        "draw": 0,
+        "byFaction": [
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "attacker": 13,
+        "defender": 8,
+        "win": 36,
+        "loss": 0,
+        "draw": 0,
+        "byFaction": [
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "attacker": 1,
+        "defender": 13,
+        "win": 36,
+        "loss": 0,
+        "draw": 0,
+        "byFaction": [
+          12,
+          12,
+          12
+        ]
+      }
+    ],
+    "v41": [
+      {
+        "attacker": 1,
+        "defender": 6,
+        "win": 36,
+        "loss": 0,
+        "draw": 0,
+        "byFaction": [
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "attacker": 6,
+        "defender": 2,
+        "win": 36,
+        "loss": 0,
+        "draw": 0,
+        "byFaction": [
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "attacker": 2,
+        "defender": 1,
+        "win": 32,
+        "loss": 4,
+        "draw": 0,
+        "byFaction": [
+          12,
+          12,
+          8
+        ]
+      },
+      {
+        "attacker": 2,
+        "defender": 7,
+        "win": 36,
+        "loss": 0,
+        "draw": 0,
+        "byFaction": [
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "attacker": 13,
+        "defender": 8,
+        "win": 36,
+        "loss": 0,
+        "draw": 0,
+        "byFaction": [
+          12,
+          12,
+          12
+        ]
+      },
+      {
+        "attacker": 1,
+        "defender": 13,
+        "win": 36,
+        "loss": 0,
+        "draw": 0,
+        "byFaction": [
+          12,
+          12,
+          12
+        ]
+      }
+    ]
+  },
+  "openingPlans": {
+    "passed": 240,
+    "total": 240,
+    "failures": []
+  },
+  "micro": [
+    "PASS rosters, 15 valid plans, removed units rejected through both queue paths",
+    "迎锋 {",
+    "  idle: { win: false, hp: 116.03999999999996, parries: 0, pull: 0 },",
+    "  manual: { win: true, hp: 165, parries: 2, pull: 0 }",
+    "}",
+    "脱险 {",
+    "  idle: { win: false, hp: 55, parries: 0, pull: 0 },",
+    "  manual: { win: true, hp: 89, parries: 0, pull: 0 }",
+    "}",
+    "合流 {",
+    "  idle: { win: false, hp: 265, parries: 0, pull: 0 },",
+    "  manual: { win: true, hp: 265, parries: 0, pull: 41 }",
+    "}",
+    "PASS early sidestep still targeted 55",
+    "{ front: [ 7.56, 9 ], rear: [ 26.7, 0 ] }",
+    "timed and late movement [ 53, 31.2 ]",
+    "PASS 3 drills, late movement, flank, retreat and fog-safe recommendations",
+    "sequence 0 { combos: 0, broken: false, damage: 0 } { combos: 1, broken: true, damage: 0 }",
+    "sequence 2 { combos: 0, broken: false, damage: 28 } { combos: 1, broken: false, damage: 39.9 }"
+  ],
+  "crossing": [
+    "0 465 1 { held: 87, side: 1, winner: '击退了对岸守军' } 敌方守渡　剩 28 秒　·　0 对 10 {",
+    "  guard: 0,",
+    "  retreat: 0,",
+    "  flank: 0,",
+    "  evade: 0,",
+    "  hit: 38,",
+    "  casts: 0,",
+    "  combo: 0",
+    "}",
+    "0 465 1 { held: 87, side: 1, winner: '击退了对岸守军' } 敌方守渡　剩 28 秒　·　0 对 10 {",
+    "  guard: 0,",
+    "  retreat: 0,",
+    "  flank: 0,",
+    "  evade: 0,",
+    "  hit: 38,",
+    "  casts: 0,",
+    "  combo: 0",
+    "}",
+    "1 612 1 { held: 225, side: 1, winner: '守住了中渡' } 敌方守渡　剩 0 秒　·　1 对 6 {",
+    "  guard: 15,",
+    "  retreat: 0,",
+    "  flank: 0,",
+    "  evade: 2,",
+    "  hit: 49,",
+    "  casts: 0,",
+    "  combo: 0",
+    "}",
+    "2 575 0 { held: 176, side: 1, winner: '击退了对岸守军' } 敌方守渡　剩 10 秒　·　10 对 0 {",
+    "  guard: 15,",
+    "  retreat: 0,",
+    "  flank: 0,",
+    "  evade: 4,",
+    "  hit: 43,",
+    "  casts: 1,",
+    "  combo: 0",
+    "}"
+  ],
+  "replayHashes": [
+    [
+      200,
+      "0f6beae6274d66ae74f41dfa24413aa39f0aa2a88258966653df3707ba35cdd5"
+    ],
+    [
+      400,
+      "73ab120b05ca93e794563efd015a594c9b7e867d17194c1a4c02339561bd08e3"
+    ],
+    [
+      600,
+      "cd5cca11a0947404acbfa7540d560be7dd52fbf5c41daac500cb12b5c0df2e5e"
+    ],
+    [
+      800,
+      "fd643e572c19bdf7736d85774c166741c440c2b525f6ea6c738d3789aaa5d582"
+    ],
+    [
+      1000,
+      "c0a31231408bee8cbe79e86c9acc280f7673caac075bdff9fd111753ca86c68a"
+    ],
+    [
+      1200,
+      "74d68d8ee0b0bfc17d5db81fe7eeacd8837305c472ccb136e020b647e34a7dad"
+    ],
+    [
+      1400,
+      "414123a832dc45a3f2c4be5cfec75a12d7c0c9d7ea6365a6bdb36ce4b7e73f4b"
+    ],
+    [
+      1600,
+      "c8dda5537cbe2fde04b3a22405a5d4bebb19c13683e93395166173ce42699807"
+    ],
+    [
+      1800,
+      "182c362065b0f716d627933ec1c1919bf3fc97dcd943617a4c39f48c78b11ee2"
+    ],
+    [
+      2000,
+      "9aa1f0eb066b27f54b187e61727c6b446ca190f2ee42864784238957f6d06250"
+    ],
+    [
+      2200,
+      "fee8b1c53a040a5404386bf101fec5b6bdd54219c254e5de61d522bd3bf6e5c8"
+    ],
+    [
+      2400,
+      "41edc92d2a540793e8122acd13b2fa6b26322d0c1b791bfdf7a0496828047eae"
+    ],
+    [
+      2600,
+      "3c221acbc76fff7651cb844028cb7dd0e4dcfdacd824b950c0f989beba57225d"
+    ],
+    [
+      2800,
+      "19c7dac0a290e73eba451d17c6bd4a0333776179394267afb0975a47fe5f8db1"
+    ],
+    [
+      3000,
+      "2dd522d6fefd9032690a674b555ea10f3a8114a1f31a21afb9911f776f04f765"
+    ],
+    [
+      3200,
+      "1222da9bec14ba5a0c02b09c28b141833c9da0f80d00ea89fb8661470d239b6b"
+    ],
+    [
+      3400,
+      "cb5c0994978d055e266ded88358c3617f7a914f500bb0ccff77ba1831a0d53db"
+    ],
+    [
+      3600,
+      "7bd22be6ae6c15fb42d51c36dd6c1867fbe113be29ea5c271804fbdbb52dc0f1"
+    ],
+    [
+      3800,
+      "5305f6587c38cc06e80538f40eece9e39444c6cebd5e5300966a988a70bdd414"
+    ],
+    [
+      4000,
+      "e98a1bc3aa634642062624dcf1cf12df134c127b630c5601c01f5a2689209860"
+    ],
+    [
+      4200,
+      "5471487b6ece32c72e1cbc28d48dec00f58b0194fe39a5fc5ffdb37aa69857eb"
+    ],
+    [
+      4400,
+      "fde5e8a60175a5b6eb31a8e645f51b5db6bc3598f5e58c5b643b7102856e4cbd"
+    ],
+    [
+      4600,
+      "1b8f72927232ed645eba6288b4ec3e9d85978ee00418f0dc4a7e5beadf454c4a"
+    ],
+    [
+      4800,
+      "6f3b6a5d6ee76563c3ef6b9944d9f9ae7d703c68b87465a6a62c8a8754ece434"
+    ],
+    [
+      5000,
+      "3292425e7cf021d6481def9a004b02f7d5b6977c768ed87d0dcd94c7000457ee"
+    ],
+    [
+      5200,
+      "170e3af2d49ca6520596ca20cda8d37ef2fca82e0b3abb5289a01f0113d22319"
+    ],
+    [
+      5400,
+      "ab25cdecae6495436b2159f950c3d52d28684bef88a7d8116b6948be41917f01"
+    ],
+    [
+      5600,
+      "a6b8547d3397ced41b1d63ac87415da08d894528694ff639469a16dfd6dd09a7"
+    ],
+    [
+      5800,
+      "12472376e1b1a68dfcac5d4d0777bfb4b365b8935ca9f5feb02edc96d1174606"
+    ],
+    [
+      6000,
+      "fb2dc633b908448e9c45fc72319ea24ba908523910b3df942a9ccbe00e3f3538"
+    ],
+    [
+      6200,
+      "d4147bbfc61d18b1dae357352df8cec2bd96a492b23d0fd7ed3e84e8f289cf1e"
+    ],
+    [
+      6400,
+      "58f725334c8c262b0dd7a984a12d69546a1f114dd4f9d944be67f611aa474c95"
+    ],
+    [
+      6600,
+      "0ddcdf72b9c4547b6fab59e78687aae834accebe5794486e672a68ce1b93a589"
+    ],
+    [
+      6800,
+      "9b1c708e3e82adeb2346d020c7e508bd5dfc1d40ecf2959da152a29a49f0e7d9"
+    ],
+    [
+      7000,
+      "24a7b8f076965c7ccaea58b0ce64b0bb51554eb46b8b49a5398b385e594f8044"
+    ],
+    [
+      7200,
+      "eb9682ee49b72822dd7e0a59aa37acb136b50a4ae5196ea9bf33339d5145127d"
+    ],
+    [
+      7400,
+      "5efa321503cf2d4640702918d7273633469617c9f8f994aa65986f897af4981e"
+    ],
+    [
+      7600,
+      "6667894327ea5f5be73250bd056bfb186ccd83c8fe93f9ff54cb2c718d53a191"
+    ],
+    [
+      7800,
+      "d22a83a2ef9cef792f160808450b11d590eb3a3b22246210f05284958882244b"
+    ],
+    [
+      8000,
+      "4e60ad50695e75a0111564e8642d03827ee98a68e677c48867dbf30e07c9e8a5"
+    ],
+    [
+      8083,
+      "4ee6765010884158d6ec8233258da25cbc2686081f21ef86a5633df0e95cb040"
+    ]
+  ],
+  "logicOnly": [
+    {
+      "n": 100,
+      "ticks": 180,
+      "msMedian": 0.7,
+      "p95": 1.47,
+      "max": 3.78,
+      "stats": [
+        [
+          122,
+          0,
+          2
+        ],
+        [
+          114,
+          5,
+          5
+        ],
+        [
+          112,
+          6,
+          6
+        ],
+        [
+          111,
+          7,
+          6
+        ],
+        [
+          104,
+          14,
+          6
+        ],
+        [
+          94,
+          23,
+          7
+        ],
+        [
+          77,
+          36,
+          11
+        ],
+        [
+          65,
+          47,
+          12
+        ],
+        [
+          62,
+          50,
+          12
+        ]
+      ]
+    },
+    {
+      "n": 200,
+      "ticks": 180,
+      "msMedian": 1.77,
+      "p95": 3.16,
+      "max": 5.09,
+      "stats": [
+        [
+          220,
+          3,
+          1
+        ],
+        [
+          208,
+          8,
+          8
+        ],
+        [
+          199,
+          13,
+          12
+        ],
+        [
+          199,
+          13,
+          12
+        ],
+        [
+          176,
+          34,
+          14
+        ],
+        [
+          161,
+          47,
+          16
+        ],
+        [
+          142,
+          63,
+          19
+        ],
+        [
+          130,
+          73,
+          21
+        ],
+        [
+          120,
+          82,
+          22
+        ]
+      ]
+    },
+    {
+      "n": 400,
+      "ticks": 180,
+      "msMedian": 4.18,
+      "p95": 8.36,
+      "max": 13.83,
+      "stats": [
+        [
+          419,
+          1,
+          4
+        ],
+        [
+          379,
+          22,
+          23
+        ],
+        [
+          374,
+          25,
+          25
+        ],
+        [
+          333,
+          65,
+          26
+        ],
+        [
+          302,
+          92,
+          30
+        ],
+        [
+          281,
+          100,
+          43
+        ],
+        [
+          269,
+          107,
+          48
+        ],
+        [
+          221,
+          154,
+          49
+        ],
+        [
+          193,
+          180,
+          51
+        ]
+      ]
+    },
+    {
+      "n": 500,
+      "ticks": 180,
+      "msMedian": 5.55,
+      "p95": 9.53,
+      "max": 16.13,
+      "stats": [
+        [
+          514,
+          4,
+          6
+        ],
+        [
+          469,
+          27,
+          28
+        ],
+        [
+          461,
+          32,
+          31
+        ],
+        [
+          452,
+          41,
+          31
+        ],
+        [
+          424,
+          69,
+          31
+        ],
+        [
+          384,
+          107,
+          33
+        ],
+        [
+          288,
+          176,
+          60
+        ],
+        [
+          251,
+          212,
+          61
+        ],
+        [
+          225,
+          234,
+          65
+        ]
+      ]
+    },
+    {
+      "n": 800,
+      "ticks": 180,
+      "msMedian": 10.25,
+      "p95": 18.1,
+      "max": 21.6,
+      "stats": [
+        [
+          812,
+          7,
+          5
+        ],
+        [
+          734,
+          45,
+          45
+        ],
+        [
+          722,
+          53,
+          49
+        ],
+        [
+          712,
+          62,
+          50
+        ],
+        [
+          654,
+          118,
+          52
+        ],
+        [
+          605,
+          163,
+          56
+        ],
+        [
+          473,
+          254,
+          97
+        ],
+        [
+          409,
+          309,
+          106
+        ],
+        [
+          369,
+          342,
+          113
+        ]
+      ]
+    },
+    {
+      "n": 1000,
+      "ticks": 180,
+      "msMedian": 14.85,
+      "p95": 27.39,
+      "max": 54.42,
+      "stats": [
+        [
+          1019,
+          3,
+          2
+        ],
+        [
+          914,
+          61,
+          49
+        ],
+        [
+          895,
+          75,
+          54
+        ],
+        [
+          888,
+          82,
+          54
+        ],
+        [
+          772,
+          178,
+          74
+        ],
+        [
+          696,
+          239,
+          89
+        ],
+        [
+          648,
+          264,
+          112
+        ],
+        [
+          549,
+          340,
+          135
+        ],
+        [
+          500,
+          383,
+          141
+        ]
+      ]
+    }
+  ],
+  "browser400": {
+    "mode": "Chromium SwiftShader software WebGL2",
+    "source": [
+      "Live in-game benchmark {",
+      "  version: '4.1-beta',",
+      "  units: 400,",
+      "  visible: 400,",
+      "  drawCalls: 32,",
+      "  triangles: 480896,",
+      "  msSimulationP95: 27,",
+      "  webgpu: false,",
+      "  pbr: { loaded: 9, failed: 0 },",
+      "  quality: 'high',",
+      "  frames: 14,",
+      "  fps: 1,",
+      "  p99: 2183.2,",
+      "  low: 0.5,",
+      "  resolution: '1280 × 553',",
+      "  stable60: null",
+      "}"
+    ],
+    "stable60": null
+  },
+  "cloudService": "tianqing-duel-003",
+  "websiteVerified": {
+    "v4.1": 108,
+    "v3.3": 85,
+    "v4.0": 105,
+    "rootAndOther": 32
+  },
+  "protocolTests": {
+    "isolation41": [
+      "PASS same code, separate protocol rooms and seat limits"
+    ],
+    "classic": [
+      "OK room capacity",
+      "OK synchronized play, fog and orders",
+      "OK rejoin, delta/keyframe, surrender and replay 45 69",
+      "OK rematch and teardown"
+    ],
+    "cloud": [
+      "OK room capacity",
+      "OK synchronized play, fog and orders",
+      "OK rejoin, delta/keyframe, surrender and replay 46 71",
+      "OK rematch and teardown"
+    ]
+  },
+  "productionBrowser": {
+    "v3.3": [
+      "Cloud server 1",
+      "Origin: https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com",
+      "OK create and copy invitation",
+      "OK WebSocket and room settings",
+      "Issued skill [ 1, 2, 25 ]",
+      "Issued skill [ 0, 0, 25 ]",
+      "OK both skill acknowledgements",
+      "OK guest reconnect",
+      "OK surrender, result and replay",
+      "OK rematch lobby, guest leave, host close"
+    ],
+    "v4.0": [
+      "Cloud server 1",
+      "Origin: https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com",
+      "OK create and copy invitation",
+      "OK WebSocket and room settings",
+      "Issued skill [ 0, 0, 26 ]",
+      "Issued skill [ 1, 2, 26 ]",
+      "OK both skill acknowledgements",
+      "OK guest reconnect",
+      "OK surrender, result and replay",
+      "OK rematch lobby, guest leave, host close"
+    ],
+    "v4.1": [
+      "Cloud server 1",
+      "Origin: https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com",
+      "OK create and copy invitation",
+      "OK WebSocket and room settings",
+      "Issued skill [ 0, 0, 36 ]",
+      "Issued skill [ 1, 2, 36 ]",
+      "OK both skill acknowledgements",
+      "OK guest reconnect",
+      "OK surrender, result and replay",
+      "OK rematch lobby, guest leave, host close"
+    ],
+    "army": [
+      "read 尚未发现敌军。先派白泽侦察，再决定增援。",
+      "PASS subgroups",
+      "PASS roster, visibility, counter, live training, three viewports"
+    ],
+    "school": [
+      "menu",
+      "hold [ 2, 22 ]",
+      "order frame and mark frame [ 25, 22 ]",
+      "dodge [ true, 89, 38 ]",
+      "pull [ 41.000005740934185, 36 ]",
+      "PASS school and subgroup commands"
+    ]
+  },
+  "notes": [
+    "The first online dodge failed while the test paused for a screenshot. The timed rerun records the order and mark frames, with screenshots outside that window.",
+    "400 units, high graphics, software rasterizer, only 14 frame samples. No hardware FPS conclusion."
+  ],
+  "models": "OK 225 meshes, 5 poses each. Triangles per level: [ 598575, 345025, 100655, 27617, 5850 ] Max joints: 67",
+  "checksums": [
+    "f7aadce9fa63a55724300757508a97b03d2c7e8f7f973f4b125693d5c8e94adf  Tianqing-v4.1-play.zip",
+    "1ba12c127d93431764053171942a030038ae8b61272477bd36de51080f9817f4  Tianqing-v4.1-models.zip",
+    "e8434f9a1ec44e1db5563bc12d49ab6fd231c56312a88a39e1782902cb3b8313  Tianqing-v4.1-studio.zip",
+    "48a5df826e02029caae74dd7f8bc3d8e207ef8f040a74305ad448df112054412  Tianqing-v4.1-meshopt.zip"
+  ],
+  "wins": {
+    "0": 14,
+    "1": 20,
+    "2": 14
+  },
+  "matches": [
+    {
+      "map": 0,
+      "seed": 73,
+      "sides": [
+        0,
+        1
+      ],
+      "winner": 0,
+      "ticks": 6145,
+      "peak": 71,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          13,
+          3,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          3,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          1,
+          2,
+          6,
+          8,
+          13,
+          18,
+          3
+        ],
+        [
+          1,
+          2,
+          7,
+          18,
+          13,
+          6,
+          3,
+          8
+        ]
+      ],
+      "kills": [
+        71,
+        34
+      ]
+    },
+    {
+      "map": 0,
+      "seed": 73,
+      "sides": [
+        1,
+        0
+      ],
+      "winner": 1,
+      "ticks": 4659,
+      "peak": 72,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          18,
+          7
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          13,
+          8,
+          3,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          3,
+          13,
+          18,
+          7
+        ],
+        [
+          6,
+          1,
+          2,
+          13,
+          8,
+          3,
+          18
+        ]
+      ],
+      "kills": [
+        49,
+        29
+      ]
+    },
+    {
+      "map": 1,
+      "seed": 77,
+      "sides": [
+        1,
+        2
+      ],
+      "winner": 2,
+      "ticks": 4956,
+      "peak": 63,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          18,
+          3,
+          7
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          13,
+          2,
+          1,
+          3
+        ],
+        [
+          1,
+          13,
+          6,
+          7,
+          2,
+          3,
+          8
+        ]
+      ],
+      "kills": [
+        27,
+        68
+      ]
+    },
+    {
+      "map": 1,
+      "seed": 77,
+      "sides": [
+        2,
+        1
+      ],
+      "winner": 2,
+      "ticks": 9117,
+      "peak": 72,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          3,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          7,
+          8,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          7,
+          1,
+          6,
+          13,
+          2,
+          3,
+          8
+        ],
+        [
+          1,
+          2,
+          13,
+          6,
+          3,
+          7,
+          8,
+          18
+        ]
+      ],
+      "kills": [
+        105,
+        69
+      ]
+    },
+    {
+      "map": 2,
+      "seed": 72,
+      "sides": [
+        2,
+        0
+      ],
+      "winner": 0,
+      "ticks": 5955,
+      "peak": 65,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          3,
+          13,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          7,
+          2,
+          1,
+          3,
+          13
+        ],
+        [
+          6,
+          1,
+          2,
+          8,
+          13,
+          3,
+          18
+        ]
+      ],
+      "kills": [
+        31,
+        61
+      ]
+    },
+    {
+      "map": 2,
+      "seed": 72,
+      "sides": [
+        0,
+        2
+      ],
+      "winner": 0,
+      "ticks": 5184,
+      "peak": 64,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          7,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          3,
+          1,
+          2,
+          6,
+          13
+        ],
+        [
+          6,
+          13,
+          1,
+          2,
+          7,
+          3
+        ]
+      ],
+      "kills": [
+        60,
+        42
+      ]
+    },
+    {
+      "map": 5,
+      "seed": 80,
+      "sides": [
+        0,
+        1
+      ],
+      "winner": 1,
+      "ticks": 7949,
+      "peak": 76,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          8,
+          3,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          8,
+          18,
+          3
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          8,
+          13,
+          3,
+          18
+        ],
+        [
+          1,
+          6,
+          2,
+          8,
+          18,
+          3,
+          7,
+          13
+        ]
+      ],
+      "kills": [
+        59,
+        113
+      ]
+    },
+    {
+      "map": 5,
+      "seed": 80,
+      "sides": [
+        1,
+        0
+      ],
+      "winner": 1,
+      "ticks": 11431,
+      "peak": 73,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          8,
+          18,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          8,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          13,
+          8,
+          7,
+          3,
+          18
+        ],
+        [
+          6,
+          13,
+          1,
+          2,
+          3,
+          8,
+          18
+        ]
+      ],
+      "kills": [
+        131,
+        113
+      ]
+    },
+    {
+      "map": 6,
+      "seed": 99,
+      "sides": [
+        1,
+        2
+      ],
+      "winner": 1,
+      "ticks": 7801,
+      "peak": 77,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          3,
+          13,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          13,
+          7,
+          3,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          7,
+          1,
+          18,
+          2,
+          3
+        ],
+        [
+          6,
+          1,
+          7,
+          2,
+          3,
+          8,
+          18,
+          13
+        ]
+      ],
+      "kills": [
+        101,
+        58
+      ]
+    },
+    {
+      "map": 6,
+      "seed": 99,
+      "sides": [
+        2,
+        1
+      ],
+      "winner": 2,
+      "ticks": 6802,
+      "peak": 71,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          7,
+          18,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          13,
+          6,
+          2,
+          1,
+          3,
+          7,
+          8,
+          18
+        ],
+        [
+          6,
+          1,
+          2,
+          13,
+          18,
+          3,
+          7,
+          8
+        ]
+      ],
+      "kills": [
+        97,
+        50
+      ]
+    },
+    {
+      "map": 7,
+      "seed": 102,
+      "sides": [
+        2,
+        0
+      ],
+      "winner": 0,
+      "ticks": 4732,
+      "peak": 66,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          8,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          3,
+          13,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          7,
+          2,
+          1,
+          13,
+          18,
+          8
+        ],
+        [
+          6,
+          8,
+          1,
+          2,
+          3,
+          18,
+          13
+        ]
+      ],
+      "kills": [
+        29,
+        29
+      ]
+    },
+    {
+      "map": 7,
+      "seed": 102,
+      "sides": [
+        0,
+        2
+      ],
+      "winner": 2,
+      "ticks": 5656,
+      "peak": 69,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          8,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          18,
+          8,
+          7,
+          3
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          2,
+          1,
+          13,
+          8,
+          3
+        ],
+        [
+          13,
+          6,
+          1,
+          2,
+          8,
+          7,
+          3,
+          18
+        ]
+      ],
+      "kills": [
+        38,
+        37
+      ]
+    },
+    {
+      "map": 2,
+      "seed": 53,
+      "sides": [
+        0,
+        1
+      ],
+      "winner": 1,
+      "ticks": 4691,
+      "peak": 69,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          3,
+          13,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          3,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          8,
+          2,
+          6,
+          13,
+          1,
+          3,
+          18
+        ],
+        [
+          7,
+          18,
+          1,
+          13,
+          6,
+          2,
+          3,
+          8
+        ]
+      ],
+      "kills": [
+        30,
+        40
+      ]
+    },
+    {
+      "map": 2,
+      "seed": 53,
+      "sides": [
+        1,
+        0
+      ],
+      "winner": 1,
+      "ticks": 3322,
+      "peak": 59,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          7,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          13
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          3,
+          18
+        ],
+        [
+          6,
+          1,
+          13,
+          2
+        ]
+      ],
+      "kills": [
+        38,
+        25
+      ]
+    },
+    {
+      "map": 3,
+      "seed": 64,
+      "sides": [
+        1,
+        2
+      ],
+      "winner": 1,
+      "ticks": 5791,
+      "peak": 72,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          3,
+          13,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          13,
+          7,
+          3,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          7,
+          18,
+          6,
+          1,
+          2,
+          3,
+          13
+        ],
+        [
+          1,
+          8,
+          7,
+          2,
+          6,
+          3,
+          18
+        ]
+      ],
+      "kills": [
+        42,
+        49
+      ]
+    },
+    {
+      "map": 3,
+      "seed": 64,
+      "sides": [
+        2,
+        1
+      ],
+      "winner": 1,
+      "ticks": 3837,
+      "peak": 69,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          7,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          13,
+          6,
+          1,
+          7,
+          2,
+          3
+        ],
+        [
+          6,
+          2,
+          3,
+          13,
+          1,
+          7,
+          18
+        ]
+      ],
+      "kills": [
+        43,
+        22
+      ]
+    },
+    {
+      "map": 4,
+      "seed": 67,
+      "sides": [
+        2,
+        0
+      ],
+      "winner": 0,
+      "ticks": 7565,
+      "peak": 73,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          8,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          3,
+          13,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          7,
+          6,
+          2,
+          1,
+          8,
+          3
+        ],
+        [
+          2,
+          6,
+          1,
+          8,
+          3,
+          13
+        ]
+      ],
+      "kills": [
+        35,
+        112
+      ]
+    },
+    {
+      "map": 4,
+      "seed": 67,
+      "sides": [
+        0,
+        2
+      ],
+      "winner": 2,
+      "ticks": 4550,
+      "peak": 58,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          8,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          3,
+          1,
+          2,
+          13,
+          8,
+          18
+        ],
+        [
+          13,
+          6,
+          1,
+          7,
+          2,
+          18,
+          3
+        ]
+      ],
+      "kills": [
+        23,
+        51
+      ]
+    },
+    {
+      "map": 7,
+      "seed": 104,
+      "sides": [
+        0,
+        1
+      ],
+      "winner": 1,
+      "ticks": 3180,
+      "peak": 69,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          3,
+          13
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          7,
+          8,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          2,
+          3
+        ],
+        [
+          6,
+          1,
+          2,
+          13,
+          3,
+          18,
+          8
+        ]
+      ],
+      "kills": [
+        30,
+        27
+      ]
+    },
+    {
+      "map": 7,
+      "seed": 104,
+      "sides": [
+        1,
+        0
+      ],
+      "winner": 0,
+      "ticks": 5173,
+      "peak": 78,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          8,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          1,
+          2,
+          7,
+          6,
+          18,
+          13,
+          3
+        ],
+        [
+          1,
+          2,
+          18,
+          6,
+          3,
+          8,
+          13
+        ]
+      ],
+      "kills": [
+        26,
+        60
+      ]
+    },
+    {
+      "map": 5,
+      "seed": 72,
+      "sides": [
+        1,
+        2
+      ],
+      "winner": 1,
+      "ticks": 9942,
+      "peak": 69,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          7,
+          18,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          13,
+          3,
+          7,
+          18,
+          8
+        ],
+        [
+          6,
+          13,
+          1,
+          7,
+          2,
+          3,
+          8,
+          18
+        ]
+      ],
+      "kills": [
+        123,
+        93
+      ]
+    },
+    {
+      "map": 5,
+      "seed": 72,
+      "sides": [
+        2,
+        1
+      ],
+      "winner": 1,
+      "ticks": 4769,
+      "peak": 63,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          7,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          7,
+          2,
+          1,
+          13,
+          3,
+          18
+        ],
+        [
+          2,
+          6,
+          3,
+          1,
+          13,
+          18,
+          7
+        ]
+      ],
+      "kills": [
+        37,
+        52
+      ]
+    },
+    {
+      "map": 6,
+      "seed": 81,
+      "sides": [
+        2,
+        0
+      ],
+      "winner": 2,
+      "ticks": 7812,
+      "peak": 75,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          8,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          8,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          1,
+          6,
+          13,
+          2,
+          3,
+          7,
+          8
+        ],
+        [
+          6,
+          3,
+          1,
+          2,
+          18,
+          13,
+          8
+        ]
+      ],
+      "kills": [
+        82,
+        58
+      ]
+    },
+    {
+      "map": 6,
+      "seed": 81,
+      "sides": [
+        0,
+        2
+      ],
+      "winner": 0,
+      "ticks": 6632,
+      "peak": 78,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          8,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          3,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          13,
+          1,
+          2,
+          18,
+          3,
+          8
+        ],
+        [
+          2,
+          6,
+          1,
+          7,
+          13,
+          8,
+          18,
+          3
+        ]
+      ],
+      "kills": [
+        58,
+        39
+      ]
+    },
+    {
+      "map": 0,
+      "seed": 344,
+      "sides": [
+        0,
+        1
+      ],
+      "winner": 0,
+      "ticks": 10159,
+      "peak": 75,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          3,
+          13,
+          18,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          18,
+          3,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          3,
+          13,
+          18,
+          8
+        ],
+        [
+          6,
+          2,
+          1,
+          13,
+          7,
+          18,
+          3,
+          8
+        ]
+      ],
+      "kills": [
+        146,
+        65
+      ]
+    },
+    {
+      "map": 0,
+      "seed": 344,
+      "sides": [
+        1,
+        0
+      ],
+      "winner": 0,
+      "ticks": 3939,
+      "peak": 69,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          3,
+          13,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          8,
+          18,
+          3
+        ]
+      ],
+      "casts": [
+        [
+          7,
+          1,
+          2,
+          18,
+          6,
+          3
+        ],
+        [
+          6,
+          1,
+          2,
+          18
+        ]
+      ],
+      "kills": [
+        19,
+        41
+      ]
+    },
+    {
+      "map": 1,
+      "seed": 348,
+      "sides": [
+        1,
+        2
+      ],
+      "winner": 2,
+      "ticks": 8909,
+      "peak": 70,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          7,
+          18,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          18,
+          8,
+          7,
+          3
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          3,
+          2,
+          13,
+          7,
+          18,
+          8
+        ],
+        [
+          1,
+          13,
+          2,
+          6,
+          8,
+          18,
+          3,
+          7
+        ]
+      ],
+      "kills": [
+        63,
+        119
+      ]
+    },
+    {
+      "map": 1,
+      "seed": 348,
+      "sides": [
+        2,
+        1
+      ],
+      "winner": 2,
+      "ticks": 3307,
+      "peak": 60,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          8,
+          3
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          13,
+          3,
+          7,
+          1,
+          2
+        ],
+        [
+          1,
+          6,
+          2,
+          18,
+          7,
+          8
+        ]
+      ],
+      "kills": [
+        34,
+        22
+      ]
+    },
+    {
+      "map": 2,
+      "seed": 343,
+      "sides": [
+        2,
+        0
+      ],
+      "winner": 2,
+      "ticks": 3870,
+      "peak": 58,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          8,
+          7,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          3,
+          13,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          13,
+          6,
+          2,
+          1,
+          8,
+          3,
+          7
+        ],
+        [
+          1,
+          2,
+          6,
+          8,
+          3
+        ]
+      ],
+      "kills": [
+        38,
+        23
+      ]
+    },
+    {
+      "map": 2,
+      "seed": 343,
+      "sides": [
+        0,
+        2
+      ],
+      "winner": 2,
+      "ticks": 6207,
+      "peak": 63,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          13,
+          3,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          18,
+          8,
+          7
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          8,
+          3,
+          18
+        ],
+        [
+          13,
+          6,
+          2,
+          1,
+          3,
+          8,
+          7
+        ]
+      ],
+      "kills": [
+        39,
+        62
+      ]
+    },
+    {
+      "map": 5,
+      "seed": 351,
+      "sides": [
+        0,
+        1
+      ],
+      "winner": 1,
+      "ticks": 8049,
+      "peak": 74,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          18,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          18,
+          8,
+          3,
+          7
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          13,
+          2,
+          3,
+          18,
+          8
+        ],
+        [
+          6,
+          1,
+          2,
+          13,
+          18,
+          8,
+          3,
+          7
+        ]
+      ],
+      "kills": [
+        63,
+        104
+      ]
+    },
+    {
+      "map": 5,
+      "seed": 351,
+      "sides": [
+        1,
+        0
+      ],
+      "winner": 1,
+      "ticks": 6130,
+      "peak": 66,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          18,
+          3,
+          7,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          8,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          13,
+          1,
+          2,
+          3,
+          18,
+          7
+        ],
+        [
+          6,
+          2,
+          1,
+          13,
+          18,
+          8,
+          3
+        ]
+      ],
+      "kills": [
+        72,
+        44
+      ]
+    },
+    {
+      "map": 6,
+      "seed": 370,
+      "sides": [
+        1,
+        2
+      ],
+      "winner": 1,
+      "ticks": 6082,
+      "peak": 88,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          7,
+          18,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          8,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          13,
+          3,
+          18,
+          7
+        ],
+        [
+          1,
+          6,
+          2,
+          13,
+          7,
+          3,
+          8
+        ]
+      ],
+      "kills": [
+        38,
+        64
+      ]
+    },
+    {
+      "map": 6,
+      "seed": 370,
+      "sides": [
+        2,
+        1
+      ],
+      "winner": 1,
+      "ticks": 3639,
+      "peak": 61,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          13,
+          7,
+          3,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          7,
+          8,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          2,
+          1,
+          6,
+          8,
+          3,
+          7,
+          13
+        ],
+        [
+          6,
+          1,
+          2,
+          18,
+          3,
+          7,
+          13,
+          8
+        ]
+      ],
+      "kills": [
+        34,
+        29
+      ]
+    },
+    {
+      "map": 7,
+      "seed": 373,
+      "sides": [
+        2,
+        0
+      ],
+      "winner": 2,
+      "ticks": 2443,
+      "peak": 58,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          3,
+          13,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          13,
+          6,
+          2,
+          1,
+          7
+        ],
+        [
+          6,
+          2,
+          3,
+          8
+        ]
+      ],
+      "kills": [
+        16,
+        14
+      ]
+    },
+    {
+      "map": 7,
+      "seed": 373,
+      "sides": [
+        0,
+        2
+      ],
+      "winner": 0,
+      "ticks": 6504,
+      "peak": 73,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          3,
+          13,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          2,
+          1,
+          8,
+          13,
+          18,
+          3
+        ],
+        [
+          13,
+          6,
+          7,
+          1,
+          2,
+          8,
+          3,
+          18
+        ]
+      ],
+      "kills": [
+        61,
+        35
+      ]
+    },
+    {
+      "map": 2,
+      "seed": 324,
+      "sides": [
+        0,
+        1
+      ],
+      "winner": 1,
+      "ticks": 3979,
+      "peak": 60,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          13,
+          8,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          8,
+          18,
+          7
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          13,
+          8
+        ],
+        [
+          6,
+          1,
+          13,
+          2,
+          3,
+          8,
+          7
+        ]
+      ],
+      "kills": [
+        43,
+        27
+      ]
+    },
+    {
+      "map": 2,
+      "seed": 324,
+      "sides": [
+        1,
+        0
+      ],
+      "winner": 0,
+      "ticks": 12353,
+      "peak": 76,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          3,
+          8,
+          13
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          8,
+          18,
+          3
+        ]
+      ],
+      "casts": [
+        [
+          7,
+          1,
+          2,
+          18,
+          6,
+          3,
+          8,
+          13
+        ],
+        [
+          6,
+          1,
+          2,
+          8,
+          18,
+          13,
+          3
+        ]
+      ],
+      "kills": [
+        97,
+        156
+      ]
+    },
+    {
+      "map": 3,
+      "seed": 335,
+      "sides": [
+        1,
+        2
+      ],
+      "winner": 1,
+      "ticks": 5269,
+      "peak": 72,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          8,
+          18,
+          7
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          13,
+          3,
+          8,
+          18,
+          7
+        ],
+        [
+          13,
+          6,
+          1,
+          2,
+          7,
+          3,
+          8
+        ]
+      ],
+      "kills": [
+        44,
+        49
+      ]
+    },
+    {
+      "map": 3,
+      "seed": 335,
+      "sides": [
+        2,
+        1
+      ],
+      "winner": 1,
+      "ticks": 11108,
+      "peak": 76,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          13,
+          7,
+          3,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          7,
+          18,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          1,
+          6,
+          13,
+          2,
+          8,
+          18,
+          3,
+          7
+        ],
+        [
+          6,
+          2,
+          13,
+          1,
+          18,
+          7,
+          3,
+          8
+        ]
+      ],
+      "kills": [
+        103,
+        103
+      ]
+    },
+    {
+      "map": 4,
+      "seed": 338,
+      "sides": [
+        2,
+        0
+      ],
+      "winner": 2,
+      "ticks": 4757,
+      "peak": 60,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          3,
+          13,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          13,
+          6,
+          2,
+          7,
+          1,
+          3
+        ],
+        [
+          6,
+          2,
+          1,
+          3
+        ]
+      ],
+      "kills": [
+        47,
+        32
+      ]
+    },
+    {
+      "map": 4,
+      "seed": 338,
+      "sides": [
+        0,
+        2
+      ],
+      "winner": 2,
+      "ticks": 4375,
+      "peak": 57,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          3,
+          13
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          1,
+          2,
+          6,
+          3,
+          13
+        ],
+        [
+          13,
+          6,
+          1,
+          2,
+          7,
+          3
+        ]
+      ],
+      "kills": [
+        23,
+        57
+      ]
+    },
+    {
+      "map": 7,
+      "seed": 375,
+      "sides": [
+        0,
+        1
+      ],
+      "winner": 0,
+      "ticks": 10573,
+      "peak": 76,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          18,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          7,
+          18,
+          8
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          3,
+          2,
+          18,
+          13,
+          8
+        ],
+        [
+          6,
+          2,
+          1,
+          3,
+          7,
+          18,
+          8,
+          13
+        ]
+      ],
+      "kills": [
+        148,
+        73
+      ]
+    },
+    {
+      "map": 7,
+      "seed": 375,
+      "sides": [
+        1,
+        0
+      ],
+      "winner": 0,
+      "ticks": 11360,
+      "peak": 72,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          7,
+          18,
+          8
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          8,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          3,
+          1,
+          2,
+          18,
+          7,
+          13,
+          8
+        ],
+        [
+          6,
+          13,
+          2,
+          3,
+          1,
+          8,
+          18
+        ]
+      ],
+      "kills": [
+        78,
+        179
+      ]
+    },
+    {
+      "map": 5,
+      "seed": 343,
+      "sides": [
+        1,
+        2
+      ],
+      "winner": 1,
+      "ticks": 3235,
+      "peak": 58,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          7,
+          8,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          18,
+          3
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          3,
+          2,
+          1,
+          8
+        ],
+        [
+          13,
+          6,
+          2,
+          1,
+          7
+        ]
+      ],
+      "kills": [
+        22,
+        27
+      ]
+    },
+    {
+      "map": 5,
+      "seed": 343,
+      "sides": [
+        2,
+        1
+      ],
+      "winner": 1,
+      "ticks": 10897,
+      "peak": 79,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          3,
+          18,
+          8,
+          7
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          8,
+          3
+        ]
+      ],
+      "casts": [
+        [
+          13,
+          6,
+          2,
+          1,
+          18,
+          8,
+          7,
+          3
+        ],
+        [
+          7,
+          1,
+          18,
+          2,
+          13,
+          6,
+          8,
+          3
+        ]
+      ],
+      "kills": [
+        103,
+        126
+      ]
+    },
+    {
+      "map": 6,
+      "seed": 352,
+      "sides": [
+        2,
+        0
+      ],
+      "winner": 2,
+      "ticks": 3148,
+      "peak": 58,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          7,
+          18,
+          13,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          8,
+          3,
+          13,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          7,
+          2,
+          13,
+          18,
+          3
+        ],
+        [
+          6,
+          1,
+          2,
+          18,
+          8
+        ]
+      ],
+      "kills": [
+        20,
+        14
+      ]
+    },
+    {
+      "map": 6,
+      "seed": 352,
+      "sides": [
+        0,
+        2
+      ],
+      "winner": 0,
+      "ticks": 4894,
+      "peak": 64,
+      "rosters": [
+        [
+          0,
+          1,
+          2,
+          6,
+          3,
+          13,
+          18
+        ],
+        [
+          0,
+          1,
+          2,
+          6,
+          13,
+          7,
+          3,
+          18
+        ]
+      ],
+      "casts": [
+        [
+          6,
+          1,
+          2,
+          3,
+          13
+        ],
+        [
+          6,
+          7,
+          13,
+          1,
+          3,
+          2
+        ]
+      ],
+      "kills": [
+        53,
+        49
+      ]
+    }
+  ]
+}

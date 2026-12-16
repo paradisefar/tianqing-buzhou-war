@@ -3,7 +3,7 @@
 // baseline. Keyframes after reconnect, seat/round changes and at least every 40 messages.
 (function(root){
  const encoder=new TextEncoder(),decoder=new TextDecoder();
- const columns='channel rooted bind lastD wind carrier anchor follow mark ward ore s k f hp work walking face carrying hit swing wood high boost guard haste structure dir shield stun dot rent powered seen q link cool goal orders rally mine lock'.split(' ');
+ const columns='wall stride glide channel rooted bind lastD wind carrier anchor follow mark ward ore s k f hp work walking face carrying hit swing wood high boost guard haste structure dir shield stun dot rent powered seen q link cool goal orders rally mine lock'.split(' ');
  const own=(v,k)=>Object.prototype.hasOwnProperty.call(v,k);
  class Stream {
   constructor(){this.n=0;this.round=-1;this.people=new Map();this.headers={}}

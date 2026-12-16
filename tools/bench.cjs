@@ -1,5 +1,5 @@
 require('node:fs').mkdirSync('evidence',{recursive:true});
-const {War}=require('../dist/v4/war'),{performance}=require('perf_hooks'),fs=require('fs');
+const {War}=require('../dist/v41/war'),{performance}=require('perf_hooks'),fs=require('fs');
 let out='count,seed,frame,ms\n';
 for(let n of [60,120,220]){
  let g=new War(0,1,()=>{},32032,0,1,0,true);g.people=g.people.filter(e=>e.structure);

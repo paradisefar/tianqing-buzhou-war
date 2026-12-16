@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const WS=require('../server/node_modules/ws');
-const Stream=require('../dist/v4/wire.js');
+const legacy=process.env.LEGACY==='1',Stream=require(legacy?'../dist/v3/wire.js':'../dist/v41/wire.js');
 const crypto=require('node:crypto');
 let child,endpoint=process.env.TQ_WSS;
 const origin='https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com';
@@ -13,7 +13,7 @@ async function open(create,token){
  const codec=new Stream(),o={ws,n:0,seq:0,send(msg){ws.send(JSON.stringify(msg))},command(kind,data={}){
   this.send({op:'cmd',actions:[{seq:++this.seq,kind,round:this.st.round,...data}]})
  }};
- ws.on('open',()=>o.send({op:'join',api:'tq33',code,token,create}));
+ ws.on('open',()=>o.send({op:'join',api:legacy?'tq33':'tq41',code,token,create}));
  ws.on('message',(buf,bin)=>{
   if(bin){o.st=codec.decode(buf);o.n++;return}
   const m=JSON.parse(buf.toString());

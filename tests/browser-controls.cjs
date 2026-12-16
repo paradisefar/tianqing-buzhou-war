@@ -10,7 +10,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.route('**/app.js*',async route=>{
    await new Promise(done=>setTimeout(done,550));await route.continue()
   });
-  await p.goto(process.argv[2]||'http://127.0.0.1:18540/v4/');
+  await p.goto(process.argv[2]||'http://127.0.0.1:18540/v41/');
   // This suite drives real DOM events. Separate render tests cover the GPU.
   await p.evaluate(()=>{render=()=>{};viewport()});
   await p.click('#begin');await p.click('[data-pick="1"][data-v="7"]');

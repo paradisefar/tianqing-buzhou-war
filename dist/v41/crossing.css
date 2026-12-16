@@ -12,6 +12,6 @@
 @media(max-width:700px){.museum{grid-template-columns:42% 1fr}#home .version{max-width:100%;gap:6px;font-size:10px}#trial{margin-top:6px;gap:8px}#home #front{top:46%}}
 @media(max-height:540px){#trial{height:30px;font-size:13px;margin-top:3px}#home .homeActions{margin-top:3vh}#trial small{font-size:10px}}
 
-#play.crossing #pages,#play.crossing #legacy4,#play.crossing #coach4,#play.crossing #d4,#play.crossing #planPin{display:none}
+#play.crossing #pages,#play.crossing #legacy4,#play.crossing #coach4,#play.crossing #planPin{display:none}
 #play.crossing #recruit{flex:1 1 auto}
 #play.crossing .train{flex:1}

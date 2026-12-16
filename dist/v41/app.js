@@ -24,13 +24,13 @@ function chime(a=[0,3,5]){a.forEach((x,i)=>{tone(pitch[x],1.45,.047,'sine',i*.09
 function toggleAudio(){
  if(!audioCtx){let Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){notify('当前设备不支持音频');return}audioCtx=new Audio()}
  sound=!sound;if(sound){audioCtx.resume();Soundscape.init(audioCtx);chime();Soundscape.musicTick()}else audioCtx.suspend();audioBtns();
- try{localStorage.setItem('tq40-audio',sound?'on':'off')}catch{}
+ try{localStorage.setItem('tq41-audio',sound?'on':'off')}catch{}
 }
 function audioBtns(){document.querySelectorAll('.audio').forEach(a=>{a.innerHTML=svg(sound?'audio':'silent');a.title=sound?'关闭声音':'打开声音';a.onclick=toggleAudio;a.setAttribute('aria-pressed',sound)})}
 audioBtns();
 document.addEventListener('click',e=>{
  if(e.target.closest('.audio')||!e.isTrusted)return;
- let on=true;try{on=localStorage.getItem('tq40-audio')!=='off'}catch{}
+ let on=true;try{on=localStorage.getItem('tq41-audio')!=='off'}catch{}
  if(on&&!audioCtx)toggleAudio()
 },{once:true,capture:true});
 $('fullscreen').onclick=async()=>{
@@ -120,7 +120,7 @@ function book(f=faction){
   let needs=k===12?names[f][10]:k>=18?[9,10,12].map(i=>names[f][i]).join(' · ')+(k===21?' · 破阵':''):k===8?names[f][9]+' · '+names[f][10]+' · 破阵':[7,3,16,17].includes(k)?names[f][9]+' · '+names[f][10]:k>=13?names[f][9]:'';
   let attrs=[['生命',hp],['护甲',arm],['攻击',d||'—'],['间隔',d?matchSeconds(cd)+'s':'—'],['速度',v/PACE],['射程',r],['视野',sight],['人口',pop||'—']];
   $('spec').innerHTML='<strong style="color:'+paint[f]+'">'+names[f][k]+'</strong>　'+jobs[k]+'<p>'+blurbs[f][k]+'</p><div class="nums">'+list(attrs,([key,n])=>'<span>'+key+'<b>'+n+'</b></span>')+'</div><p>'+(cost?cost+' 玉 · '+a+' 珀 · '+matchSeconds(sec)+' 秒':'开局建筑')+(f===1?(builds.includes(k)?' · 化工人 × 1':k!==4?' · 卵 '+(pop>=4?2:1):''):'')+'</p><small>'+(needs?'前置　'+needs+'<br>':'')+(arts[f*100+k]?'战技　'+arts[f*100+k]?.name+'　｜　'+(ground({k})?'地面':'飞行')+(canAir(k)?' · 对空':''):'')+'</small>';
-  let technique=arts[f*100+k];if(technique)$('spec').innerHTML+='<p><strong class="codexSkill">'+technique.name+'</strong>　'+technique.target+' '+technique.range+' · 冷却 '+matchSeconds(technique.cd)+' 秒<br>'+technique.text+(technique.combo?'<br>配合　'+technique.combo:'')+'</p>';
+  let technique=arts[f*100+k];if(technique)$('spec').innerHTML+='<p class="guide41">'+Script41.detail(k,(f+1)%3)+'</p>'+'<p><strong class="codexSkill">'+technique.name+'</strong>　'+technique.target+' '+technique.range+' · 冷却 '+matchSeconds(technique.cd)+' 秒<br>'+technique.text+(technique.combo?'<br>配合　'+technique.combo:'')+'</p>';
   document.querySelectorAll('[data-kind]').forEach(b=>{b.classList.toggle('on',+b.dataset.kind===k);b.onclick=()=>{show(+b.dataset.kind);tone(330,.13)}})
  }
  const q=$('model');let dragX;
@@ -134,7 +134,7 @@ function book(f=faction){
   if(i===3)museum.spin=!museum.spin;else museum.pose=i;
   document.querySelectorAll('.poses button').forEach((n,j)=>n.classList.toggle('on',museum.pose===j))
  });
- $('bookBack').onclick=closeDialog;show(f===1?6:f===2?21:1)
+ $('bookBack').onclick=closeDialog;show(f===1?6:f===2?13:1)
 }
 function exhibit(now){
  let u=museum;if(now-u.prev<30)return;
@@ -164,7 +164,9 @@ function guide(){
  ['共工氏 · 潮卵','每造一栋建筑，最近的一名拾玉人会化为建筑，造价随之降低。记得及时补工。工人与战斗部众共用潮卵，每栋可同时孵化四批，神将耗卵两枚。潮卵池增加上限和恢复。按 L 花 24 珀催生至多三卵。'],
  ['帝俊氏 · 日辉','蓄日每次采珀额外获得 2 珀。日辉达到 20 时可按 L 燃日，生产与研究效率 ×1.87，采集交付降至约八成。再按 L 切回蓄日。战斗单位的集结点距日晷不超过 340 时直接从日晷出兵。'],
  ['视野与夺点','只有地面战斗单位能占点，持续 16 秒可夺中立点。全占 160 秒或摧毁敌营获胜。选仅破城则只认后者。高地增加视野与远程射程，林地可隐蔽，攻击后暴露。右键攻击封石打通近路。'+mapInfo.map((desc,i)=>maps[i]+'　'+desc).join('<br>')],
- ['交战','Z 全军，A 进攻，M 强移，H 驻守，S 停止，J 巡逻，G 换阵，D 战技，F 神通。近身部众克制攻坚，远程与截击克空军。前排与重甲战技减伤，突进与飞行提速，攻坚定身增距，其他战斗部众加速攻击。'],
+ ['配兵','每族 1 名采集者和 8 个战斗兵种。前卫挡游骑，游骑切射手，射手消耗前卫。中期加突袭、军阵与飞翼，后期用攻城逼走密阵，天将截空。F4 打开军阵看对手与兵种建议。'],
+ ['交战','Z 全军，A 进攻，右键点地脱战，H 驻守，S 停止，J 巡逻，G 换阵，D 战技。右键点战技单选该兵种，按反引号键归队。落石在 3.2 秒后命中，散开或及时撤步可以躲过。'],
+ ['时机','前卫面朝来敌后按 H，0.8 秒后架盾。射手攻击后看脚下青线，趁 1.4 秒窗口右键撤步。突袭兵从目标身后进攻，比正面多造成 35% 基础伤害。'],
  ['控制','左键点选或框选，点空地取消选择。右键点地强行移动，途中不接敌。右键敌人集火，A 后左键攻击移动，滚轮缩放，方向键平移。Ctrl 加数字编队，Shift 加数字扩编，双按定位，Shift 追加指令。Tab 切子组，I 闲工，P 暂停。Alt 加数字存镜头，再按 Alt、Shift 加数字调取。'],
  ['手机','建议横屏。点选，双击选同类。点空地清空选择，先点军令里的移动或进攻，再点目的地。拖动平移，长按后拖动框选。数字按钮空位建队，长按改编。「连令」可追加路径。按住生产图标看详情。点队列头像退费。图录里拖动可旋转模型。']
  ];
@@ -178,15 +180,16 @@ function pause(){
 }
 function confirmLeave(restart){
  showDialog(restart?'restart':'exit',restart?'重新开局':'退出本局','<p class="lore">本局进度将会丢失。</p><button class="red" id="yes">确定</button><button id="no" class="quiet">取消</button>',true);
- $('yes').onclick=()=>restart?startGame(null,!!game.crossing):home();$('no').onclick=pause
+ $('yes').onclick=()=>restart?(game.drill?Script41.launch(game.drill.index):startGame(null,!!game.crossing)):home();$('no').onclick=pause
 }
 $('pauseGame').onclick=()=>pause();
 function ending(){
+ if(game.drill){Script41.finish();return}
  let p=game.sides[me],win=game.over===me,winner=game.sides[game.over];
- if(!game.lab&&!localGame&&!replaying){recording.frames=game.frame;lastGame=recording;$('watch').innerText='▷　上局回放';try{localStorage.setItem('tq40-film',JSON.stringify(lastGame))}catch{}}
+ if(!game.lab&&!localGame&&!replaying){recording.frames=game.frame;lastGame=recording;$('watch').innerText='▷　上局回放';try{localStorage.setItem('tq41-film',JSON.stringify(lastGame))}catch{}}
  let rows=[['采玉','harvest'],['采珀','gems'],['出战','trained'],['击破','kills'],['损失','lost'],['神通','skillUsed'],['研究',p=>p.tech.reduce((a,b)=>a+b,0)],['有效指令 / 分',p=>Math.round(p.actions*60/Math.max(1,matchSeconds(game.time)))]];
  const chart=game.stats.length?'<div class="history"><b>在场兵力　每 40 秒</b><svg viewBox="0 0 520 86">'+list(game.sides,(p,i)=>'<polyline fill="none" stroke="'+teamColor(i)+'" stroke-width="2.8" points="'+list(game.stats,(r,j)=>j*515/Math.max(1,game.stats.length-1)+','+(80-r[i][2]*73/Math.max(...game.stats.flat().map(d=>d[2]),5))+' ')+'"/>')+'</svg></div>':'';
- showDialog('over',(replaying?'回放 · ':'')+(win?'胜　利':'落　败'),' <p class="lore">'+clock(game.time)+'　'+teams[winner.f]+(game.crossing?game.crossing.winner+'。':game.surrender?'获胜，对手认负。':game.seal?'守住三处据点。':'攻破了敌营。')+'<br>'+['天裂弥合，河谷里又升起了炊烟。','天河长流。人间的屋顶沉入了水底。','十日归轨。洪水退尽，泥里留下了鱼的轮廓。'][winner.f]+'</p><div class="after"><div><div class="score"><b>战绩</b>'+list([me,1-me],s=>'<b style="color:'+teamColor(s)+'">'+(s===me?'我':'敌')+' · '+teams[game.sides[s].f]+'</b>')+list(rows,([n,k])=>'<span>'+n+'</span>'+list([me,1-me],s=>'<span>'+(typeof k==='string'?game.sides[s][k]:n==='有效指令 / 分'&&!localGame&&s!==me?'—':k(game.sides[s]))+'</span>'))+'</div></div><div>'+chart+'<div class="eventlist">'+list(game.events.slice(-30).reverse(),e=>clock(e[0])+'　'+e[1]+'<br>')+'</div></div></div><button id="rematch" class="red">再战一局</button><div class="tabs"><button class="tab" id="replay">回放本局</button><button class="tab" id="change">更换阵营</button><button class="tab" id="quit">返回主页</button></div>');
+ showDialog('over',(replaying?'回放 · ':'')+(win?'胜　利':'落　败'),' <p class="lore">'+clock(game.time)+'　'+teams[winner.f]+(game.crossing?game.crossing.winner+'。':game.surrender?'获胜，对手认负。':game.seal?'守住三处据点。':'攻破了敌营。')+'<br>'+['天裂弥合，河谷里又升起了炊烟。','天河长流。人间的屋顶沉入了水底。','十日归轨。洪水退尽，泥里留下了鱼的轮廓。'][winner.f]+'</p>'+Script41.after(p)+'<div class="after"><div><div class="score"><b>战绩</b>'+list([me,1-me],s=>'<b style="color:'+teamColor(s)+'">'+(s===me?'我':'敌')+' · '+teams[game.sides[s].f]+'</b>')+list(rows,([n,k])=>'<span>'+n+'</span>'+list([me,1-me],s=>'<span>'+(typeof k==='string'?game.sides[s][k]:n==='有效指令 / 分'&&!localGame&&s!==me?'—':k(game.sides[s]))+'</span>'))+'</div></div><div>'+chart+'<div class="eventlist">'+list(game.events.slice(-30).reverse(),e=>clock(e[0])+'　'+e[1]+'<br>')+'</div></div></div><button id="rematch" class="red">再战一局</button><div class="tabs"><button class="tab" id="replay">回放本局</button><button class="tab" id="change">更换阵营</button><button class="tab" id="quit">返回主页</button></div>');
  $('rematch').onclick=()=>startGame(null,!!game.crossing);$('replay').onclick=()=>startGame(lastGame);$('replay').hidden=localGame||game.lab;
  $('change').onclick=()=>{home();setup()};$('quit').onclick=home;chime(win?[0,2,4,6,8]:[4,3,1,0])
 }
@@ -201,7 +204,7 @@ function startGame(tape=null,trial=!!tape?.trial){
  replaying=!!tape;seek=0;
  let opt=tape?.opt||[faction,difficulty,Math.floor(Math.random()*1e8),mapID,opponent,modeID,fogID];
  [faction,difficulty,,mapID,opponent,modeID,fogID]=opt;
- recording={opt,log:[],version:4,trial};orbit=0;
+ recording={opt,log:[],version:41,trial};orbit=0;
  game=new War(localGame&&me===1?opponent:faction,difficulty,(msg,k,s)=>{if(s===me||s===-1)notify(msg,k)},opt[2],mapID,localGame&&me===1?faction:opponent,modeID,!!fogID);
  if(trial)Crossing.seed(game);
  playing=true;lag=0;Motion.step(0);lastQueue=lastSel='*';groups={};cameras={};subPool=[];formation=0;resetEdge();hideRates();keyMove.clear();lastPicked=lastAt=0;hovered=null;
@@ -220,17 +223,17 @@ function startGame(tape=null,trial=!!tape?.trial){
  if(trial){
   const army=game.army(me);
   groups={1:army.slice(0,40),2:army.slice(40,70),3:army.slice(70,90),4:army.slice(90)};
-  $('hint').innerText='1 前军　2 中军　3 重阵　4 应龙　·　夺取中渡或歼灭敌军'
+  $('hint').innerText='1 前卫 · H 驻守　2 中军　3 重阵 · D 移庭护前排　4 应龙'
  }
  begun=performance.now();toastEnd=0;refresh();render();chime([0,2,3,4])
 }
 try{
- const t=JSON.parse(localStorage.getItem('tq40-film'));
+ const t=JSON.parse(localStorage.getItem('tq41-film'));
  if(t&&Array.isArray(t.log)&&t.opt?.length===7&&Number.isInteger(t.frames)&&t.frames>0&&t.opt.every(x=>Number.isInteger(x)&&x>=0)&&t.opt[3]<maps.length&&[0,1,4].every(i=>t.opt[i]<3)){lastGame=t;$('watch').innerText='▷　上局回放'}
 }catch{}
 $('watch').onclick=()=>startGame(lastGame);
 function issue(o){
- if(game?.crossing&&['train','tech','build','legacy','path'].includes(o.kind)){notify('中渡之战使用预编部队');return false}
+ if((game?.crossing||game?.drill)&&['train','tech','build','legacy','path'].includes(o.kind)){notify('中渡之战使用预编部队');return false}
  if(replaying){notify('回放中，只能观察');return false}
  if(localGame){send(o.kind,o);Soundscape.order(o);return true}
  let msg=game.execute(me,o);
@@ -241,27 +244,27 @@ function issue(o){
 function advance(){
  if(replaying)while(seek<lastGame.log.length&&lastGame.log[seek][0]===game.frame){let row=lastGame.log[seek++];game.execute(row[2]??me,row[1])}
  if(replaying&&lastGame.lan&&game.frame>=lastGame.frames){game.over=lastGame.winner;game.surrender=lastGame.surrender;return}
- game.tick(game.crossing||game.lab||replaying&&lastGame.lan?0:2);if(game.crossing)Crossing.step(game)
+ game.tick(game.crossing||game.lab||replaying&&lastGame.lan?0:2);if(game.crossing)Crossing.step(game);if(game.drill)School41.step(game)
 }
-const deck=[[0,1,2,6,13,14,15,16],builds,[],[],[7,3,8,17,18,19,20,21]];
+const deck=[[0,1,2,6,13],builds,[],[],[3,7,8,18]];
 const pageNames=['常备','营建','研习','军令','精锐','族术'],tabKeys=['C','B','V','X','K'];
 Array.from($('pages').children).forEach((b,i)=>{if(i===5)return;b.title=pageNames[i]+' · '+tabKeys[i];b.onclick=()=>{setMode('');buildDock(i);refresh()}});
 function dataFor(i){
  let p=game.sides[me],f=faction;
  if(page<=1||page===4){
   let k=deck[page][i],d=game.plan(me,k),u=kinds[f][k],err=game.need(me,k);
-  return {...d,label:names[f][k],art:pic(f,k),err,desc:blurbs[f][k]+' · '+matchSeconds(d.sec)+' 秒'+(page===1?'':' · '+d.pop+' 人口 · '+arts[f*100+k]?.name)+(f===1?(page===1?' · 消耗 1 工人':' · 消耗 '+d.eggs+' 卵'):'')+'\n生命 '+u[0]+'　护甲 '+u[11]+(u[2]?'　攻击 '+u[2]+'　射程 '+u[3]:'')}
+  return {...d,label:names[f][k],art:pic(f,k),err,desc:(page===1?'':Script41.detail(k,game.sides[1-me].f)+'\n')+blurbs[f][k]+' · '+matchSeconds(d.sec)+' 秒'+(page===1?'':' · '+d.pop+' 人口 · '+arts[f*100+k]?.name)+(f===1?(page===1?' · 消耗 1 工人':' · 消耗 '+d.eggs+' 卵'):'')+'\n生命 '+u[0]+'　护甲 '+u[11]+(u[2]?'　攻击 '+u[2]+'　射程 '+u[3]:'')}
  }
  if(page===2){
   if(i===7)return {j:0,a:0,label:'传承',art:sealIcon(20),extra:p.tree.length+' 项',desc:'选择一门主修，搭配辅修与进阶。打开本族传承图。'};
   let lv=p.tech[i],cap=i<2?3:1,err=game.checkTech(me,i),d=game.cost(me,i);
   return {...d,err,label:techName(f,i)+(cap===3?' '+lv:''),art:svg(['banner','h','jade','focus','mount','sun','mana'][i]),desc:techDetail(f,i)+' · '+(lv===cap?'已完成':matchSeconds(d.sec)+' 秒')+(i>=5?'\n宗法只能选择一条':''),extra:lv===cap?'已完成':err==='正在研究'?'研究中':err.startsWith('两条')?'互斥':''}
  }
- return {j:0,a:0,art:svg(['focus','banner','h','close','tide','sun','mount'][i]),label:military[i],extra:i===6?formations[formation]:['接敌','直达','原地','取消','往返','发动'][i],desc:['沿途接敌，点敌人集火','移动途中不攻击','原地攻击范围内敌军','取消路径，恢复自主接敌','当前位置与目标之间巡逻','每种兵种各有一项主动战技，混编可点左下对应图标施展，长按或悬停查看配合','在方阵、散开、密阵间切换，下一道命令生效'][i]}
+ return {j:0,a:0,art:svg(['focus','banner','h','close','tide','sun','mount'][i]),label:military[i],extra:i===6?formations[formation]:['接敌','直达','原地','取消','往返','发动'][i],desc:['沿途接敌，点敌人集火','移动途中不攻击','原地攻击。前卫 0.8 秒后正面架盾，反击游骑与突袭兵。','取消路径，恢复自主接敌','当前位置与目标之间巡逻','每种兵种各有一项主动战技，混编可点左下对应图标施展，长按或悬停查看配合','在方阵、散开、密阵间切换，下一道命令生效'][i]}
 }
 function buildDock(idx){
  $('play').classList.toggle('crossing',!!game?.crossing);
- if(game?.crossing)idx=3;
+ if(game?.crossing||game?.drill)idx=3;
  page=idx;$('tip').hidden=true;Array.from($('pages').children).forEach((b,i)=>b.classList.toggle('active',i===idx));
  $('recruit').innerHTML=list(Array.from({length:page===2?8:deck[page]?.length||7}),(_,i)=>{
   let d=dataFor(i);
@@ -434,7 +437,7 @@ function refresh(){
  $('objective').innerText=(replaying?'回放　':'')+(who?(who.s!==me?'敌方':'我方')+'占齐三地，再守 '+Math.ceil(matchSeconds(40-who.hold))+' 秒获胜':game.mode?'摧毁敌方本营':'攻破敌营　或　全占三地 160 秒');
  if(game.crossing){$('objective').innerText=Crossing.objective(game);$('pop').innerText=game.army(me).length+' / 100';$('pop').style.color=''}
  $('objective').style.color=who?teamColor(who.s):'';
- chosen=chosen.filter(e=>e.hp>0);hud4();
+ chosen=chosen.filter(e=>e.hp>0);hud4();Script41.hud();
  let jobs=game.own(me).filter(e=>e.q.length).flatMap(e=>e.q.map((o,i)=>({e,o,i}))).sort((a,b)=>chosen.includes(b.e)-chosen.includes(a.e)||a.i-b.i).slice(0,9);
  let q=jobs.map(({e,o,i})=>e.id+'_'+i+'_'+(o.k??o.id+20)).join('/');
  if(q!==lastQueue){
@@ -494,7 +497,9 @@ function inputPoint(b,right=false,add=false){
  // A plain left click may only change selection, including when over
  // a resource, an enemy, a capture point or a production building's rally.
  if(!right&&!ability&&(!e||e.s!==me)){
-  lastPicked=lastAt=0;pick([]);return
+  lastPicked=lastAt=0;pick([]);
+  if(e&&isArmy(e)&&game.sees(me,e))notify(names[e.f][e.k]+' · '+ranks41[e.k]+'　可用'+names[faction][reply41[e.k]]+'应对');
+  return
  }
  if(!right&&e&&e.s===me&&!ability){
   if(lastPicked===e.id&&now-lastAt<360)pick(game.own(me,e.k));else pick([e],add);
@@ -622,6 +627,8 @@ window.addEventListener('keydown',e=>{
   else if(groups[k]){pick(groups[k].filter(x=>x.hp>0));if(prevGroup===k&&performance.now()-prevTime<420)$('selection').click();prevGroup=k;prevTime=performance.now()}return
  }
  if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='Backquote'&&subPool.length){subIndex=0;pick(subPool.filter(a=>a.hp>0),false,true);return}
+ if(k==='F4'){e.preventDefault();if(!game.drill)inspect4('army');return}
  if(e.shiftKey&&cmdKeys.includes(k)&&skillKinds().length>cmdKeys.indexOf(k)+1){
   e.preventDefault();doSkill(skillKinds()[cmdKeys.indexOf(k)+1]);return
  }
@@ -824,12 +831,12 @@ function drawSkills(types){
  for(const b of skillRail.children){
   const k=+b.dataset.cast;let held=false,timer;
   b.onclick=()=>{if(!held)doSkill(k);held=false};
+  b.oncontextmenu=e=>{e.preventDefault();const pool=subPool.filter(a=>a.hp>0),types=[...new Set(pool.map(a=>a.k))];subIndex=types.indexOf(k)+1;pick(pool.filter(a=>a.k===k),false,true)};
   b.onpointerenter=e=>{if(e.pointerType==='mouse')skillTip(k,b)};
   b.onpointerleave=()=>{if(!held)$('skillInfo').hidden=true};
   b.onpointerdown=e=>{held=false;if(e.pointerType!=='mouse')timer=setTimeout(()=>{held=true;skillTip(k,b)},360)};
   b.onpointercancel=()=>{clearTimeout(timer);$('skillInfo').hidden=true};
   b.onpointerup=()=>{clearTimeout(timer);if(held)setTimeout(()=>$('skillInfo').hidden=true,3400)};
-  b.oncontextmenu=e=>e.preventDefault()
  }
 }
 function showAim(){
@@ -1018,16 +1025,17 @@ function inspect4(tab,force=false){
  if(!force&&!box.hidden&&box.dataset.tab===tab){box.hidden=true;return}
  if(!force){setMode('');$('bigmap').hidden=true;hideRates()}
  box.hidden=false;box.dataset.tab=tab;$('hint').hidden=true;$('skillInfo').hidden=true;
- let html='<header class="treeHeader"><strong>'+teams[p.f]+'</strong>'+list([['path','定策'],['tree','传承'],['guide','兵书']],([key,label])=>'<button data-inspect="'+key+'" aria-pressed="'+(tab===key)+'">'+label+'</button>')+'<button aria-label="关闭" id="close4">×</button></header>';
- if(tab==='tree')html+=branchesPanel(p);
+ let html='<header class="treeHeader"><strong>'+teams[p.f]+'</strong>'+list([['path','定策'],['tree','传承'],['army','军阵'],['guide','兵书']],([key,label])=>'<button data-inspect="'+key+'" aria-pressed="'+(tab===key)+'">'+label+'</button>')+'<button aria-label="关闭" id="close4">×</button></header>';
+ if(tab==='army')html+=Script41.armyPanel();
+ else if(tab==='tree')html+=branchesPanel(p);
  else if(tab==='path')html+=openingPanel(p);
  else{
- html+='<strong>'+teams[p.f]+'　·　行军要诀</strong><p>左键选择，点空地取消。右键移动途中不接敌，A 后左键进攻。全屏时按 F8 锁定或释放鼠标。点击左下战技或按 D 发动首项，Shift + Q / W 切换下一种战技。Tab 切换子组，S 可中断前摇。按 F2 近看选中的部队，再按 F2 返回。逗号和句号转镜，斜杠回正。B 营建，V 研习，F 神通。</p>';
+ html+='<strong>'+teams[p.f]+'　·　行军要诀</strong><p>左键选择，点空地取消。右键移动途中不接敌，A 后左键进攻。全屏时按 F8 锁定或释放鼠标。点击左下战技或按 D 发动首项，Shift + Q / W 切换下一种战技。F4 看军阵，右键战技选同类，反引号归队。Tab 切换子组，S 可中断前摇。按 F2 近看选中的部队，再按 F2 返回。逗号和句号转镜，斜杠回正。B 营建，V 研习，F 神通。</p>';
  if(d)html+='<b>'+names[a.f][a.k]+'　'+d.name+'</b>　'+d.target+' '+d.range+'　起手 '+matchSeconds(d.wind*DT)+' 秒　冷却 '+matchSeconds(d.cd)+' 秒<p>'+d.text+'</p><p>应对　'+d.counter+'</p>';
  if(a?.structure)html+='<b>'+names[a.f][a.k]+' · 队列 '+a.q.length+'</b><p>'+[a.powered?'地脉连通':'离网或施工中','潮卵 '+Math.floor(p.stock)+' / '+p.stockMax+' · 工人 '+game.own(me,0).length,'可燃日 '+Math.floor(matchSeconds(p.stock/4.5))+' 秒 · 远端集结 '+(p.tree.includes('J1')?385:340)][p.f]+'</p>';
  if(d?.combo)html+='<p><b>配合</b>　'+d.combo+'</p>';
  html+='<button data-inspect="path">开局规划与建造顺序　›</button>';
- if(!localGame&&!replaying){
+ if(!localGame&&!replaying&&!game.crossing&&!game.drill){
  html+='<hr><button id="lab4">'+(game.lab?'重置技能与资源':'转入训练 · 停用电脑与录像')+'</button>';
  html+='<p>另开训练局会结束当前对战</p><button data-lesson="0">不周采玉</button><button data-lesson="1">昆仑辨迹</button><button data-lesson="2">暮鼓争夺</button>';
  if(game.lab)html+='<p>在镜头中心附近生成部众</p><select id="spawn4">'+recruits.map(k=>'<option value="'+k+'">'+names[p.f][k]+' / '+names[game.sides[1].f][k]+'</option>').join('')+'</select><button id="ally4">我方</button><button id="foe4">敌方</button>'
@@ -1036,6 +1044,7 @@ function inspect4(tab,force=false){
  const offset=force?box.scrollTop:0;
  box.innerHTML=html;box.scrollTop=offset;
  wireStrategy(p,box);
+ if(tab==='army')Script41.bind(box);
  box.querySelectorAll('[data-inspect]').forEach(b=>b.onclick=()=>inspect4(b.dataset.inspect));$('close4').onclick=()=>box.hidden=true;
  box.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>{if(game.lab||confirm('结束本局并进入训练？'))lesson(+b.dataset.lesson)});
  box.querySelectorAll('[data-study]').forEach(b=>b.onclick=()=>{issue({kind:'legacy',id:b.dataset.study});inspect4(tab,true)});
@@ -1053,7 +1062,7 @@ const planFormation=(()=>{
   if(disabled||!window.Worker||location.protocol==='file:'||document.querySelector('meta[http-equiv="Content-Security-Policy"]'))return;
   try{
    if(!worker){
-    worker=new Worker('routes-worker.js?v=400');
+    worker=new Worker('routes-worker.js?v=410');
     worker.onerror=()=>{disabled=true;worker.terminate()};
     worker.onmessage=({data})=>{
      if(current!==game||data.version!==batch||version!==game.version)return;

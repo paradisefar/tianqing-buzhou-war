@@ -2,7 +2,7 @@
 'use strict';
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
-const base = new URL(process.argv[2] || 'http://127.0.0.1:18540/v4/');
+const base = new URL(process.argv[2] || 'http://127.0.0.1:18540/v41/');
 assert(['127.0.0.1','localhost'].includes(base.hostname));
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME, args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
@@ -26,7 +26,7 @@ assert(['127.0.0.1','localhost'].includes(base.hostname));
     const units=recruits.map(k=>game.add(me,k,h.x+80,h.y+110));
     game.vision();pick(units);
     const size=chosen.length;
-    check(skillRail.children.length===16,'mixed skill count '+f);
+    check(skillRail.children.length===9,'mixed skill count '+f);
     for(const u of units){
       const d=arts[codeOf(u)],slot=select('[data-cast="'+u.k+'"]');
       check(slot.querySelector('b').textContent===d.name,'skill label '+d.name);
@@ -80,7 +80,7 @@ assert(['127.0.0.1','localhost'].includes(base.hostname));
    faction=0;opponent=1;startGame();game.lab=true;rate=0;
    return {abilities:all.size,icons:icons.size,branches:rows,openings:plans}
   });
-  assert.deepEqual(results,{abilities:48,icons:48,branches:27,openings:15});
+  assert.deepEqual(results,{abilities:27,icons:27,branches:27,openings:15});
   for(const [width,height] of [[1280,720],[390,844],[812,375]]){
    await p.setViewportSize({width,height});
    await p.click('#path4');await p.waitForSelector('[data-path="0"]');

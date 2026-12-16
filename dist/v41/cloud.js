@@ -12,7 +12,7 @@ class CloudDuel{
   const ws=this.ws=new WebSocket(cloudEndpoint);
   ws.binaryType='arraybuffer';this.codec=new TQStream();this.at=performance.now();
   this.joinTimeout=setTimeout(()=>{if(ws===this.ws&&!this.joined)ws.close()},12000);
-  ws.onopen=()=>this.post({op:'join',api:'tq33',code:this.code,create:this.host&&!this.token,token:this.token});
+  ws.onopen=()=>this.post({op:'join',api:'tq41',code:this.code,create:this.host&&!this.token,token:this.token});
   ws.onmessage=({data})=>{
    if(this.closed||ws!==this.ws)return;
    this.at=performance.now();

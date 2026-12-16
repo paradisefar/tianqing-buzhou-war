@@ -25,5 +25,5 @@ for (const team of fs.readdirSync('models')) {
   before+=fs.statSync(from).size;after+=fs.statSync(to).size;count++;
  }
 }
-assert.equal(count,66);
+assert.equal(count,45);
 console.log({count,before,after});

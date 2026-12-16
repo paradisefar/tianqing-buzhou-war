@@ -126,6 +126,13 @@ function render(){
  label(z,28,gods[z.f]+' '+matchSeconds(z.delay>0?z.delay:z.left).toFixed(1))}
  for(let z of game.fields||[])if(z.s===me||wide||!z.private&&game.visible(me,z)&&(!z.b||game.visible(me,z.b))){
  let col=z.color||paint[game.sides[z.s].f];
+ if(z.tag==='落石'){
+  const q=project(z),left=clamp((z.end-game.frame)/16,0,1);
+  ring(z,z.r,z.s===me?'#f8d58e':'#ff604e',false,2);
+  ring(z,z.r*left,'#fff2bf',false,1.3);
+  if(z.s!==me&&s>.8)label(z,15,'避开 '+((z.end-game.frame)/5).toFixed(1),'#ffebbc');
+  continue
+ }
  if(z.b){line(project(z),project(z.b),col+(z.private?'55':'28'),z.r*s*2);line(project(z),project(z.b),col)}
  else ring(z,z.r,col,false,1);
  if(z.tag==='月缺')ring(z,60,'#fff9ef');
@@ -140,10 +147,22 @@ function render(){
  if(a.link&&a.s===me&&(sel||s>1.18)){let b=game.people.find(u=>u.id===a.link);if(b)line(p,project(b),'#acffedaa',3)}
  if(!ground(a)&&(sel||a===hovered||s>1.8))line(p,bodyPoint(a),col+'aa',1);
  if(a.anchor&&(wide||a.s===me||game.visible(me,a.anchor)))ring(a.anchor,20,'#ffce63');
+ if(a.wall&&(sel||a===hovered||s>1.12)){
+  let prev;
+  for(let i=0;i<9;i++){
+   const v=project(polar(pos,a.wall.dir+(i-4)*Math.PI/12,24));
+   if(prev)line(prev,v,a.wall.at>game.frame?'#aaa594':'#ffdf8b',2);
+   prev=v
+  }
+ }
+ if(sel&&a.stride>game.frame&&chosen.length<=8)line({x:p.x-10,y:p.y+7},{x:p.x+10,y:p.y+7},'#74ffe2',2);
  if(sel||a===hovered)pennant(p,a.w,s,col,sel);
  if(sel&&(a.rally||a.goal)&&chosen.length<9){c.setLineDash([4,6]);line(p,project(a.rally||a.goal),'#fff9ccb0');c.setLineDash([])}
  if(a.wind&&(wide||a.s===me||game.visible(me,a.wind.pos))){line(p,project(a.wind.pos),'#fff3a5',2);ring(a.wind.pos,26,'#ffea92');label(a,a.w+18,a.wind.name)}
- if(a===hovered)label(a,lift(a)+a.w*1.2+28,names[a.f][a.k]+' '+Math.ceil(a.hp)+(a.high?'  高地':a.wood?'  林隐':''),col);
+ if(a===hovered){
+  const hint=a.s!==me&&isArmy(a)?'　用'+names[faction][reply41[a.k]]:'';
+  label(a,lift(a)+a.w*1.2+28,names[a.f][a.k]+' '+Math.ceil(a.hp)+(a.rent>0?'　破甲':a.high?'  高地':a.wood?'  林隐':'')+hint,col);
+ }
  if(!((sel&&!savedLens)||a===hovered||a.s!==me&&game.people.length<90||a.hp<a.max||a.work||a.q?.length||a.shield||a.mark>game.frame||a.ward))continue;
  let w=clamp(a.w*s*.51,13,72);
  rect(q.x-w/2-1,q.y-1,w+2,4,'#101c20bf');rect(q.x-w/2,q.y,w*a.hp/a.max,2,col);
@@ -167,7 +186,13 @@ function render(){
  const range=aimFor(a)[1];
  const aimColor=range&&dist(a,pointer)>range?'#ff936e':'#ffe991';
  if(range>0){c.setLineDash([4,6]);ring(a,range,aimColor+'a1',false,1.15);c.setLineDash([])}
- line(bodyPoint(a),project(pointer),aimColor,1.2);ring(pointer,17,aimColor)
+ line(bodyPoint(a),project(pointer),aimColor,1.2);
+ const code=codeOf(a),rad={3:112,102:80,107:88,208:65}[code];
+ ring(pointer,rad||17,aimColor);
+ if([103,207,8,108].includes(code)&&!(a.follow>game.frame)){
+  const end=polar(a,angle(a,pointer),range),w=code===103?62:code===207?65:46;
+  line(project(a),project(end),aimColor+'36',w*s);line(project(a),project(end),aimColor,1.1)
+ }
  }
 }}
  if(drag?.box&&pointer){let r=canvas.getBoundingClientRect(),a=project(pointer);rect(drag.x-r.x,drag.y-r.y,a.x-drag.x+r.x,a.y-drag.y+r.y,'#96ffea55')}

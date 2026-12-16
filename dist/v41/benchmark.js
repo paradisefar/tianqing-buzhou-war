@@ -61,7 +61,7 @@ else (()=>{
    stopped=true;bar.remove();$('play').inert=false;
    const values=history.sort((a,b)=>a-b),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
    const sorted=steps.sort((a,b)=>a-b);
-   const result={version:'4.0-alpha',units:n,visible:Math.round(mean(visible)),drawCalls:Math.round(mean(calls)),triangles:Math.round(mean(triangles)),
+   const result={version:'4.1-beta',units:n,visible:Math.round(mean(visible)),drawCalls:Math.round(mean(calls)),triangles:Math.round(mean(triangles)),
     msSimulationP95:+(sorted[Math.ceil(sorted.length*.95)-1]||0).toFixed(2),
     webgpu:MistGPU.available,pbr:Patina.status,quality:low?'low':'high',frames:values.length,fps:+(1000/mean(values)).toFixed(1),p99:+values[Math.ceil(.99*values.length)-1].toFixed(2),
     low:+(1000/mean(values.slice(-Math.ceil(.01*values.length)))).toFixed(1)};
@@ -77,7 +77,7 @@ else (()=>{
     '<button id="savePerf" class="ghost">保存测试数据</button><button id="retryLoad" class="red">再测一组</button><button id="benchBack" class="ghost">返回主菜单</button>',true);
    $('savePerf').onclick=()=>{
     const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
-    a.href=url;a.download='Tianqing-v4-'+n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+    a.href=url;a.download='Tianqing-v41-'+n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
    };
    $('retryLoad').onclick=choose;$('benchBack').onclick=$('closePanel').onclick=()=>location.replace(homeURL())
   }

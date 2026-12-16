@@ -78,6 +78,7 @@ const mouseFence=(()=>{
    asPointer(pressed||el,'pointermove',e)
   }else if(e.type==='mousedown'){
    if(pressed)return;
+   if(e.button===2&&el.matches('.castSlot')){el.oncontextmenu?.(e);return}
    pressed=el;asPointer(el,'pointerdown',e)
   }else if(e.type==='mouseup'){
    const target=pressed;pressed=null;

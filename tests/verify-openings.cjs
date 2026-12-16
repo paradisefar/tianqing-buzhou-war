@@ -1,21 +1,5 @@
-const {War,ground}=require('../dist/v4/war.js');
-const plans=[
-['地脉双矿','P b5 u0 b11 u0 b9 u1 u2'],
-['陆吾探后','b9 u6 u13 u13 u0 b5 u2'],
-['归元续战','b10 b9 u0 u3 t6 u16'],
-['负岳破关','b10 b9 t4 u0 b5 u8 u15'],
-['云鹤巡天','b9 b10 u7 u6 u7 t3 u14'],
-['群卵压渡','b9 u0 u1 u1 u1 u0 b5 u1 u2'],
-['近潮繁育','P u0 b11 u0 b10 u0 b12 u0 u1'],
-['林隐夺矿','b9 u0 u6 u13 u13 b10 t5 u0'],
-['赤虬蚀地','b9 u0 b10 u0 u3 u16 u15'],
-['高空散疫','b9 u0 b10 u0 b12 u0 u19 u18'],
-['燃日抢研','b10 b9 L t4 u0 u8 u1'],
-['双矿蓄光','P u0 b11 u0 b10 t2 u0 b9'],
-['逐日截空','b10 b9 u7 b12 t5 u18 u0'],
-['驳群夺隙','b9 u6 u13 u13 u0 b5 u1'],
-['日晷前移','P b9 b10 u0 b12 R u2 u17']
-];
+const {War,ground}=require('../dist/v41/war.js');
+const {openings:plans}=require('../dist/v41/war.js');
 function run(i,m,s){
  const f=Math.floor(i/5),enemy=(f+1)%3;
  const g=new War(s?enemy:f,1,()=>{},32032,m,s?f:enemy,0,false),p=g.sides[s],h=p.hq,near=g.camps[5*s+1],d=s?-1:1;
@@ -47,7 +31,7 @@ function run(i,m,s){
  return {i,m,s,buf,last,stuck:steps[j],marks}
 }
 const rows=[];
-for(let i=0;i<plans.length;i++)for(let m=0;m<3;m++)for(let s=0;s<2;s++)rows.push(run(i,m,s));
+for(let i=0;i<plans.length;i++)for(let m=0;m<8;m++)for(let s=0;s<2;s++)rows.push(run(i,m,s));
 const failures=rows.filter(r=>r.done===undefined);
 console.log(JSON.stringify({passed:rows.length-failures.length,total:rows.length,failures,rows},null,2));
-if(failures.length || rows.length!==90) process.exitCode=1;
+if(failures.length || rows.length!==240) process.exitCode=1;

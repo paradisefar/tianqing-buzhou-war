@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  try{
   const p=await b.newPage({viewport:{width:1280,height:720}});
   const errors=[];p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
-  await p.goto(process.argv[2]||'http://127.0.0.1:18540/v4/');
+  await p.goto(process.argv[2]||'http://127.0.0.1:18540/v41/');
   await p.click('#benchOpen');await p.click('[data-army="'+n+'"]');
   await p.waitForSelector('#benchBar',{timeout:55000});
   await p.waitForFunction(()=>!!window.TQ_RESULT,null,{timeout:85000});

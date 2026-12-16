@@ -1,5 +1,5 @@
 'use strict';
-const {War,arts,branches,codeOf,ground,dist}=require('../dist/v4/war'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {War,arts,branches,codeOf,ground,dist}=require('../dist/v41/war'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 let fail=0,pass=0;
 function test(key,f){try{f();pass++;console.log('OK',key)}catch(e){fail++;console.log('FAIL',key,e.stack)}}
 function fixture(k){
@@ -25,7 +25,7 @@ for(let key of Object.keys(arts)){
  }));
  test(name+'-authority',run(({g,o,e})=>{assert(g.execute(1,o));assert(!e.wind);assert(g.execute(0,{...o,pos:{x:NaN,y:0}}))}));
  test(name+'-cancel',run(({g,o,e,start,tick})=>{start();tick(1);assert(!g.execute(0,{...o,kind:'order',mode:'stop'}));assert(!e.wind);assert(e.cool>0);tick(d.wind);assert(!e.commits)}));
- test(name+'-cooldown',run(({g,e,o,start,tick})=>{start();tick(d.wind+170);assert(e.cool>0);assert(g.execute(0,o));assert.equal(e.commits,1)}));
+ test(name+'-cooldown',run(({g,e,o,start,tick})=>{start();tick(d.wind+Math.round(d.cd/.05)-1);assert(e.cool>0);assert(g.execute(0,o));assert.equal(e.commits,1);tick(2);assert.equal(e.cool,0)}));
  test(name+'-death',run(({g,e,start,tick})=>{start();g.damage(e,10000,1);tick(d.wind+1);assert(!g.people.includes(e));assert(!e.commits)}));
  test(name+'-replay',()=>{let hashes=[];for(let i=0;i<2;i++){let {g,o,tick}=fixture(k);assert(!g.execute(0,JSON.parse(JSON.stringify(o))));tick(200);hashes.push(summary(g))}assert.equal(hashes[0],hashes[1])})
 }
