@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const WS=require('../server/node_modules/ws');
-const Stream=require('../dist/v3/wire.js');
+const Stream=require('../dist/v4/wire.js');
 const crypto=require('node:crypto');
 let child,endpoint=process.env.TQ_WSS;
 const origin='https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com';
@@ -32,9 +32,13 @@ async function until(cond){
 }
 (async()=>{
  if(!endpoint){
+  if(!require('node:fs').existsSync('build/cloudrun/main.cjs'))throw Error('Run node tools/stage-server.cjs first');
   child=spawn(process.execPath,['build/cloudrun/main.cjs'],{env:{...process.env,PORT:'0'}});
   child.stderr.pipe(process.stderr);
-  endpoint='ws://127.0.0.1:'+await new Promise(resolve=>child.stdout.once('data',b=>resolve(b.toString().trim().split(' ').at(-1))))+'/duel'
+  endpoint='ws://127.0.0.1:'+await new Promise((resolve,reject)=>{
+   child.once('error',reject);child.once('exit',code=>reject(Error('Server stopped with code '+code)));
+   child.stdout.once('data',b=>resolve(b.toString().trim().split(' ').at(-1)))
+  })+'/duel'
  }
  const a=await open(true);assert(!a.error,a.error);let b=await open(false);assert(!b.error,b.error);
  const c=await open(false);assert(c.error?.includes('两席'),c.error);

@@ -1,9 +1,9 @@
-const {populate}=require('../dist/v3/benchmark.js');
+const {populate}=require('../dist/v4/benchmark.js');
 module.exports={populate};
 if(require.main===module){
- const {War}=require(require('path').resolve(process.env.TQ_DIST||'dist/v3','war.js'));
+ const {War}=require(require('path').resolve(process.env.TQ_DIST||'dist/v4','war.js'));
  if(!process.env.NO_WASM && globalThis.TQKernel?.ready)globalThis.TQKernel.ready();
- for(let n of [100,200,400,800]){
+ for(let n of [100,200,400,500,800,1000]){
   const g=new War(0,1,()=>{},3232,1,1,0,false);
   populate(g,n);
   const samples=[],stats=[];

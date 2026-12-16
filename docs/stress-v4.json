@@ -1,0 +1,482 @@
+{
+  "version": "4.0-alpha.1",
+  "platform": "Linux x86_64, Chromium 156.0.8078.79, SwiftShader Vulkan, Node 24.22.3, no hardware GPU",
+  "target": "At least 60 FPS with p99 frame interval <= 16.67 ms on a hardware GPU. Not verified.",
+  "simulation": {
+    "description": "Separate Node test. 180 ticks per army, first 20 excluded. Times in ms. stats: people incl. existing objects, player kills, opponent kills, every 20 ticks.",
+    "data": [
+      {
+        "n": 100,
+        "ticks": 180,
+        "msMedian": 0.76,
+        "p95": 1.94,
+        "max": 2.75,
+        "stats": [
+          [
+            122,
+            0,
+            2
+          ],
+          [
+            114,
+            5,
+            5
+          ],
+          [
+            112,
+            6,
+            6
+          ],
+          [
+            112,
+            6,
+            6
+          ],
+          [
+            105,
+            13,
+            6
+          ],
+          [
+            97,
+            19,
+            8
+          ],
+          [
+            80,
+            32,
+            12
+          ],
+          [
+            70,
+            41,
+            13
+          ],
+          [
+            62,
+            49,
+            13
+          ]
+        ]
+      },
+      {
+        "n": 200,
+        "ticks": 180,
+        "msMedian": 1.67,
+        "p95": 3.11,
+        "max": 5.03,
+        "stats": [
+          [
+            220,
+            3,
+            1
+          ],
+          [
+            208,
+            8,
+            8
+          ],
+          [
+            199,
+            13,
+            12
+          ],
+          [
+            190,
+            22,
+            12
+          ],
+          [
+            175,
+            35,
+            14
+          ],
+          [
+            160,
+            47,
+            17
+          ],
+          [
+            145,
+            62,
+            17
+          ],
+          [
+            134,
+            72,
+            18
+          ],
+          [
+            122,
+            82,
+            20
+          ]
+        ]
+      },
+      {
+        "n": 400,
+        "ticks": 180,
+        "msMedian": 4.11,
+        "p95": 7.47,
+        "max": 16.02,
+        "stats": [
+          [
+            423,
+            1,
+            0
+          ],
+          [
+            381,
+            22,
+            21
+          ],
+          [
+            373,
+            26,
+            25
+          ],
+          [
+            337,
+            62,
+            25
+          ],
+          [
+            304,
+            93,
+            27
+          ],
+          [
+            282,
+            101,
+            41
+          ],
+          [
+            268,
+            110,
+            46
+          ],
+          [
+            233,
+            142,
+            49
+          ],
+          [
+            200,
+            173,
+            51
+          ]
+        ]
+      },
+      {
+        "n": 500,
+        "ticks": 180,
+        "msMedian": 5.1,
+        "p95": 8.73,
+        "max": 10.37,
+        "stats": [
+          [
+            520,
+            4,
+            0
+          ],
+          [
+            471,
+            27,
+            26
+          ],
+          [
+            462,
+            31,
+            31
+          ],
+          [
+            460,
+            33,
+            31
+          ],
+          [
+            400,
+            93,
+            31
+          ],
+          [
+            360,
+            109,
+            55
+          ],
+          [
+            316,
+            153,
+            55
+          ],
+          [
+            269,
+            200,
+            55
+          ],
+          [
+            244,
+            225,
+            55
+          ]
+        ]
+      },
+      {
+        "n": 800,
+        "ticks": 180,
+        "msMedian": 10.79,
+        "p95": 19.81,
+        "max": 35.24,
+        "stats": [
+          [
+            814,
+            7,
+            3
+          ],
+          [
+            734,
+            45,
+            45
+          ],
+          [
+            723,
+            52,
+            49
+          ],
+          [
+            719,
+            55,
+            50
+          ],
+          [
+            603,
+            140,
+            81
+          ],
+          [
+            576,
+            157,
+            91
+          ],
+          [
+            503,
+            223,
+            98
+          ],
+          [
+            435,
+            283,
+            106
+          ],
+          [
+            398,
+            317,
+            109
+          ]
+        ]
+      },
+      {
+        "n": 1000,
+        "ticks": 180,
+        "msMedian": 15.72,
+        "p95": 28.85,
+        "max": 34.22,
+        "stats": [
+          [
+            1019,
+            3,
+            2
+          ],
+          [
+            916,
+            60,
+            48
+          ],
+          [
+            903,
+            70,
+            51
+          ],
+          [
+            892,
+            80,
+            52
+          ],
+          [
+            751,
+            200,
+            73
+          ],
+          [
+            703,
+            237,
+            84
+          ],
+          [
+            655,
+            265,
+            104
+          ],
+          [
+            565,
+            336,
+            123
+          ],
+          [
+            511,
+            386,
+            127
+          ]
+        ]
+      }
+    ]
+  },
+  "render": {
+    "description": "Fixed camera; population determines initial zoom. Viewport 1280x720, battlefield 1280x553. 5 warm-up + 8 samples. Brief CPU-backed smoke only, not a hardware benchmark.",
+    "data": [
+      {
+        "n": 100,
+        "samples": 8,
+        "visible": 100,
+        "calls": 42.38,
+        "triangles": 335006,
+        "fps": 1.54,
+        "p99ms": 711.9,
+        "submitMs": 9.8,
+        "tickMs": 1.56,
+        "size": [
+          1280,
+          553
+        ]
+      },
+      {
+        "n": 200,
+        "samples": 8,
+        "visible": 200,
+        "calls": 42.38,
+        "triangles": 298812,
+        "fps": 1.84,
+        "p99ms": 593.3,
+        "submitMs": 13.41,
+        "tickMs": 2.27,
+        "size": [
+          1280,
+          553
+        ]
+      },
+      {
+        "n": 400,
+        "samples": 8,
+        "visible": 400,
+        "calls": 43.88,
+        "triangles": 504853.5,
+        "fps": 1.09,
+        "p99ms": 1002.9,
+        "submitMs": 15.01,
+        "tickMs": 4.54,
+        "size": [
+          1280,
+          553
+        ]
+      },
+      {
+        "n": 500,
+        "samples": 8,
+        "visible": 500,
+        "calls": 46.5,
+        "triangles": 530780.5,
+        "fps": 1.15,
+        "p99ms": 978.7,
+        "submitMs": 13.45,
+        "tickMs": 4.98,
+        "size": [
+          1280,
+          553
+        ]
+      },
+      {
+        "n": 800,
+        "samples": 8,
+        "visible": 800,
+        "calls": 52,
+        "triangles": 295076.63,
+        "fps": 2.59,
+        "p99ms": 418,
+        "submitMs": 14.59,
+        "tickMs": 7.97,
+        "size": [
+          1280,
+          553
+        ]
+      },
+      {
+        "n": 1000,
+        "samples": 8,
+        "visible": 1000,
+        "calls": 48.25,
+        "triangles": 333491.25,
+        "fps": 2.37,
+        "p99ms": 484.1,
+        "submitMs": 24.63,
+        "tickMs": 10.64,
+        "size": [
+          1280,
+          553
+        ]
+      }
+    ]
+  },
+  "v33_render_reference": [
+    {
+      "n": 200,
+      "samples": 8,
+      "visible": 200,
+      "calls": 58.38,
+      "triangles": 465876,
+      "fps": 1.07,
+      "p99ms": 2071.3,
+      "submitMs": 5.33,
+      "tickMs": 4.09,
+      "size": [
+        1280,
+        553
+      ]
+    },
+    {
+      "n": 400,
+      "samples": 8,
+      "visible": 400,
+      "calls": 59.88,
+      "triangles": 612918.5,
+      "fps": 0.84,
+      "p99ms": 1960.7,
+      "submitMs": 18.51,
+      "tickMs": 6.91,
+      "size": [
+        1280,
+        553
+      ]
+    }
+  ],
+  "browser_benchmark": {
+    "version": "4.0-alpha",
+    "units": 500,
+    "visible": 500,
+    "drawCalls": 36,
+    "triangles": 511547,
+    "msSimulationP95": 89.9,
+    "webgpu": false,
+    "pbr": {
+      "loaded": 9,
+      "failed": 0
+    },
+    "quality": "high",
+    "frames": 12,
+    "fps": 0.9,
+    "p99": 2433.3,
+    "low": 0.4,
+    "resolution": "1280 × 553",
+    "stable60": null
+  },
+  "browser_note": "500-unit, 3 s warm-up, 15 s high quality; only 12 intervals, insufficient for 1% low. Software GPU shares CPU with the simulation."
+}

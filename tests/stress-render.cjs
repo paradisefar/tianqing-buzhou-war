@@ -1,7 +1,7 @@
 'use strict';
 const {chromium}=require('playwright');
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
-const dist=path.resolve(process.env.TQ_DIST||'dist/v3');
+const dist=path.resolve(process.env.TQ_DIST||'dist/v4');
 const server=http.createServer((req,res)=>{
  const p=path.resolve(dist,'.'+new URL(req.url,'http://localhost').pathname);
  if(!p.startsWith(dist+'/')||!fs.existsSync(p)||!fs.statSync(p).isFile()){res.writeHead(404);return res.end()}
@@ -15,14 +15,15 @@ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chro
 try{
 const p=await b.newPage({viewport:{width:+(process.env.WIDTH||1920),height:+(process.env.HEIGHT||1080)}});
 const errors=[];p.on('pageerror',e=>errors.push(e.message));
-await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');
+p.setDefaultTimeout(120000);await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');
 await p.addScriptTag({content:require('./storm.cjs').populate.toString()});
 console.log(await p.evaluate(()=>{
  mapID=1;faction=0;opponent=1;low=false;startGame();dialog='freeze';world.renderer.info.autoReset=false;
  const gl=world.renderer.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');
  return [document.title,e&&gl.getParameter(e.UNMASKED_RENDERER_WEBGL),view.w,view.h]
 }));
-for(const n of (process.env.COUNTS||'100,200,400,800').split(',').map(Number)){
+await p.evaluate(async()=>{await Patina.ready()});
+for(const n of (process.env.COUNTS||'100,200,400,500,800,1000').split(',').map(Number)){
  const result=await p.evaluate(async({n,samples})=>{
   game=new War(0,1,()=>{},3232,1,1,0,false);populate(game,n);chosen=[];wide=false;
   view.z=Math.min(1.04,19/Math.sqrt(n));center(2160,1350);
@@ -30,7 +31,7 @@ for(const n of (process.env.COUNTS||'100,200,400,800').split(',').map(Number)){
   // Same number of simulation steps on every machine. Never use the simulation clock for FPS.
   for(let i=-5;i<samples;i++){
    await new Promise(requestAnimationFrame);
-   const t=performance.now(); if((i+5)%3===0)game.tick(0);
+   const t=performance.now(); Motion.step(1/60);if((i+5)%3===0)game.tick(0);
    const mid=performance.now();r.info.reset();render();
    if(i>=0)rows.push([t-prev,performance.now()-mid,mid-t,r.info.render.calls,r.info.render.triangles,world.stats.levels.reduce((a,b)=>a+b,0)]);
    prev=t;

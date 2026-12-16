@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(['warning','error'].includes(m.type()))console.log(m.text().slice(0,190))});
   await p.addInitScript(()=>window.TQ_TEST_WEBGPU=true);
-  await p.goto(process.argv[2]||'http://127.0.0.1:18532/v3/');
+  await p.goto(process.argv[2]||'http://127.0.0.1:18540/v4/');
   await p.click('#begin');await p.click('#start');await p.keyboard.press('F3');
   await p.waitForFunction(()=>$('telemetry').textContent.includes('FPS'),null,{timeout:65000});
   console.log(await p.locator('#telemetry').innerText());
@@ -19,7 +19,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   });
   console.log('WASM, WebGPU, fog, calls',status);
   await p.waitForFunction(()=>game.paths.size>0);await p.screenshot({path:'evidence/meter.jpg'});
-  if(process.env.REQUIRE_WEBGPU)assert(await p.evaluate(()=>MistGPU.available));
+  if(process.env.REQUIRE_WEBGPU){
+   await p.waitForFunction(()=>MistGPU.available&&MistGPU.sparks>0,null,{timeout:60000});
+   console.log('WebGPU active, particles',await p.evaluate(()=>MistGPU.sparks))
+  }
   await p.click('#quality4');assert(await p.evaluate(()=>low));await p.click('#quality4');assert(await p.evaluate(()=>!low&&Meter.scale===1));
   await p.keyboard.press('F3');assert(await p.locator('#telemetry').isHidden());assert.deepEqual(errors,[]);
   console.log('PASS metering, quality, worker paths')

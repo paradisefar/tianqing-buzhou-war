@@ -1,5 +1,5 @@
-const {War}=require('../dist/v3/war'),fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),crypto=require('crypto');
-const tape=vm.runInNewContext(fs.readFileSync('dist/v3/example.js','utf8')+';sampleTape');
+const {War}=require('../dist/v4/war'),fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),crypto=require('crypto');
+const tape=vm.runInNewContext(fs.readFileSync('dist/v4/example.js','utf8')+';sampleTape');
 function run(n){
  let [f,l,seed,m,b,mode,fog]=tape.opt,g=new War(f,l,()=>{},seed,m,b,mode,!!fog),i=0,rows=[];
  while(g.over<0&&g.frame<tape.frames)for(let j=0;j<n&&g.over<0&&g.frame<tape.frames;j++){

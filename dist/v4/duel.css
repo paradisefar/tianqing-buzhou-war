@@ -1,0 +1,130 @@
+/* LAN staging area. The faction and terrain buttons are shared with solo setup. */
+#panel.netRoom{width:min(892px,96vw);padding:clamp(15px,2.5vh,29px) clamp(20px,2.8vw,40px) 0;
+ background:radial-gradient(ellipse farthest-side at 15% 0,#24564a60,transparent),linear-gradient(145deg,#122323fa,#091718fa 68%,#202723fa);
+ scrollbar-gutter:stable both-edges;max-height:min(96dvh,calc(100dvh - 24px))}
+#panel.netRoom h2{font-size:clamp(22px,3.2vh,32px)}
+.duellists{display:grid;grid-template-columns:1fr 50px 1fr;align-items:center;margin:clamp(9px,1.6vh,17px) 0}
+.duellists>i{position:relative;display:grid;place-items:center;justify-self:center;color:#edcf93;font:600 18px var(--serif);width:30px;height:30px}
+.duellists>i:before{content:"";position:absolute;inset:0;transform:rotate(45deg);border:1px solid #c0995d91;box-shadow:0 0 0 3px #152326,inset 0 0 0 3px #112323;background:#6d4c2324}
+.seat{--edge:#cea67073;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 18px;border-block:1px solid var(--edge);background:linear-gradient(100deg,#95704420,transparent);color:#c7b695}
+.seat.mine{--edge:#96d4b078;background:linear-gradient(100deg,#2f96712b,transparent)}
+.seat b,.seat small{display:block}
+.seat b{font-size:clamp(17px,2.3vh,22px);letter-spacing:.14em;margin-top:3px}
+.seat small,.seat span,.roomHead small,#roomHint,.netRoom #depart{font:13px/1.5 var(--sans)}
+.seat.mine small,.seat.isReady span{color:#9ee4c9}
+.seat span:before{content:"";display:inline-block;vertical-align:2px;width:6px;height:6px;transform:rotate(45deg);border:1px solid currentColor;margin-right:8px}
+.seat.isReady span:before{background:currentColor;box-shadow:0 0 9px #84efbeaa}
+.roomHead{display:flex;justify-content:space-between;color:#e5c891;align-items:center;margin:0 0 7px}
+.roomHead b{letter-spacing:.12em}
+.roomHead small{color:#b3c4bb}
+.netRoom .clans button{height:clamp(74px,10vh,108px)}
+.netRoom .terrain button{height:clamp(94px,14.7vh,154px);border-color:#9c876681}
+.netRoom .terrain canvas{object-fit:contain;background:#091515}
+.netRoom .terrain b{bottom:0;text-align:left;padding:10px 0 5px 12px;background:linear-gradient(0deg,#041315e6,transparent)}
+.netRoom .tipline{margin:6px 0 12px;font-size:13px}
+.netRoom .opts{margin:8px 0 10px;gap:8px 23px}
+.netRoom .row:last-child{grid-column:1/-1}
+.netRoom .row .tab{font-variant-numeric:tabular-nums}
+.netRoom .row .tab,.netRoom .cards button{transition:background .15s,border-color .15s}
+.netRoom button:disabled{cursor:default}
+.netRoom .row .tab:disabled:not([aria-pressed=true]){color:#94a39f;border-color:#6e7c734c}
+.netRoom .cards button[aria-pressed=true]{border-color:#f8cf88;box-shadow:0 0 0 1px #ddb27677,inset 0 0 22px #e7b87120}
+.netRoom .cards button:enabled:hover,.netRoom .tab:enabled:hover{border-color:#f6d79d}
+.netRoom .roomFoot{display:grid;grid-template-columns:1fr 2.65fr 1fr;align-items:center;gap:10px;border-top:1px solid #98794e69;padding:16px 0 21px;position:sticky;bottom:0;background:linear-gradient(#0e1c1cf7,#102020);z-index:5}
+.netRoom #depart{text-align:left;color:#d4c39f;padding:8px 0;justify-self:start}
+.netRoom #depart:hover{color:#fff5e0}
+#roomHint{text-align:center;color:#d1d5bf;text-wrap:balance}
+#roomHint.counting{color:#f6d18e;font-size:17px;letter-spacing:.09em}
+#panel.netRoom #readyUp{width:100%;padding:10px .7em;letter-spacing:.17em;font-size:17px}
+#panel.netRoom #readyUp:disabled{filter:grayscale(.8);opacity:.6}
+#panel.netRoom #readyUp.cancelReady{background:linear-gradient(95deg,#134137,#256452,#134137);text-shadow:none}
+@media(max-height:750px){
+ .netRoom .clans button{height:71px}
+ .netRoom .terrain button{height:95px}
+ .netRoom .tipline{margin:4px 0 6px}
+ .netRoom .roomFoot{padding:10px 0 15px}
+ .netRoom .seat{padding-block:5px}
+}
+@media(max-width:695px){
+ #panel.netRoom{padding:17px 14px 0;scrollbar-gutter:auto}
+ .duellists{grid-template-columns:1fr 34px 1fr}
+ .duellists>i{font-size:13px;width:20px;height:20px}
+ .netRoom .seat{padding:5px 6px;display:block;position:relative}
+ .seat small,.seat span,.roomHead small,#roomHint,.netRoom #depart,.netRoom .tipline{font-size:11px}
+ .seat span{position:absolute;right:4px;bottom:7px}
+ .seat span:before{display:none}
+ .seat b{font-size:15px}
+ .roomHead{font-size:14px}
+ .netRoom .clans button{height:94px;display:flex;flex-direction:column;justify-content:center}
+ .netRoom .clans img{height:49%;width:93%;margin:1px auto}
+ .netRoom .clans b,.netRoom .clans small{align-self:center;letter-spacing:0}
+ .netRoom .terrain button{height:clamp(64px,19vw,95px)}
+ .netRoom .terrain b{font-size:13px;padding:8px 0 3px;text-align:center}
+ .netRoom .opts{grid-template-columns:1fr;gap:6px}
+ .netRoom .row{gap:3px}
+ .netRoom .row .tab{font-size:12px;padding:7px 0}
+ .netRoom .row b{font-size:12px;margin-right:1px}
+ .netRoom .roomFoot{grid-template-columns:auto 1fr auto;gap:5px;padding:10px 1px 15px}
+ #panel.netRoom #readyUp{width:95px;font-size:14px;letter-spacing:0;padding-inline:0}
+ #roomHint.counting{font-size:13px}
+}
+@media(max-height:545px) and (orientation:landscape){
+ #panel.netRoom{padding:11px 17px 0}
+ #panel.netRoom h2{font-size:17px}
+ .netRoom .duellists{margin:6px 0}
+ .netRoom .seat{display:flex;padding:4px 8px}
+ .netRoom .seat div{display:flex;gap:10px;align-items:center}
+ .netRoom .seat b{margin-top:0;font-size:15px}
+ .netRoom .seat span{position:static}
+ .netRoom .roomHead{font-size:13px;margin-bottom:3px}
+ .netRoom .clans button{height:58px}
+ .netRoom .terrain button{height:70px}
+ .netRoom .tipline,.netRoom .roomHead small,#roomHint{font-size:11px}
+ .netRoom .roomFoot{padding:6px 0 9px}
+ #panel.netRoom #readyUp{padding:6px;font-size:14px}
+}
+@media(max-height:545px) and (min-width:600px) and (orientation:landscape){
+ .netRoom .roomChoices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ .netRoom .roomChoices section{min-width:0}
+ .netRoom .roomChoices .cards{gap:4px}
+ .netRoom .roomChoices .cards button{height:clamp(68px,20vh,98px);display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0}
+ .netRoom .clans img{height:52%;width:90%}
+ .netRoom .clans b,.netRoom .clans small{align-self:center;letter-spacing:.04em;padding:0;font-size:10px}
+ .netRoom .clans b,.netRoom .terrain b{font-size:13px}
+ .netRoom .terrain b{text-align:center;padding:5px 0 2px}
+ .netRoom .opts{grid-template-columns:1fr 1fr;gap:5px 14px;margin:1px 0 8px}
+ .netRoom .tipline{text-align:left;line-height:1.4;margin:4px 0}
+ .netRoom .row .tab{padding:5px 1px;font-size:12px}
+ .netRoom .roomHead small{font-size:10px}
+ .netRoom .seat small,.netRoom .seat span{font-size:11px}
+}
+@media(max-height:365px){
+ .netRoom .roomFoot{position:relative}
+}
+
+/* Internet invitation, room and connectivity state */
+#panel.friendsPanel{padding-inline:clamp(22px,4vw,56px);width:min(536px,95vw);background:radial-gradient(ellipse at 80% 0,#22675566,transparent 68%),linear-gradient(135deg,#162726fa,#061314fa);text-align:center}
+.friendsPanel .onlineSub{color:#d7c39c;font:14px/1.7 var(--sans);margin:13px 0 24px}
+#panel.friendsPanel #openRoom{width:100%;letter-spacing:.27em}
+.onlineOr{display:flex;align-items:center;gap:18px;color:#a2b5ab;font:13px/1.5 var(--sans);margin:22px 0 14px}
+.onlineOr:before,.onlineOr:after{content:"";height:1px;background:#c9ae7859;flex:1}
+.joinOnline{display:flex;gap:9px;margin-bottom:20px}
+#guestCode,#inviteText{min-width:0;background:#041315c9;border:1px solid #8c987c90;border-radius:3px;letter-spacing:.08em;color:#eece92;font:500 19px/1 var(--sans);text-align:center;padding:10px;flex:1;user-select:text}
+#guestCode{font-variant-numeric:tabular-nums;text-transform:uppercase}
+#guestCode::placeholder{font:14px/1 var(--sans);color:#8ba095}
+#guestCode:focus,#inviteLink:focus-visible,#enterRoom:focus-visible{outline:2px solid #95d7bf;outline-offset:1px}
+#enterRoom,#inviteLink{color:#ddfdf2;background:linear-gradient(120deg,#155446,#153d3d);border:1px solid #699f89;border-radius:2px;padding:10px 18px;font-size:16px;letter-spacing:.08em}
+#enterRoom:hover,#inviteLink:hover{border-color:#ebd598;color:#fff7df}
+#netError{font:14px/1.5 var(--sans);color:#ffab8d;margin-bottom:12px}
+.onlineNote{color:#9fb8af;font:13px/1.8 var(--sans);text-align:left;margin-top:15px}
+.inviteBar{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:13px;color:#b0c0ae;font:13px/1.4 var(--sans)}
+#privateCode{user-select:all;letter-spacing:.16em;font:600 17px/1.3 var(--sans);color:#f4d69b;cursor:text}
+#inviteLink{font:13px/1.4 var(--sans);padding:5px 10px}
+#inviteText{display:block;width:100%;font-size:13px;margin-top:8px}
+@media (max-width:580px){
+ .inviteBar{gap:8px;font-size:12px}
+ #privateCode{letter-spacing:.06em;font-size:14px}
+ #inviteLink{padding:5px;font-size:11px;letter-spacing:0}
+ #netPing{display:none}
+ #enterRoom{font-size:14px;padding:10px}
+}

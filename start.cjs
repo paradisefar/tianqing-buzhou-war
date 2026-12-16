@@ -2,16 +2,17 @@
 'use strict';
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
 const os=require('node:os');
-const {DT}=require('./dist/v3/war.js');
-const Duel=require('./dist/v3/authority.js');
+const {DT}=require('./dist/v4/war.js');
+const Duel=require('./dist/v4/authority.js');
 function server(duel){
- const assets=path.join(__dirname,'dist','v3');
+ const assets=path.join(__dirname,'dist','v4');
  const files=new Set(fs.readdirSync(assets).filter(f=>/\.(html|webp|js|css)$/.test(f)).concat(fs.readdirSync(path.join(assets,'art')).filter(f=>/\.(webp|svg|png|jpg)$/.test(f)).map(f=>'art/'+f)));
- const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'};
+ for(const fn of fs.readdirSync(path.join(assets,'pbr')))if(/\.(ktx2|png|wasm|js)$/.test(fn))files.add('pbr/'+fn);
+ const mime={'.ktx2':'image/ktx2','.wasm':'application/wasm','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'};
  return http.createServer({maxHeaderSize:8192,requestTimeout:9000},(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('Cross-Origin-Resource-Policy','same-origin');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'none'");
   if(req.method==='GET'){
    const pathname=req.url.split('?',1)[0];
    const f=pathname==='/'?'index.html':pathname.slice(1);
@@ -40,7 +41,7 @@ function launch(){
  app.on('error',err=>{console.log('无法启动房间：'+err.message);process.exitCode=1});
  app.listen(0,'0.0.0.0',()=>{
   const port=app.address().port;
-  console.log('\n天倾 · 山海拓疆   v3.3 开发版   |   局域网双人大厅\n');
+  console.log('\n天倾 · 山海拓疆   v4.0 先行版   |   局域网双人大厅\n');
   console.log('请先在本机打开，点击「加入对战」成为房主  http://127.0.0.1:'+port+'/#'+room.code);
   console.log('同一局域网的朋友打开以下地址加入');
   let addresses=[];

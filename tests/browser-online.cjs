@@ -20,7 +20,7 @@ async function run(){
  if(turn)options.config={iceTransportPolicy:'relay',iceServers:[{urls:'turn:127.0.0.1:35472?transport=tcp',username:'local',credential:'testOnly'}]};
  if(cloud)console.log('Cloud server',cloud);else console.log('Signalling:',publicSignal?'PeerJS public':'local','ICE:',turn?'loopback TCP TURN':publicSignal?'PeerJS defaults':'local');
  const base=path.resolve(__dirname,portable?'../build':'../dist');
- const mime={'.js':'text/javascript','.html':'text/html','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
+ const mime={'.wasm':'application/wasm','.ktx2':'image/ktx2','.js':'text/javascript','.html':'text/html','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
  const app=tencent?null:createServer((req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1/');
   const file=path.resolve(base,'.'+url.pathname+(url.pathname.endsWith('/')?'index.html':''));
@@ -31,7 +31,7 @@ async function run(){
  if(app)await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
  const origin=tencent?new URL(tencent).origin:'http://127.0.0.1:'+app.address().port;
  console.log('Origin:',origin);
- const gameURL=origin+(portable?'/Tianqing-v3.3.html':'/v3/');
+ const gameURL=origin+(portable?'/Tianqing-v3.3.html':'/v4/');
  const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  const errors=[],pages=[];
  try {

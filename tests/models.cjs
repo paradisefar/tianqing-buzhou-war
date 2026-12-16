@@ -4,15 +4,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { Pavilion, names, recruits, builds } = vm.runInNewContext(
-  ['war', 'sculpture'].map(file => fs.readFileSync(__dirname + '/../dist/v3/' + file + '.js','utf8')).join('\n') +
+  ['war', 'sculpture'].map(file => fs.readFileSync(__dirname + '/../dist/v4/' + file + '.js','utf8')).join('\n') +
   '\n;({Pavilion, names, recruits, builds})'
 );
 
 let total = 0, boneLimit = 0;
-const triangles = [0, 0, 0];
+const triangles = [0, 0, 0, 0, 0];
 for (let f=0; f<names.length; f++) for (const k of [...recruits, 4, ...builds]) {
   let previous = Infinity;
-  for (let lod=0; lod<3; lod++) {
+  for (let lod=0; lod<5; lod++) {
     const model = Pavilion.make(f,k,lod), label = names[f][k] + ' / LOD ' + lod;
     const {verts, normals, rig, faces, bones} = model;
     assert.equal(model, Pavilion.make(f,k,lod), label);
@@ -23,7 +23,7 @@ for (let f=0; f<names.length; f++) for (const k of [...recruits, 4, ...builds]) 
     assert(verts.every(Number.isFinite), label);
     assert.equal(faces.length%4, 0);
     assert(faces.length > 0 && faces.length < previous, label);
-    assert(verts.length <= 65535 && bones.length <= 128, label);
+    assert((verts.length <= 65535 || faces.BYTES_PER_ELEMENT===4) && bones.length <= 240, label);
     for (let i=0;i<rig.length;i++) {
       assert(rig[i] < bones.length, label);
       const length = Math.hypot(normals[i*3], normals[i*3+1], normals[i*3+2]);
@@ -50,5 +50,5 @@ for (let f=0; f<names.length; f++) for (const k of [...recruits, 4, ...builds]) 
     total++;
   }
 }
-assert.equal(total, 198);
+assert.equal(total, 330);
 console.log('OK', total, 'meshes, 5 poses each. Triangles per level:', triangles, 'Max joints:', boneLimit);

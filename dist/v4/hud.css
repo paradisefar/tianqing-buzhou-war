@@ -1,0 +1,60 @@
+/* Amber trim, cool jade enamel, layered over a transparent battle overlay. */
+#scene .shade{background:linear-gradient(90deg,#040d12c4 0%,#0513168c 24%,transparent 58%),linear-gradient(0deg,#03101bd4,transparent 24%,transparent 84%,#020d1866)}
+#home .homeActions{margin-top:min(6vh,4.7vw);width:84%}
+#home .two{margin-top:4%}
+#online{margin-top:clamp(8px,1.75vh,21px);background:linear-gradient(110deg,#0a302c,#1c655d 48%,#0c3838);box-shadow:0 0 0 1px #0f231f,0 0 0 2px #edc1719c,inset 0 0 24px #030f1555,0 6px 24px #0006;text-shadow:0 2px 5px #051310}
+#online,#begin{font-size:clamp(17px,min(1.54vw,3vh),28px);padding-block:.6em;letter-spacing:.32em;text-indent:.32em}
+#online:hover,#begin:hover{filter:brightness(1.21) saturate(1.1)}
+#home #watch{background:linear-gradient(105deg,#0b1b1fa3,#193a3dab);padding:.55em 1.2em;letter-spacing:.12em}
+#play .top{background:radial-gradient(ellipse at 50% 0,#29504e36,transparent 63%),linear-gradient(180deg,#12292b,#0a181a 70%,#101f1d);box-shadow:inset 0 -3px #081316,inset 0 -4px #bba5703b,0 6px 20px #06151456}
+.top #timer{font-family:Georgia,"Noto Serif CJK SC",serif;font-size:1.15em;letter-spacing:.085em}
+#play #objective{font-family:var(--serif);letter-spacing:.09em;background:linear-gradient(176deg,#0f201fef,#0f24258a);clip-path:polygon(0 0,100% 0,91% 100%,9% 100%);box-shadow:inset 0 -1px #cdac6f6c}
+#squads button,#rapid button,#zoom,#tools4 button{background:linear-gradient(160deg,#132729e8,#061113d9);border-color:#ceb07776;box-shadow:inset 0 0 6px #8de2b80a,0 2px 6px #0003}
+#squads button:hover,#rapid button:hover,#zoom button:hover,#lens[aria-pressed="true"]{background:#27504a;color:#ffedae}
+#zoom{bottom:2%;right:1.1%;border-radius:1px}
+#zoom button{height:clamp(21px,3.55vh,32px)}
+#zoom button+button{border-top:1px solid #d5b87925}
+#zoom svg{stroke-width:1.55}
+#mini{bottom:2%;right:calc(1.1% + 42px);outline:2px solid #061517;box-shadow:0 0 0 3px #c9a25c80,0 6px 14px #01070780}
+#world .field3D{position:absolute;width:100%;height:100%;pointer-events:none;inset:0}
+#world::before{content:'';pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 min(9vw,130px) #060f1944;z-index:1}
+#mini,#zoom,#squads,#rapid{z-index:1}
+#world:has(#bigmap:not([hidden])):before{display:none}
+@media (max-width:680px) or (max-height:560px){#online,#begin{font-size:15px;padding-block:.47em}#home .homeActions{margin-top:4vh}#online{margin-top:9px}#zoom button{height:21px}#play #objective{font-size:11px;letter-spacing:0}}
+@media(orientation:portrait){#online,#begin{font-size:clamp(16px,2.5vh,26px);padding-block:.7em}#home .homeActions{width:95%;margin-top:6vh}#home .two{margin-top:5%}#home #watch{bottom:7.5%;font-size:13px}#play #objective{clip-path:none}}
+#panel:has(#model){width:min(1000px,96vw)}
+#panel .dais{background:radial-gradient(ellipse at 50% 65%,#32706b8a,transparent 68%),linear-gradient(#081717,#18393966 96%);border:1px solid #b9a46d46}
+#panel #spec .codexSkill{color:var(--jade);font-size:1.1em}
+#panel #model{height:clamp(240px,35vh,345px)}
+@media(max-width:680px){#panel #model{height:clamp(160px,25vh,240px)}}
+
+#telemetry{position:absolute;pointer-events:none;left:14px;top:90px;z-index:5;margin:0;background:rgba(6,20,23,.89);border:1px solid #957f55;border-left:3px solid #6fdec2;color:#e8ddbd;padding:9px 13px;font:12px/1.62 ui-monospace,monospace;text-align:left;text-shadow:none;letter-spacing:0;white-space:pre}
+#telemetry::first-line{font-weight:bold;color:#87ebcf}
+#meterButton[aria-pressed=true]{color:#7ff4d5}
+#tools4 #quality4{min-width:44px}
+@media(max-width:740px){#telemetry{font-size:10px;left:6px;top:65px;padding:6px}#tools4 #meterButton{display:none}}
+#benchOpen{padding:0 6px;color:#f4d595;background:none;border:0;border-left:1px solid #ebcc8a77;font:inherit;cursor:pointer}
+#benchBar{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#071c20f5;color:#f2dab0;z-index:40;display:flex;align-items:center;gap:15px;padding:8px 12px;border:1px solid #ab8b56;font-size:14px;white-space:nowrap}
+#benchBar button{color:#9ce3cf;background:none;border:0;cursor:pointer}
+.benchCounts,.benchResult{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.benchResult{grid-template-columns:repeat(3,1fr);text-align:center;color:#a3c5bc;font-size:13px}
+.benchResult strong{display:block;font-size:24px;color:#ffe7b3;font-variant-numeric:tabular-nums}
+@media(max-width:560px){#benchBar{font-size:12px;gap:7px}}
+#panel:has(.benchResult) h2{font-size:clamp(17px,4.6vw,25px);letter-spacing:.08em;white-space:nowrap}
+@media(max-width:470px){.benchResult{gap:5px;font-size:11px}.benchResult strong{font-size:17px}}
+#fieldPointer{position:fixed;left:-2px;top:-2px;width:23px;pointer-events:none;z-index:99999;filter:drop-shadow(1px 1px 2px #000)}
+#pointerFence{position:absolute;right:13px;top:54px;z-index:6;padding:4px 9px;border:1px solid #b69d687a;color:#efdbb4;background:#091919c7;font-size:12px}
+.virtualHover{outline:1px solid #eaca8f!important;filter:brightness(1.25)}
+@media(max-height:650px){#pointerFence{top:40px;font-size:10px}}
+.cards.terrain,.netRoom .cards.terrain{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.cards.terrain button,.netRoom .cards.terrain button{height:clamp(62px,10.5vh,111px);border-radius:2px}
+.cards.terrain button b{position:absolute;inset:auto 0 0;font-size:clamp(12px,1.85vh,18px);padding:9px 1px 5px;text-align:center;background:linear-gradient(transparent,#06100ecc)}
+.cards.terrain canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:fill;opacity:.85}
+.cards.terrain [aria-pressed=true] canvas,.cards.terrain button:hover canvas{opacity:1}
+@media(max-width:550px){.cards.terrain,.netRoom .cards.terrain{gap:4px}.cards.terrain button b{letter-spacing:0;font-size:12px}}
+#panel .cards.terrain canvas{object-fit:cover;opacity:1;filter:saturate(.84) brightness(.83);transition:filter .3s,transform .5s}
+#panel .cards.terrain button:hover canvas,#panel .cards.terrain [aria-pressed=true] canvas{transform:scale(1.08);filter:saturate(1.07) brightness(1.12)}
+#panel .cards.terrain b{background:linear-gradient(transparent,#060e13da);text-shadow:0 1px 6px #000,0 1px 2px #000}
+#panel:has(#model) .dais{position:relative;background:radial-gradient(ellipse at 50% 39%,#36636569,#0d1f23a6 57%,#070d10 98%),linear-gradient(120deg,#49371e,#0a2122 70%);border:1px solid #a3814855;box-shadow:inset 0 0 60px #0007}
+#panel:has(#model) .dais:before{content:"拖动旋转　·　滚轮缩放";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.18em;color:#d5c9ac99;pointer-events:none}
+@media(min-width:920px) and (min-height:620px){#panel #model{height:clamp(285px,42vh,420px)}}

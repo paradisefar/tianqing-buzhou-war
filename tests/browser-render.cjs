@@ -4,13 +4,13 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const url=new URL(process.argv[2]||'http://127.0.0.1:8000/v3/');
+const url=new URL(process.argv[2]||'http://127.0.0.1:18540/v4/');
 assert(['127.0.0.1','localhost'].includes(url.hostname));
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{
   const p=await browser.newPage({viewport:{width:1152,height:720}});
-  const errors=[];
+  p.setDefaultTimeout(95000);const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,500))});
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
@@ -40,7 +40,7 @@ assert(['127.0.0.1','localhost'].includes(url.hostname));
      error:Math.max(...picks),...world.stats};
    },i);
    console.log(row);
-   assert(row.levels[0]>0 && row.relief>50 && row.error<2);
+   assert(row.levels.length===5 && row.levels[0]+row.levels[1]>0 && row.relief>50 && row.error<2);
    await p.screenshot({path:'evidence/map-'+i+'.jpg'});
    if(i>=3){
     await p.evaluate(()=>{wide=true;view.z=.72;center(1980,1210);render()});

@@ -1,4 +1,4 @@
-const {War,ground}=require('../dist/v3/war.js');
+const {War,ground}=require('../dist/v4/war.js');
 const plans=[
 ['地脉双矿','P b5 u0 b11 u0 b9 u1 u2'],
 ['陆吾探后','b9 u6 u13 u13 u0 b5 u2'],

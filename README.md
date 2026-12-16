@@ -1,3 +1,17 @@
+# 天倾 · 中渡风雷 v4.0 先行版
+
+[直接试玩](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v4/) · [实机画面与测试结论](docs/v4.0.md) · [游戏包、Blender 工程及 66 个模型](https://github.com/paradisefar/tianqing-buzhou-war/tree/downloads/v4.0) · [500 人压力测试](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v4/?stress=500)
+
+进入「中渡之战」，指挥百人过河。1 到 4 选队，右键移动，A 后左键进攻，D 使用战技。守住中渡 45 秒或击溃敌方守军。常规对局保留八张地图、三个阵营和云端双人房。
+
+![中渡实机](docs/images/v4/contact.jpg)
+
+本分支的游戏位于 `dist/v4/`。运行 `python3 tools/play4.py` 即可本机试玩。服务器仍使用 v3.3 兼容协议，根网址保留旧版。主渲染为 WebGL2，WebGPU 用于部分特效和迷雾。云端工作机仅有软件渲染，硬件 60 FPS 目标尚未通过验收。
+
+---
+
+以下为 v3.3 发布说明。运行和打包 v4 请使用上方链接中的新版说明。
+
 # 天倾 · 山海拓疆 v3.3
 
 选择娲皇氏、共工氏或帝俊氏，在八处山海战场经营本营、争夺据点。可以与电脑交战，也可以邀请好友进行一对一对战。

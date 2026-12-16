@@ -1,7 +1,7 @@
 /* 将对局运行时的骨骼、网格和动作导出为 glTF 2.0。无需 npm。 */
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {Pavilion,teams,names,builds,recruits}=vm.runInNewContext(['dist/v3/war.js','dist/v3/sculpture.js'].map(s=>fs.readFileSync(s,'utf8')).join('\n')+';({Pavilion,teams,names,builds,recruits})');
+const {Pavilion,teams,names,builds,recruits}=vm.runInNewContext(['dist/v4/war.js','dist/v4/sculpture.js'].map(s=>fs.readFileSync(s,'utf8')).join('\n')+';({Pavilion,teams,names,builds,recruits})');
 const {sin,cos,PI}=Math;
 function quat(x,y,z){
  const c=cos(x/2),d=sin(x/2),e=cos(y/2),f=sin(y/2),a=cos(z/2),b=sin(z/2);
@@ -13,7 +13,7 @@ function exportModel(f,k){
  let views=[],acc=[],blocks=[],bytes=0;
  function buf(row,type,code=5126,target=0,range=false){
   assert(row.every(Number.isFinite));
-  let n={SCALAR:1,VEC3:3,VEC4:4,MAT4:16}[type];
+  let n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[type];
   const typed=new ({5126:Float32Array,5121:Uint8Array,5123:Uint16Array}[code])(row);
   let data=Buffer.from(typed.buffer),v={buffer:0,byteOffset:bytes,byteLength:data.length};
   if(target)v.target=target;
@@ -45,10 +45,11 @@ function exportModel(f,k){
   byColor.get(c).push(m.faces[i]/3,m.faces[i+1]/3,m.faces[i+2]/3);
  }
  for(let [q,faces] of byColor){
-  const xyz=[],normals=[],joints=[],weights=[],tri=[],map=new Map();
+  const xyz=[],uv=[],normals=[],joints=[],weights=[],tri=[],map=new Map();
   for(let i of faces){
    if(!map.has(i)){
     let j=m.rig[i];assert(Number.isInteger(j)&&j<m.bones.length);
+    uv.push((m.verts[i*3+1]+.34*m.verts[i*3])*.113,1-(m.verts[i*3+2]+.17*m.verts[i*3])*.113);
     map.set(i,map.size);joints.push(j,0,0,0);weights.push(1,0,0,0);
     for(let h=0;h<3;h++){
      xyz.push(m.verts[i*3+h]+origin[j][h]);normals.push(m.normals[i*3+h]);
@@ -56,20 +57,20 @@ function exportModel(f,k){
    }
    tri.push(map.get(i))
   }
-  const attributes={POSITION:buf(xyz,'VEC3',5126,34962,true),NORMAL:buf(normals,'VEC3',5126,34962),JOINTS_0:buf(joints,'VEC4',5121,34962),WEIGHTS_0:buf(weights,'VEC4',5126,34962)};
+  const attributes={TEXCOORD_0:buf(uv,'VEC2',5126,34962),POSITION:buf(xyz,'VEC3',5126,34962,true),NORMAL:buf(normals,'VEC3',5126,34962),JOINTS_0:buf(joints,'VEC4',5121,34962),WEIGHTS_0:buf(weights,'VEC4',5126,34962)};
   const rgb=Pavilion.paints[f][q].map(n=>n/255),metal=[3,14,15,16,17,22].includes(q),glow=[7,21,23].includes(q);
   primitives.push({attributes,indices:buf(tri,'SCALAR',5123,34963),material:materials.length});
-  materials.push({name:pigments[q],doubleSided:true,
+  materials.push({name:pigments[q],doubleSided:true,normalTexture:metal?{index:0,scale:.36}:undefined,
    pbrMetallicRoughness:{baseColorFactor:[...rgb.map(n=>n**2.2),1],metallicFactor:metal?.62:.03,roughnessFactor:metal?.34:glow||q===19?.27:.72},
    emissiveFactor:rgb.map(n=>glow?n**2.2*.85:0)})
  }
  let skin={joints:nodes.map((_,i)=>i),inverseBindMatrices:buf(bind,'MAT4'),skeleton:0};
- for(let [anim,duration] of (m.style==='hall'?[['Idle',4]]:[['Idle',2.8],['Walk',1.26],['Cast',.96],['Technique',1.1],['Fall',.9]])){
+ for(let [anim,duration] of (m.style==='hall'?[['Idle',4]]:[['Idle',2.8],['Walk',1.26],['Cast',.96],['Technique',1.1],['Run',.78],['Stagger',.44],['Turn',1.26],['Windup',1.08],['Fall',.9]])){
   const poses=[],times=[],samplers=[],channels=[],n=24;
   for(let j=0;j<=n;j++){
    let u=j/n,tmp=[];times.push(u*duration);
-   const t=u*PI*(anim==='Walk'?4:2);
-   Pavilion.animate(m,t,0,anim==='Walk'?1:0,anim==='Cast'?sin(PI*u)**4:0,anim==='Fall'?u:0,0,tmp,anim==='Technique'?sin(PI*u):0);
+   const stride=anim==='Walk'||anim==='Run', t=u*PI*(stride?4:2);
+   Pavilion.animate(m,t,anim==='Turn'?sin(2*PI*u)*1.26:0,stride?(anim==='Run'?1:.83):0,anim==='Cast'?sin(PI*u)**4:anim==='Windup'?.58*sin(PI*u):0,anim==='Fall'?u:0,anim==='Run'?.14:0,tmp,anim==='Technique'?sin(PI*u):0,anim==='Stagger'?{impact:sin(PI*u)}:null);
    poses.push(tmp)
   }
   const input=buf(times,'SCALAR',5126,0,true);
@@ -90,7 +91,9 @@ function exportModel(f,k){
  const mesh=nodes.push({name,mesh:0,skin:0})-1;
  // Only the rig carries the basis transform so even simple glTF viewers show an upright model.
  const root=nodes.push({name:'Zup_to_Yup',children:[0],rotation:quat(-PI/2,0,0),scale:[.035,.035,.035]})-1;
- let doc={asset:{version:'2.0',generator:'Tianqing / Pavilion v3'},scene:0,scenes:[{nodes:[root,mesh]}],nodes,meshes:[{name,primitives}],skins:[skin],materials,animations,buffers:[{byteLength:bytes}],bufferViews:views,accessors:acc};
+ const png=fs.readFileSync('dist/v4/pbr/die.png'), idx=views.push({buffer:0,byteOffset:bytes,byteLength:png.length})-1;
+ const normal=pad(png);blocks.push(normal);bytes+=normal.length;
+ let doc={textures:[{source:0}],images:[{bufferView:idx,mimeType:'image/png'}],asset:{version:'2.0',generator:'Tianqing / Pavilion v4'},scene:0,scenes:[{nodes:[root,mesh]}],nodes,meshes:[{name,primitives}],skins:[skin],materials,animations,buffers:[{byteLength:bytes}],bufferViews:views,accessors:acc};
  let json=pad(Buffer.from(JSON.stringify(doc)),32),len=28+json.length+bytes;
  let head=Buffer.alloc(20),bh=Buffer.alloc(8);
  [0x46546c67,2,len,json.length,0x4e4f534a].forEach((v,i)=>head.writeUInt32LE(v,i*4));bh.writeUInt32LE(bytes);bh.writeUInt32LE(0x004e4942,4);

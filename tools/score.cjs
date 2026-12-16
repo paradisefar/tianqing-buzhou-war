@@ -1,13 +1,13 @@
 // Render the same browser score for the downloadable soundtrack and test its signal.
 'use strict';
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
-const {spawnSync}=require('node:child_process'),{maps}=require('../dist/v3/war.js');
+const {spawnSync}=require('node:child_process'),{maps}=require('../dist/v4/war.js');
 (async()=>{
  fs.mkdirSync('build/music',{recursive:true});
  const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium'});
  try{
   const p=await b.newPage();
-  await p.addScriptTag({content:'let sound=false;'+fs.readFileSync('dist/v3/score.js','utf8')});
+  await p.addScriptTag({content:'let sound=false;'+fs.readFileSync('dist/v4/score.js','utf8')});
   for(const i of [8,0,1,2,3,4,5,6,7]){
    const {peak,rms,blocks}=await p.evaluate(async m=>{
     const hz=32000;

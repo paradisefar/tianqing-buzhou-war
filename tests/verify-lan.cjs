@@ -1,5 +1,5 @@
 require('node:fs').mkdirSync('evidence',{recursive:true});
-const {Duel}=require('../start.cjs'),{War}=require('../dist/v3/war'),assert=require('node:assert/strict'),crypto=require('crypto'),fs=require('fs');
+const {Duel}=require('../start.cjs'),{War}=require('../dist/v4/war'),assert=require('node:assert/strict'),crypto=require('crypto'),fs=require('fs');
 let rows=[],digest=g=>crypto.createHash('sha256').update(JSON.stringify([g.frame,g.people,g.sides,g.fields,g.shots,g.mines,g.fords,g.seed,g.events])).digest('hex');
 for(let f=0;f<3;f++)for(let b=0;b<3;b++)for(let m=0;m<8;m++)for(let fog of [0,1])for(let mode of [0,1]){
  let d=new Duel(m,f,b,mode);d.options.fog=fog;

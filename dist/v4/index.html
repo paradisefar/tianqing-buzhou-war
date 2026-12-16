@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a1818">
+<title>天倾 · 山海拓疆 v4.0</title>
+<link rel="icon" href="art/7.webp">
+<link rel="preload" href="flood.webp" as="image">
+<link rel="stylesheet" href="art.css?v=400">
+<link rel="stylesheet" href="duel.css?v=400">
+<link rel="stylesheet" href="hud.css?v=400">
+<link rel="stylesheet" href="tactics.css?v=400">
+<link rel="stylesheet" href="crossing.css?v=400">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mount" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5"/><path d="m3 31 11-13 5 5 7-15 16 23M7 33l8-7 3 3 8-14 7 14 3-3 6 6M12 36q5-3 12 0t12 0M19 40h10"/><circle cx="14" cy="12" r="2.5" fill="currentColor" stroke="none"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-2v14q5-1 10 2 5-3 10-2V4q-5-1-10 2v14M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></symbol>
+<symbol id="banner" viewBox="0 0 24 24"><path d="M5 22V2m0 2c6-4 9 4 16 0l-3 5 3 5c-6 4-9-4-16 0m6-6 2-2 2 3-2 2z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M7 4h3v16H7zM15 4h3v16h-3z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="jade" viewBox="0 0 24 24"><path d="m12 2 7 5 1 8-8 7-8-7 1-8z" fill="#2e856a"/><path d="m12 2-3 7 3 13 3-13zM5 7l4 2h6l4-2"/></symbol>
+<symbol id="mana" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 1c0 8-3 11-10 11 7 0 10 3 10 11 0-8 3-11 10-11-7 0-10-3-10-11" fill="currentColor"/></symbol>
+<symbol id="crowd" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20q1-11 14 0zM16 5a3 3 0 1 1 0 6M17 14q4 0 5 6h-3"/></symbol>
+<symbol id="tide" viewBox="0 0 24 24"><path d="M1 18q4-2 8 0t7 0 7 0M1 14C9 16 7 4 15 4q6 0 6 6c-2-3-7-3-6 1q1 3 6 3M5 15q4 0 6-6"/></symbol>
+<symbol id="h" viewBox="0 0 24 24"><path d="M4 6l8-3 8 3v6q0 5-8 10-8-5-8-10zM12 4v17M4 10h16"/></symbol>
+<symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M1 12h5m12 0h5M12 1v5m0 12v5"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="m3 3 4 4m10 10 4 4M3 21l4-4M17 7l4-4M12 1v7m0 8v7M1 12h7m8 0h7"/></symbol>
+</defs></svg>
+<main id="app">
+<div id="scene"><div id="sky"></div><div class="shade"></div><canvas id="embers"></canvas></div>
+<div id="home" class="screen">
+ <div class="brand"><svg><use href="#mount"/></svg><span>上古神话<span class="sep">◆</span>即时战略</span></div>
+ <div class="utilities">
+ <button class="round audio" aria-label="开关声音"></button>
+ <button class="round" id="fullscreen" aria-label="切换全屏" title="切换全屏"><svg><use href="#full"/></svg></button>
+ </div>
+ <div id="front">
+   <div class="logo"><img src="title.webp" alt="天倾"><span class="stamp">山海</span></div>
+   <div class="sub"><b></b>中渡风雷<b></b></div>
+   <div class="homeActions">
+   <button id="begin" class="red">单人对战</button>
+   <button id="online" class="red">联网对战</button>
+   <button id="trial">中渡之战<small>百人对阵</small></button>
+   <div class="two"><button id="atlas"><svg><use href="#banner"/></svg>山海图录</button><i></i><button class="instructions"><svg><use href="#book"/></svg>战场指南</button></div>
+   </div>
+ </div>
+ <button id="watch">▷　观摩一局</button> <div class="version"><i></i> 山海拓疆 &nbsp; / &nbsp; v4.0 先行版 <button id="benchOpen">性能测试</button> <a id="classic" href="../v3/">返回 v3.3</a></div>
+</div>
+<div id="play" hidden>
+ <header class="top">
+  <button id="base" aria-label="选中本营" title="选中本营 · 空格"><img id="crest" alt=""><div><strong id="tribe"></strong><div class="bar"><i id="baseHealth"></i></div></div></button>
+  <div class="counters">
+   <span title="灵玉 · 用于招募和建设"><svg style="color:#9cf8d5"><use href="#jade"/></svg><b id="resource"></b></span>
+   <span title="琥珀 · 用于高阶兵种和研究"><i class="gem">◆</i><b id="amber"></b></span>
+   <span title="神力 · 施展神通消耗 60"><svg style="color:#ffda85"><use href="#mana"/></svg><b id="faith"></b></span>
+   <span title="已用人口和人口上限 · 防御台和矿坊可增加上限"><svg><use href="#crowd"/></svg><b id="pop"></b></span>
+  </div>
+  <div id="middle"><b id="timer">00:00</b><div id="fordUI"></div></div>
+  <button id="power" title="施展阵营能力 · L"></button><span id="water"><svg><use href="#tide"/></svg><span id="stage"></span></span>
+  <div class="controls">
+   <button id="speed" title="选择游戏速度" aria-expanded="false" aria-controls="speedMenu">1×</button>
+   <button class="audio" aria-label="开关声音"></button>
+   <button id="pauseGame" aria-label="暂停并打开菜单" title="暂停 · P"><svg><use href="#pause"/></svg></button>
+  </div>
+  <section id="speedMenu" aria-label="调速面板" hidden>
+   <strong>游戏速度</strong><div id="speedChoices" role="group" aria-label="速度档位"></div>
+   <div id="speedNote"></div>
+  </section>
+ </header>
+ <div id="world">
+   <canvas id="land" aria-label="不周山战场"></canvas>
+   <div id="tools4"><button id="d4">D</button><button id="legacy4">传承</button><button id="coach4">兵书</button><button id="turn4">↻</button><button id="meterButton" title="性能监测 · F3" aria-label="性能监测" aria-pressed="false">帧</button><button id="quality4" title="画质 · 自动 / 低 / 高">自动</button></div><pre id="telemetry" hidden></pre><div id="tree4" hidden></div>
+   <div id="edgeRim" aria-hidden="true" hidden></div>
+   <div id="objective"><span>攻破敌营</span><i>或</i><span>全占三地 160 秒</span></div>
+   <div id="toast"></div>
+   <div id="hint" hidden></div>
+   <div id="targetMsg" hidden></div>
+   <div id="zoom"><button id="lens" aria-label="切换近景视角" title="切换近景视角 · F2" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 8h4l2-3h8l2 3h4v12H2z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="goMap" title="全图 · N">图</button><button id="jumpHome" title="回营">营</button><button id="zplus" aria-label="放大战场">＋</button><button id="zreset" aria-label="切换远近"><svg><use href="#focus"/></svg></button><button id="zminus" aria-label="缩小战场">−</button></div>
+   <canvas id="mini" width="432" height="270" hidden></canvas>
+   <div id="squads" aria-label="快速编队"><button title="选择或建立一队">1</button><button title="选择或建立二队">2</button><button title="选择或建立三队">3</button><button title="选择或建立四队">4</button><button id="chain" title="连续下达行进指令">连令</button></div>
+   <div id="rapid"></div><div id="bigmap" hidden><div class="maphead"><strong id="mapName"></strong><button id="sendMap">点击定位</button><button id="exitMap">关闭 ×</button></div><canvas id="overview" width="1080" height="675"></canvas><div class="mapfoot"><span style="color:#81f7ca">● 灵玉</span>　<span style="color:#f4ae59">● 琥珀</span>　◎ 据点　□ 封石　▭ 视野框</div></div><div id="trainQ"></div>
+ </div>
+ <div id="film" hidden><button id="autoEye">跟随战斗</button><button id="eyes">我方视野</button><button id="rew">−15 秒</button><input id="scrollTime" type="range" min="0" value="0" step="20" aria-label="回放进度"><span id="endTime"></span></div>
+ <footer id="dock">
+   <button id="selection" title="定位选中部队"><span id="portrait"></span><span><strong id="selectedName"></strong><small id="detail"></small><small id="structureNote"></small><span class="bar"><i id="hp"></i></span></span></button>
+   <section id="pages"><button>常备</button><button>营建</button><button>研习</button><button>军令</button><button>精锐</button><button id="quick">族术</button></section>
+   <section id="recruit"></section>
+   <section id="commands"><button id="all" class="order"><svg><use href="#banner"/></svg><span>全军</span><kbd>Z</kbd></button><button id="god" class="order"><svg><use href="#sun"/></svg><span>神通</span><kbd>F</kbd></button></section>
+ </footer>
+</div>
+<div id="veil" hidden><article id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></article></div>
+<div id="tip" hidden></div>
+</main>
+<script src="three.js?v=400"></script>
+<script src="kernel.js?v=400"></script>
+<script src="war.js?v=400"></script>
+<script src="sculpture.js?v=400"></script>
+<script src="drawing.js?v=400"></script>
+<script src="example.js?v=400"></script>
+<script src="terrain.js?v=400"></script>
+<script src="ktx.js?v=400"></script>
+<script src="patina.js?v=400"></script>
+<script src="legion.js?v=400"></script>
+<script src="splendor.js?v=400"></script>
+<script src="backdrop.js?v=400"></script>
+<script src="weather.js?v=400"></script>
+<script src="mist-gpu.js?v=400"></script>
+<script src="meter.js?v=400"></script>
+<script src="world.js?v=400"></script>
+<script src="score.js?v=400"></script>
+<script src="tutorial.js?v=400"></script>
+<script src="crossing.js?v=400"></script>
+<script src="app.js?v=400"></script>
+<script src="cursor.js?v=400"></script>
+<script src="benchmark.js?v=400"></script>
+<script src="wire.js?v=400"></script>
+<script src="cloud.js?v=400"></script>
+<script src="duel.js?v=400"></script></body></html>

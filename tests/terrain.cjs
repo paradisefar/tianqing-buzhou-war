@@ -2,7 +2,7 @@
 // Round-trip the actor projection over passable grid cells. This exercises
 // terrain math without a GPU, including the steeper inspection camera.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const read=name=>fs.readFileSync(__dirname+'/../dist/v3/'+name+'.js','utf8');
+const read=name=>fs.readFileSync(__dirname+'/../dist/v4/'+name+'.js','utf8');
 const source=[read('war'),read('terrain'),'let game,view={x:1400,y:1410,w:1365,h:810,sx:1.26};',
  read('world').split('function worldPos')[0]].join('\n');
 vm.runInNewContext(source+`
