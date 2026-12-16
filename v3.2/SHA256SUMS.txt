@@ -1,0 +1,4 @@
+22ccdf49fcae77bdb68c3a528a563264fb89fccad2ec738946f6bc1a0b602f66  Tianqing-v3.2-solo.zip
+2528ce6bc2d0dc5910f2bdae38ecb000d80a7ec6a2b2c13018f7528b9b8375a0  Tianqing-v3.2-web.zip
+8d9a5e4617ee098a81a2cb24185e82026cbd50c4fe564424e6c666aeeb92f111  Tianqing-v3.2-portable.zip
+bda4d9abecdc981d6aa2791020380f1b19c2526aab920a0ce93c9953b3c2860a  Tianqing-v3.2-models.zip
