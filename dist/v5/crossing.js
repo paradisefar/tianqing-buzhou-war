@@ -30,7 +30,7 @@ const Crossing=(()=>{
   if(!g.crossing||g.over>=0)return;
   const t=g.crossing,owner=g.fords[1].owner;
   if(t.side!==owner){t.side=owner;t.held=0}
-  if(owner!==-1&&++t.held>=225){g.over=owner;t.winner='守住了中渡';return}
+  if(owner!==-1&&++t.held>=225){g.over=owner;t.winner=t.pass?'守住了天门':'守住了中渡';return}
   if(g.frame%5===0){
    const army=g.army(1);
    if(!army.length||!g.army(0).length){g.over=army.length?1:0;t.winner='击退了对岸守军';return}
@@ -59,8 +59,8 @@ const Crossing=(()=>{
   }
  }
  function objective(g){
-  const t=g.crossing;
-  return (t.side===-1?'夺取中渡　坚守 45 秒':(t.side===0?'我方':'敌方')+'守渡　剩 '+Math.ceil((225-t.held)/5)+' 秒')+'　·　'+g.army(0).length+' 对 '+g.army(1).length
+  const t=g.crossing,title=t.pass?'昆仑 · 天门':'中渡';
+  return (t.side===-1?'夺取'+title+'　坚守 45 秒':(t.side===0?'我方':'敌方')+'守渡　剩 '+Math.ceil((225-t.held)/5)+' 秒')+'　·　'+g.army(0).length+' 对 '+g.army(1).length
  }
  return {seed,step,objective}
 })();

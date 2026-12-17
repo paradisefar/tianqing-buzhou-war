@@ -14,4 +14,4 @@ for asset,prefix in [('aerial_grass_rock','moor'),('mossy_rock','stone'),('brown
             subprocess.run(['curl','-fsSL','--retry','2','--max-time','45',item['url'],'-o',str(fn)],check=True)
         if hashlib.md5(fn.read_bytes()).hexdigest()!=item['md5']:
             raise RuntimeError('Invalid texture: '+str(fn))
-        subprocess.run([os.environ.get('BASISU','basisu'),'-file',str(fn),'-mipmap','-max_threads','3','-ktx2',*args.split(),'-output_file','dist/v41/pbr/'+fn.stem+'.ktx2'],check=True)
+        subprocess.run([os.environ.get('BASISU','basisu'),'-file',str(fn),'-mipmap','-max_threads','3','-ktx2',*args.split(),'-output_file','dist/v5/pbr/'+fn.stem+'.ktx2'],check=True)

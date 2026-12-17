@@ -18,10 +18,14 @@ const Meter=(()=>{
    '\n主线程 '+avg(thread).toFixed(1)+' ms   GPU '+(gpu===null?'—':gpu.toFixed(1)+' ms')+
    '\n绘制 '+(stats?.calls||0)+'   面数 '+Math.round((stats?.triangles||0)/1000)+'k   '+(world?.stats?.levels?.reduce((s,n)=>s+n,0)||0)+' 个模型'+
    '\n'+netText+'   比例 '+Math.round((low?.73:scale)*100)+'%  '+(MistGPU.available?'WebGPU · '+MistGPU.sparks+' 粒子':'2D 雾');
+  const q=TQE5.stats();
+  panel.textContent+='\n'+q.renderer+'  '+q.kernel+'  '+q.simulation+'  '+(world?.stats?.shared||0)+' 共享姿态'+
+   '\n逻辑 P95 '+q.p95.toFixed(2)+' ms   峰值 '+q.peak.toFixed(2)+' ms'+
+   '\n方向场复用 '+q.flowHits+'   动画上传 '+Math.round((world?.stats?.uploadBytes||0)/1024)+' KB';
   stamp=now
  }
  function frame(now){
-  begin=performance.now();
+  begin=performance.now();TQE5.budget(now);
   const d=now-last;last=now;
   if(!until){until=now+1800;return}
   if(d<=0||document.hidden||d>2500)return;
@@ -63,7 +67,7 @@ const Meter=(()=>{
  }
  toggle.onclick=show;
  window.addEventListener('keydown',e=>{
-  if(e.code==='F3'&&playing&&!e.repeat){e.preventDefault();show()}
+  if((e.code==='F3'||e.code==='F8'&&!document.fullscreenElement&&!lockedCursor())&&playing&&!e.repeat){e.preventDefault();show()}
  });
  function quality(){
   mode=(mode+1)%3;low=mode===1;reset();$('quality4').textContent=['自动','低','高'][mode];render()

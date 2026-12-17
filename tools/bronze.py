@@ -50,7 +50,7 @@ mat.node_tree.nodes.active=node
 receiver.data.materials.append(mat)
 die.select_set(True)
 bpy.ops.object.bake(type='NORMAL',normal_space='TANGENT',use_selected_to_active=True,cage_extrusion=.24,max_ray_distance=.45,margin=0)
-im.filepath_raw=os.path.abspath('dist/v41/pbr/twin.png')
+im.filepath_raw=os.path.abspath('dist/v5/pbr/twin.png')
 im.file_format='PNG'
 im.save()
 im.pack()
@@ -58,5 +58,5 @@ print('BAKED',len(data.polygons)*2,im.filepath_raw)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('build/bronze.blend'),compress=True)
 
 im.scale(256,256)
-im.filepath_raw=os.path.abspath('dist/v41/pbr/die.png')
+im.filepath_raw=os.path.abspath('dist/v5/pbr/die.png')
 im.save()

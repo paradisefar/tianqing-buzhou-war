@@ -1,5 +1,5 @@
 // Build a deterministic replay by issuing a fixed set of orders on the new rule set.
-const {War}=require('../dist/v41/war.js'),fs=require('node:fs');
+const {War}=require('../dist/v5/war.js'),fs=require('node:fs');
 const opt=[2,1,42,1,1,0,0],log=[];
 const g=new War(2,1,()=>{},42,1,1,0,false);
 const plan=[0,1,2,6,0,2,13,3,2,1,7,13,3,8,18,2,1,6,1,2,8,2,18];
@@ -25,4 +25,4 @@ for(;g.frame<12000&&g.over<0;g.tick(2)){
 }
 if(g.over<0)throw Error('demo unresolved');
 console.log({winner:g.over,frames:g.frame,orders:log.length});
-fs.writeFileSync('dist/v41/example.js',"'use strict';\nconst sampleTape="+JSON.stringify({opt,log,frames:g.frame,winner:g.over,version:41})+';\n');
+fs.writeFileSync('dist/v5/example.js',"'use strict';\nconst sampleTape="+JSON.stringify({opt,log,frames:g.frame,winner:g.over,version:41})+';\n');

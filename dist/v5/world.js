@@ -75,7 +75,7 @@ function createWorld(){
  for(let a of game.fx)if(a.type===3&&Motion.fx(a)<1&&(wide||game.visible(me,a)))legion.add({...a,id:1,structure:buildType(a.k)},Motion.fx(a));
  legion.finish();
  renderer.info.reset();Meter.startGPU(renderer.getContext());
- layer.draw(scene,v,changed,legion.stat.levels.reduce((a,b)=>a+b,0));
+ layer.draw(scene,v,changed,legion.stat.levels.reduce((a,b)=>a+b,0),legion);
  Meter.finishGPU();
  c.setTransform(canvas.width/v.w,0,0,canvas.height/v.h,0,0);
  c.clearRect(0,0,v.w,v.h)

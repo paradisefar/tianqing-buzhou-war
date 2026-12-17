@@ -1,7 +1,7 @@
 'use strict';
 // Run from the repository root with node tests/tactics.cjs.
 const assert = require('node:assert/strict');
-const {War, arts, paths, pathInfo, study, recruits, names, codeOf, opener, openingPaths, openings} = require('../dist/v41/war');
+const {War, arts, paths, pathInfo, study, recruits, names, codeOf, opener, openingPaths, openings} = require('../dist/v5/war');
 const {Duel} = require('../start.cjs');
 let checks=0;
 function test(name,fn){fn();checks++;console.log('OK',name)}

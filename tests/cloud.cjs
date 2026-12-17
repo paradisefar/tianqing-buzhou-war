@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const WS=require('../server/node_modules/ws');
-const legacy=process.env.LEGACY==='1',Stream=require(legacy?'../dist/v3/wire.js':'../dist/v41/wire.js');
+const legacy=process.env.LEGACY==='1',Stream=require(legacy?'../dist/v3/wire.js':'../dist/v5/wire.js');
 const crypto=require('node:crypto');
 let child,endpoint=process.env.TQ_WSS;
 const origin='https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com';

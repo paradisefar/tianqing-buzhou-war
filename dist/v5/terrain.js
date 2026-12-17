@@ -626,6 +626,26 @@ const Terrain=(()=>{
    tree(x+d*9,y+d*36,99);
    tree(x+d*4,y-d*32,91);
   }
+  if(map===1&&typeof Observatory5!=='undefined'){
+   // Authored in Blender, all materials packed into one two-instance batch.
+   const src=Uint8Array.from(atob(Observatory5.data),c=>c.charCodeAt(0)),n=Observatory5.vertices;
+   const values=new Int16Array(src.buffer,0,n*4),idx=new Uint16Array(src.buffer,n*8);
+   const colors=[0x334345,0xe1a95b,0x24625e,0x97f6d2,0x882c23].map(v=>new T.Color(v));
+   const pos=new Float32Array(n*3),rgb=new Float32Array(n*3);
+   for(let j=0;j<n;j++){
+    for(let a=0;a<3;a++)pos[j*3+a]=values[j*4+a]*.01;
+    colors[values[j*4+3]].toArray(rgb,j*3)
+   }
+   const geo=new T.BufferGeometry();
+   geo.setIndex(new T.BufferAttribute(idx,1));geo.setAttribute('position',new T.BufferAttribute(pos,3));
+   geo.setAttribute('color',new T.BufferAttribute(rgb,3));geo.computeVertexNormals();
+   const batch=new T.InstancedMesh(geo,new T.MeshStandardMaterial({vertexColors:true,metalness:.34,roughness:.41,flatShading:true}),2);
+   for(let i=0;i<2;i++){
+    const x=i?2570:1750,y=i?1660:1040;
+    batch.setMatrixAt(i,new T.Matrix4().makeRotationY(i?-.38:.38).setPosition(x,heightAt(x,y)+47,y))
+   }
+   batch.castShadow=batch.receiveShadow=true;batch.name='昆仑 · 浑天仪';scene.add(batch)
+  }
   // The passes on Kunlun and Fusang stand on an older, half-buried road.
   if(map)for(let b of g.fords){
    for(let d of [-1,1]){

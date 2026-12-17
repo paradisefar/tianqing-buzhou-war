@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
   p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(-220))});
   const shot=name=>p.screenshot({path:'evidence/'+name+'.jpg',quality:90,animations:'disabled'});
-  await p.goto(process.argv[2]||'http://127.0.0.1:18541/v41/');
+  await p.goto(process.argv[2]||'http://127.0.0.1:18550/v5/');
   await p.click('#trial');
   const result=await p.evaluate(()=>{
    dialog='hold';

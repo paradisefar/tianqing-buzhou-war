@@ -1,16 +1,19 @@
-# 天倾 · 阵变九章 v4.1 Beta 1
+# 天倾 · 昆仑千军 v5.0 Alpha 1
 
-[在线游玩](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v41/) · [兵种、操作、研究资料和实测](docs/v4.1.md) · [原始对局数据](docs/v4.1-tests.json) · [本机游戏和美术包](https://github.com/paradisefar/tianqing-buzhou-war/tree/downloads/v4.1)
+[进入 v5.0](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v5/) · [千人压力测试](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v5/?stress=1000) · [离线游戏和模型包](https://github.com/paradisefar/tianqing-buzhou-war/releases/tag/v5.0.0-alpha.1) · [引擎、画面对照和复测方法](docs/v5.0.md) · [原始数据](docs/v5.0-tests.json)
 
-每族 1 名采集者、8 个战斗兵种。先试「演武场」的迎锋、脱险与合流，再带 100 人争夺中渡。常规对局按 F4 查看克制关系、补兵建议和阵容演进。右键行军，A 后左键进攻，H 驻守，D 使用战技。混编时右键点战技图标可单选同兵种。
+在主菜单点 **千军争渡**，指挥 500 名娲皇氏部众迎战 500 名共工氏守军。持续控制天门 45 秒或全歼对军即可获胜。按 1 到 4 选队，右键行军，A 后左键进攻，H 驻守，D 战技，F 补天。按 F3 查看性能。
 
-![军阵及混编指挥](docs/images/v41/counsel41.jpg)
+![千军争渡实机画面，软件渲染](docs/images/v5/pass5.jpg)
 
-从源码运行 `python3 tools/play4.py`。本分支的客户端位于 `dist/v41/`。联网请双方进入 v4.1，使用首页「联网对战」创建房间并分享邀请。旧版和新版共用原云托管实例，房间、规则及回放分开。
+千军争渡是单机固定战局。首页「联网对战」仍使用常规双人规则，可建房并分享邀请。经济、研究、八张地图、兵种克制、演武场、中渡之战和上局回放均保留。操作与配兵可查 [v4.1 玩法说明](docs/v4.1.md)。
 
-## 历史版本
+**性能验收尚未达到千人稳定 60 FPS。** 千人模拟的单步中位耗时从 19.76 ms 降至 4.76 ms。云端工作机仅有软件光栅化，1280 × 553 战场的动态千人测试从 1.7 FPS 到 1.9 FPS。独显表现待测。
 
-- [v4.0 先行版](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v4/) · [独立源码分支](https://github.com/paradisefar/tianqing-buzhou-war/tree/v4.0) · [画面、资产和性能说明](docs/v4.0.md)
-- [v3.3](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v3/) · [主分支与旧版运行说明](https://github.com/paradisefar/tianqing-buzhou-war/tree/main)
+本分支的游戏入口是 `dist/v5/index.html`。在源码根目录运行 `python3 tools/play4.py` 启动本机游戏。离线下载包请解压后运行 `python3 play.py`，Windows 也可双击「启动游戏.cmd」。两种方式都需要 Python 3.8 或更高版本。
 
-云端工作机仅有软件渲染。实机独显 60 FPS 目标仍需硬件验收。
+## 保留版本
+
+- [v4.1](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v41/) · [源码](https://github.com/paradisefar/tianqing-buzhou-war/tree/v4.1)
+- [v4.0](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v4/) · [源码](https://github.com/paradisefar/tianqing-buzhou-war/tree/v4.0)
+- [v3.3](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v3/) · [主分支](https://github.com/paradisefar/tianqing-buzhou-war/tree/main)

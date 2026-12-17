@@ -64,12 +64,23 @@ async function weatherPass(device,format){
   }
   const m=game.map;
   add(game.flood?260:82,0,0,m===5?2:[2,4,6].includes(m)?1:.16,137,Motion.time,[2,4].includes(m)?-.047:-.022);
+  // Short trails on active fields use the same instance buffer as weather.
+  for(const z of game.fields){
+   if(n>=3264)break;
+   if(z.s!==me&&!wide&&(z.private||!game.visible(me,z)))continue;
+   const burst=z.tag==='落石'||z.tag==='画潮'||z.tag==='划昼'||z.tag==='甘霖移庭'||z.tag==='潮痕';
+   if(!burst)continue;
+   const a=project(z,8);
+   if(a.x<0||a.y<0||a.x>v.w||a.y>v.h)continue;
+   const age=Math.min(1,Motion.age(z.from)/.8);
+   if(age<1)add(22,a.x,a.y,age,z.id*271,Math.min(1.9,v.sx*1.25),z.tag==='落石'?1:0);
+  }
   for(const a of game.people){
    if(n>=4096)break;
    if(a.carrier||!a.hit||!wide&&!game.sees(me,a))continue;
    const p=project(a,lift(a)+a.w*.64),k=Motion.age(game.frame-Math.round((.15-a.hit)/DT))/.43;
    if(k>=1||p.x<0||p.x>v.w||p.y<0||p.y>v.h)continue;
-   add(12,p.x,p.y,k,a.id,Math.min(1.4,v.sx),a.s===me?1:0)
+   add(TQE5.load===2&&v.sx<.8?8:12,p.x,p.y,k,a.id,Math.min(1.4,v.sx),a.s===me?1:0)
   }
   device.queue.writeBuffer(gpu,0,data,0,n*8);
   pass.setPipeline(pipeline);pass.setVertexBuffer(0,gpu);pass.draw(4,n);draw.count=n

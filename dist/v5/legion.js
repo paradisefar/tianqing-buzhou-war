@@ -284,10 +284,19 @@ function createLegion(T,scene,material){
   const a=bake(frame),b=bake(frame+1),start=occupied*12;
   for(let j=0;j<a.length;j++)atlas[start+j]=a[j]+(b[j]-a[j])*blend;
  }
- let density=0;
+ let density=0,lastBattle;
  const focusSet=new Set();
  function begin(){
-  density=stat.levels?stat.levels.reduce((a,b)=>a+b,0):0;
+  if(game===lastBattle&&stat.levels)density=stat.levels.reduce((a,b)=>a+b,0);
+  else{
+   // Preflight crowded opening frames before compiling unnecessary near meshes.
+   lastBattle=game;density=0;
+   if(game.people.length>120)for(const a of game.people){
+    if(a.carrier||!wide&&!game.sees(me,a))continue;
+    const p=project(a,lift(a)),m=a.w*view.sx*1.8+36;
+    if(p.x>=-m&&p.x<=view.w+m&&p.y>=-m&&p.y<=view.h+m&&++density>340)break
+   }
+  }
   focusSet.clear();for(let a of chosen)focusSet.add(a);
 
   slots.clear();
@@ -301,14 +310,14 @@ function createLegion(T,scene,material){
   let p=project(a,lift(a)),pixels=a.w*view.sx;
   const margin=pixels*1.8+36;
   if(p.x < -margin||p.x>view.w+margin||p.y< -margin||p.y>view.h+margin)return;
-  const picked=focusSet.has(a);
+  const picked=focusSet.has(a),inspect=picked&&focusSet.size<=32;
   let lod=pixels>=(a.structure?178:116)?0:pixels>=(a.structure?96:64)?1:pixels>=29?2:pixels>=14?3:4;
   // Allocate detail by projected size, preserving selected units. No order-dependent pop on camera pans.
   if(!a.structure){
-   if(!picked&&density>148&&pixels<50)lod=Math.max(3,lod);
-   if(!picked&&density>120&&pixels<102)lod=Math.max(2,lod);
-   if(!picked&&density>340&&pixels<36)lod=4;
-   if(picked&&pixels>=25)lod=Math.min(2,lod);
+   if(!inspect&&density>148&&pixels<50)lod=Math.max(3,lod);
+   if(!inspect&&density>120&&pixels<102)lod=Math.max(2,lod);
+   if(!inspect&&density>340&&pixels<36)lod=4;
+   if(inspect&&pixels>=25)lod=Math.min(2,lod);
   }
   if(low)lod=Math.min(4,lod+1);
   counts[lod]++;
@@ -319,7 +328,7 @@ function createLegion(T,scene,material){
   let sw=wind?.67+.12*Math.sin(t*9):strike<.24?Math.sin(Math.PI*strike/.24):!a.k&&a.wait>0?.36+.3*Math.sin(t*10):0;
   const walk=+!!a.walking,phase=t*(walk?10:ground(a)?2.2:7);
   const charge=wind?1:Math.max(0,1-Motion.age(a.lastD??-90)/.5);
-  const share=lod>=2&&!a.structure&&!charge&&!sw&&!fall&&!picked;
+  const share=lod>=2&&!a.structure&&!charge&&!sw&&!fall&&!inspect;
   const lane=(a.id||1)%(lod>=3?4:9);
   const key=((m.key*5+lod)*2+walk)*16+lane;
   let slot=share?slots.get(key):undefined;
@@ -376,15 +385,18 @@ function createLegion(T,scene,material){
     continue
    }
    calls++;triangles+=obj.count*geometry.index.count/3;
-   obj.instanceMatrix.needsUpdate=true;
-   geometry.attributes.company.needsUpdate=true;
+   // The WebGL fallback can resume after any WebGPU frame. Keep just
+   // the occupied prefix dirty rather than streaming the whole capacity.
+   for(const attr of [obj.instanceMatrix,geometry.attributes.company]){
+    attr.clearUpdateRanges();attr.addUpdateRange(0,obj.count*attr.itemSize);attr.needsUpdate=true
+   }
   }
   if(occupied)palette.value.needsUpdate=true;
   for(let o of [contacts,cargo]){o.visible=!!o.count;if(o.count)o.instanceMatrix.needsUpdate=true}
   if(cargo.count)cargo.instanceColor.needsUpdate=true;
-  stat={calls,triangles,shared:slots.size,bones:occupied,levels:[...counts],uploadBytes:atlas.byteLength};
+  stat={calls,triangles,shared:slots.size,bones:occupied,levels:[...counts],uploadBytes:atlas.byteLength,activeBytes:occupied*48};
  }
- return {begin,add,finish,get stat(){return stat},dispose(){palette.value.dispose();distant.dispose();depth.dispose()}};
+ return {resources:()=>({batches,atlas,occupied}),begin,add,finish,get stat(){return stat},dispose(){palette.value.dispose();distant.dispose();depth.dispose()}};
 }
 
 // The codex shares the battle meshes and shaders. A small studio viewport

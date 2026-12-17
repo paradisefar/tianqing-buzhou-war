@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {War,cell,maps,mirror,matchSeconds,DT}=require('../dist/v41/war.js');
-const Duel=require('../dist/v41/authority.js');
+const {War,cell,maps,mirror,matchSeconds,DT}=require('../dist/v5/war.js');
+const Duel=require('../dist/v5/authority.js');
 let routes=0;
 for(let id=0;id<maps.length;id++){
  const g=new War(0,1,()=>{},3223,id,1);

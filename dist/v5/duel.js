@@ -119,7 +119,7 @@ function lobby(title,text,retry=false){
 }
 
 function storedSeat(value){
- const seatKey=net.transport?'tq41-seat-'+net.transport.code:'seat'+location.hash.slice(1);
+ const seatKey=net.transport?'tq50-seat-'+net.transport.code:'seat'+location.hash.slice(1);
  try{
   if(value===undefined)return sessionStorage.getItem(seatKey);
   if(value)sessionStorage.setItem(seatKey,value);else sessionStorage.removeItem(seatKey)
@@ -274,14 +274,15 @@ function applySnapshot(st){
  if(net.transport?.push)game.netGap=Math.min(45,net.transport.jitter*1.4);
  if(st.rate!==rate)displayRate(st.rate,!fresh);
  const g=game,now=performance.now();
- let old=fresh?new Map():new Map(g.people.map(e=>[e.id,e]));
+ const old=g.viewIndex5||new Map(),byId=g.spareIndex5||new Map();
+ byId.clear();
  g.people=st.people.map(row=>{
    let {id,s,k,f}=row;
    let [max,speed,atk,range,period,cost,sec,pop,r,w]=kinds[f][k];
    let obj=old.get(id)||{id,s,k,f,max,speed,atk,range,period,sight:kinds[f][k][12],trait:traits[f][k],pop:f===1&&k===1?1:pop,r,w};
-   return Object.assign(obj,row)
+   byId.set(id,obj);return Object.assign(obj,row)
   });
- const byId=new Map(g.people.map(e=>[e.id,e]));
+ g.viewIndex5=byId;g.spareIndex5=old;
  for(let [id,e] of old)if(!byId.has(id))e.hp=0;
  for(let p of st.sides)p.hq=byId.get(p.hq.id)||{...p.hq,hp:0,max:kinds[p.f][4][0]};
  let diff=g.blocks.some((b,i)=>!!b.hp!==!!st.blocks[i].hp);
@@ -291,7 +292,7 @@ function applySnapshot(st){
  if(st.over>=0){
   if(dialog!=='over'||fresh){
    refresh();render();ending();$('quit').hidden=true;
-   if(st.tape){$('replay').hidden=false;$('replay').textContent='另页复盘';$('replay').onclick=()=>{localStorage.setItem('tq41-film',JSON.stringify(st.tape));window.open(location.pathname+'?replay=1','_blank','noopener')}}
+   if(st.tape){$('replay').hidden=false;$('replay').textContent='另页复盘';$('replay').onclick=()=>{localStorage.setItem('tq50-film',JSON.stringify(st.tape));window.open(location.pathname+'?replay=1','_blank','noopener')}}
    $('rematch').innerText='返回大厅';$('change').innerText='改用对方种族回大厅';
    const again=swap=>{send('again',{swap});$('rematch').disabled=$('change').disabled=true};
    $('rematch').onclick=()=>again(false);$('change').onclick=()=>again(true)
@@ -311,10 +312,10 @@ function applySnapshot(st){
  net.lastFrame=now
 }
 if(localGame){
- document.title='天倾 · 局域网对战 v4.1 开发版';
+ document.title='天倾 · 局域网对战 v5.0 开发版';
  $('watch').hidden=true;
  $('begin').innerText='加入对战';$('begin').onclick=joinDuel;
- el('.version').innerText='局域网双人对战  /  v4.1 开发版';
+ el('.version').innerText='局域网双人对战  /  v5.0 开发版';
 }
 {
  const originalPause=pause;
@@ -337,7 +338,7 @@ if(localGame){
 // Only a static host publishes the sibling v0.2 directory.
 if(!localGame){
  const classic=$('classic');
- if(!location.pathname.endsWith('/v41/')&&!location.pathname.endsWith('/v41/index.html'))classic.hidden=true;
+ if(!location.pathname.endsWith('/v5/')&&!location.pathname.endsWith('/v5/index.html'))classic.hidden=true;
  else classic.search=location.search;
 }
 if($('online')){

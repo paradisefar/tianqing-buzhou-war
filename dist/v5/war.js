@@ -228,6 +228,44 @@ function landscape(id){
 const offsets=[1,-1,NX,-NX,NX+1,-NX-1,NX-1,1-NX];
 const neighbors=centers.map((p,i)=>offsets.map(d=>i+d).filter(n=>centers[n]&&sq(centers[n],p)<1500));
 const heuristic=(i,j)=>{let a=Math.abs(i%NX-j%NX),b=Math.abs((i/NX|0)-(j/NX|0));return Math.max(a,b)*10+Math.min(a,b)*4};
+// Hierarchical group navigation for the independent pass scenario. Each
+// 8x8 destination sector shares a reverse integration field. An individual
+// A* path takes over for the last approach to the assigned formation slot.
+class Flow5{
+ constructor(g){this.revision=g.version;this.fields=new Map();this.builds=0;this.hits=0}
+ route(g,from,goal,f){
+  const sx=(goal%NX)>>3,sy=Math.floor(goal/NX)>>3,key=(f*20+sy)*20+sx;
+  const ok=g.walkable[f];
+  let next=this.fields.get(key);
+  if(!next){
+   const q=new Uint16Array(L);let first=0,last=0;
+   next=new Int16Array(L).fill(-1);
+   for(let y=sy*8;y<Math.min(NY,sy*8+8);y++)for(let x=sx*8;x<sx*8+8;x++){
+    const i=y*NX+x;if(ok[i]){next[i]=i;q[last++]=i}
+   }
+   while(first<last){
+    const a=q[first++];
+    for(const b of neighbors[a]){
+     if(!ok[b]||next[b]>=0)continue;
+     const d=b-a,k=Math.sign(d)*NX;
+     if(Math.abs(d)!==1&&Math.abs(d)!==NX&&(!ok[a+k]||!ok[b-k]))continue;
+     next[b]=a;q[last++]=b
+    }
+   }
+   if(this.fields.size>=48)this.fields.delete(this.fields.keys().next().value);
+   this.fields.set(key,next);this.builds++
+  }else this.hits++;
+  if(next[from]<0)return null;
+  const path=[];let end=from;
+  while(next[end]!==end){end=next[end];path.push(end)}
+  if(end!==goal){
+   const final=g.router.find(end,goal,ok);
+   if(final.at(-1)!==goal)return null;
+   path.push(...final)
+  }
+  return path
+ }
+}
 class Routes{
  constructor(){
   this.scores=new Float64Array(L);this.parent=new Int32Array(L);this.visit=new Int32Array(L);this.end=new Int32Array(L);this.epoch=0;
@@ -326,7 +364,11 @@ class War{
   if(!route||route.f!==f||route.v!==this.version||route.dest!==goal||this.frame>route.check){
    let key=(f*L+from)*L+goal,path=this.paths.get(key);
    if(!path){
-    path=this.router.find(from,goal,ok);
+    if(this.crossing?.pass&&sq(e,end)>300**2){
+     if(this.flow5?.revision!==this.version)this.flow5=new Flow5(this);
+     path=this.flow5.route(this,from,goal,f)
+    }
+    if(!path)path=this.router.find(from,goal,ok);
     if(this.paths.size>2000)this.paths.clear();this.paths.set(key,path)
    }
    route=e.route={path,f,v:this.version,check:this.frame+140,dest:goal,i:0,next:0}
@@ -347,7 +389,7 @@ class War{
   const [max,speed,atk,range,period,cost,sec,pop,r,w,amber,armor,sight]=kinds[f][k];
   const e={s,k,f,id:++this.id,x,y,max,speed,atk,range,period,pop:k===1&&f===1?1:pop,r,w,armor,sight,hp:building?max*.27:max,work:building?sec:0,cd:0,hit:0,swing:0,face:s?-1:1,im:icon(f,k),structure:buildType(k),q:[],orders:[],goal:null,lock:0,mode:'march',mine:-1,wait:0,carrying:0,cool:0,boost:0,exposed:0,slow:0,seen:[s===0,s===1]};
   e.trait=traits[f][k];e.dir=s?Math.PI:0;e.shield=e.trait==='aegis'?49:0;
-  if(k===1&&f===1){let n=p.hatch||0;e.pair=n>>1;p.hatch=n+1}this.people.push(e);if(k===0)e.mine=this.pickMine(e);if(isArmy(e))p.trained++;return e
+  if(k===1&&f===1){let n=p.hatch||0;e.pair=n>>1;p.hatch=n+1}this.people.push(e);this.live5?.set(e.id,e);if(k===0)e.mine=this.pickMine(e);if(isArmy(e))p.trained++;return e
  }
  own(s,k){return this.people.filter(e=>e.s===s&&e.hp>0&&(k==null||e.k===k))}
  army(s){return this.people.filter(e=>e.s===s&&e.hp>0&&isArmy(e))}
@@ -383,6 +425,7 @@ class War{
    for(let z of this.fields)if(z.s===s&&z.scan)list.push({...coords(z),r:z.r,high:true,detect:z.scan===2});
    for(const a of this.fords)if(a.owner===s)list.push({...coords(a),r:270,detect:true,high:true});
    for(const a of this.rites)if(a.s===s)list.push({...coords(a),r:a.r+32,detect:true,high:true});
+   if(globalThis.TQKernel?.observe?.(this,s,list))continue;
    for(const e of this.people)if(e.s!==s){
     e.seen[s]=this.clear||list.some(a=>{const d=sq(a,e);return d<a.r*a.r&&(d<87**2||e.exposed>0||((!e.wood||a.detect)&&(!e.high||a.high||d<140**2)))});
    }
@@ -538,7 +581,7 @@ class War{
   if(e.atk&&o.enemy)e.lock=o.enemy
  }
  command(s,ids,b,o){
-  const a=this.own(s).filter(e=>ids.includes(e.id)&&!e.structure).sort((a,b)=>a.k-b.k||a.id-b.id);
+  const wanted5=new Set(ids),a=this.own(s).filter(e=>wanted5.has(e.id)&&!e.structure).sort((a,b)=>a.k-b.k||a.id-b.id);
   if(!a.length)return '请先选择部众';
   const cols=Math.ceil(Math.sqrt(a.length)),gap=[41,72,31][o.form]||41;
   const mid=a.reduce((p,e)=>xy(p.x+e.x/a.length,p.y+e.y/a.length),xy(0,0));
@@ -605,6 +648,7 @@ class War{
   }
  }
  separate(){
+  if(globalThis.TQKernel?.solve?.(this))return;
   this.spatial();
   for(let e of this.people){
    if(e.structure||e.hp<=0)continue;
@@ -787,7 +831,7 @@ class War{
     this.fx.push({type:1,x:e.x,y:e.y,tx:e.mirror.x,ty:e.mirror.y,srcW:e.w,dstW:e.w,c:paint[e.f],life:.19,d:.19})
    }
    if(e.eye===a.id&&e.anchor&&viewAngle(a,e,e.anchor)>.785){damage+=25;e.eye=0}
-   let turtle=this.people.find(v=>v.s===a.s&&v!==a&&v.cover>this.frame&&v.pool>0&&v.hp>0&&dist(v,a)<100);
+   let turtle=(this.covers5||this.people).find(v=>v.s===a.s&&v!==a&&v.cover>this.frame&&v.pool>0&&v.hp>0&&dist(v,a)<100);
    if(turtle){let n=Math.min(turtle.pool,damage*.3);turtle.pool-=n;damage-=n;this.damage(turtle,n,e.s)}
    if(!ground(a))for(let z of this.fields)if(z.tag==='夺浪'&&z.s===e.s&&z.end>this.frame&&dist(z,a)<85){damage+=20;heal(e,20);z.tag='潮痕';break}
    if(a.guard)damage*=.78;
@@ -902,6 +946,7 @@ class War{
     if(u)u.hp=Math.min(u.max,u.hp+2.8)
    }
    let t=this.sides[e.s].tech;
+   if(e.f===1&&e.trait!=='ebb'&&e.trait!=='prayer'&&e.trait!=='dawn')continue;
    for(let u of this.people){
     if(u.s!==e.s||e===u||u.structure||u.hp<=0)continue;
     let d=sq(e,u);
@@ -1057,7 +1102,10 @@ class War{
   this.time=++this.frame*DT;let phase=this.time%76,was=this.flood;this.flood=phase>=60;this.until=(this.flood?76:60)-phase;
   if(this.frame%1520===1000)this.note(-1,'40 秒后'+weatherNames[this.map]+'来临','warn');
   if(was!==this.flood)this.note(-1,this.flood?weatherNotes[this.map]:'天象平息','water');
+  const live=this.live5=new Map();
+  for(const e of this.people)live.set(e.id,e);
   stepD(this);
+  this.live5=null;
   if(this.frame%4===1){this.vision();this.auras();for(let m of this.mines)m.n=this.people.filter(e=>e.mine===m.idx).length}
   for(let s=0;s<2;s++){
    let p=this.sides[s];this.income(p);
@@ -1080,6 +1128,7 @@ class War{
    }
   }
   const count=this.people.length;
+  this.covers5=this.people.filter(v=>v.cover>this.frame);
   this.fast=globalThis.TQKernel?.start(this);
   for(let i=0;i<count;i++){
    const j=this.frame%2?i:count-i-1,u=this.people[j];
@@ -1087,13 +1136,13 @@ class War{
    if(count!==this.people.length)this.fast=null;
    if(this.fast)this.fast.move(j,u)
   }
-  this.fast=null;
+  this.fast=null;this.covers5=null;
   this.people=this.people.filter(e=>e.hp>0);this.separate();this.capture();
   this.fx=this.fx.filter(e=>(e.life-=DT)>0);this.rites=this.rites.filter(e=>e.left>0);
   if(this.frame%200===0)this.stats.push(this.sides.map(p=>[p.harvest,p.gems,this.army(p.s).length,p.kills,p.tech.reduce((a,b)=>a+b,0),Math.ceil(p.hq.hp)]));
  }
 }
-if(typeof module!=='undefined')module.exports={War,phase41,ranks41,prey41,reply41,match41,counter41,frontier,weatherNames,PACE,matchSeconds,mapPics,GAME_RATES,DEFAULT_RATE,dist,teams,names,maps,kinds,cell,DT,ground,isArmy,centers,W,H,builds,recruits,landscape,mirror,blurbs,jobs,bank,canAir,traits,skillName};
+if(typeof module!=='undefined')module.exports={War,Flow5,phase41,ranks41,prey41,reply41,match41,counter41,frontier,weatherNames,PACE,matchSeconds,mapPics,GAME_RATES,DEFAULT_RATE,dist,teams,names,maps,kinds,cell,DT,ground,isArmy,centers,W,H,builds,recruits,landscape,mirror,blurbs,jobs,bank,canAir,traits,skillName};
 
 const arts={
  "0": {
@@ -1716,7 +1765,7 @@ function study(g,s,id,preview=false){
  if(preview)return {...q,err};
  if(err)return err;if(labs[0].q.length>=6)return '队列已满';err=g.pay(s,q);if(!err)labs[0].q.push(q);return err
 }
-const codeOf=e=>100*e.f+e.k,unitBy=(g,id)=>g.people.find(x=>x.id===id&&x.hp>0),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),
+const codeOf=e=>100*e.f+e.k,unitBy=(g,id)=>{if(!id)return;const e=g.live5?g.live5.get(id):g.people.find(x=>x.id===id);return e?.hp>0?e:undefined},angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),
  polar=(a,d,r)=>xy(clamp(a.x+r*Math.cos(d),1,W-1),clamp(a.y+r*Math.sin(d),1,H-1)),
  front=(a,b,cos,d=a.dir)=>Math.cos(angle(a,b)-d)>=cos,
  viewAngle=(a,b,c)=>Math.acos(Math.cos(angle(a,b)-angle(a,c))),
@@ -1943,6 +1992,7 @@ function contains(z,u){return z.b?segment(u,z,z.b)<=z.r:sq(u,z)<=z.r*z.r}
 function onTide(g,s,u){return g.fields.some(z=>z.s===s&&z.tag==='潮痕'&&contains(z,u))||!g.map&&g.flood&&Math.abs(u.x-bank(u.y))<84}
 function stepD(g){
  let t=g.frame;
+ const sources5=t%4===1?g.people.filter(a=>a.structure):null;
  for(let e of g.people){
  let k=codeOf(e),p=g.sides[e.s],has=id=>p.tree.includes(id);
  if(e.hp<=0)continue;
@@ -1978,7 +2028,7 @@ function stepD(g){
  if(e.wardEnd<t)e.ward=0;
  if(t%4===1&&ground(e)){
  if(e.f===1)e.wet=onTide(g,e.s,e);
- if(!e.f&&!(e.noMark>t)&&g.people.some(b=>b.structure&&b.s===e.s&&(b.powered||b.pulse>t)&&(dist(b,e)<75||b.link&&segment(e,b,unitBy(g,b.link)||b)<(has('W1')?54:42))))e.mark=t+(has('W1')?120:80)
+ if(!e.f&&!(e.noMark>t)&&sources5.some(b=>b.structure&&b.s===e.s&&(b.powered||b.pulse>t)&&(dist(b,e)<75||b.link&&segment(e,b,unitBy(g,b.link)||b)<(has('W1')?54:42))))e.mark=t+(has('W1')?120:80)
  }
  }
  for(let z of g.fields){

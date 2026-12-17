@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
   const p=await b.newPage({viewport:{width:1366,height:820}}),errors=[];
   fs.mkdirSync('evidence',{recursive:true});p.setDefaultTimeout(35000);
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
-  await p.goto(process.argv[2]||'http://127.0.0.1:18541/v41/');
+  await p.goto(process.argv[2]||'http://127.0.0.1:18550/v5/');
   await p.evaluate(()=>{faction=0;opponent=1;startGame();game.lab=true;game.clear=false;view.z=1.15;render();rate=0});
   await p.keyboard.press('F4');await p.click('[data-row41="2"]');
   console.log('read',await p.innerText('#read41'));

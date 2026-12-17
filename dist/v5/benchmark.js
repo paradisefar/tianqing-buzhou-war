@@ -24,6 +24,7 @@ else (()=>{
  if(!counts.includes(n)||location.hash)return;
  let stopped=false;
  function run(){
+  if(params.get('full')==='1')Object.assign($('world').style,{position:'fixed',inset:'0',width:'100vw',height:'100vh'});
   mapID=1;faction=0;opponent=1;startGame();dialog='bench';
   game=new War(0,1,()=>{},3232,1,1,0,false);populate(game,n);pick([]);
   view.z=Math.min(1.04,19/Math.sqrt(n),view.w/(Math.ceil(Math.sqrt(n*1.55))*34),view.h/(Math.ceil(Math.sqrt(n/1.55))*29));center(2160,1350);wide=false;
@@ -45,12 +46,14 @@ else (()=>{
    if(elapsed>=3000&&dt>0){
     history.push(dt);
     visible.push(world.stats?.levels.reduce((a,b)=>a+b,0)||0);
-    triangles.push(world.renderer?.info.render.triangles||0);calls.push(world.renderer?.info.render.calls||0)
+    // Battalion5 accounts for indirect draws in renderer.info once.
+    triangles.push(world.renderer?.info.render.triangles||0);
+    calls.push(world.renderer?.info.render.calls||0)
    }
    elapsed+=dt;acc+=Math.min(200,dt);
    if(first&&elapsed>=3000){first=false;Meter.reset()}
    Motion.step(dt/1000);Meter.frame(now);
-   while(acc>=200){acc-=200;const t=performance.now();game.tick(0);if(!first)steps.push(performance.now()-t)}
+   while(acc>=200){acc-=200;const t=performance.now();game.tick(0);if(!first){const ms=performance.now()-t;steps.push(ms);TQE5.sample(ms)}}
    render();Meter.end();
    if(now>=clockAt){
     refresh();
@@ -59,9 +62,9 @@ else (()=>{
    }
    if(elapsed<18000||history.length<3){requestAnimationFrame(frame);return}
    stopped=true;bar.remove();$('play').inert=false;
-   const values=history.sort((a,b)=>a-b),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
-   const sorted=steps.sort((a,b)=>a-b);
-   const result={version:'4.1-beta',units:n,visible:Math.round(mean(visible)),drawCalls:Math.round(mean(calls)),triangles:Math.round(mean(triangles)),
+   const values=history.slice().sort((a,b)=>a-b),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+   const sorted=steps.slice().sort((a,b)=>a-b);
+   const result={version:'5.0-alpha.1',engine:TQE5.stats(),route:location.pathname,simSamples:steps.length,elapsedMs:Math.round(values.reduce((x,y)=>x+y,0)),p95:+values[Math.ceil(.95*values.length)-1].toFixed(2),units:n,visible:Math.round(mean(visible)),drawCalls:Math.round(mean(calls)),triangles:Math.round(mean(triangles)),
     msSimulationP95:+(sorted[Math.ceil(sorted.length*.95)-1]||0).toFixed(2),
     webgpu:MistGPU.available,pbr:Patina.status,quality:low?'low':'high',frames:values.length,fps:+(1000/mean(values)).toFixed(1),p99:+values[Math.ceil(.99*values.length)-1].toFixed(2),
     low:+(1000/mean(values.slice(-Math.ceil(.01*values.length)))).toFixed(1)};
@@ -69,7 +72,11 @@ else (()=>{
    const gl=world.renderer?.domElement;
    const res=gl?gl.width+' × '+gl.height:'兼容 2D';
    result.resolution=res;
-   result.stable60=result.frames<100?null:result.p99<=1000/60;
+   result.stable60=result.frames<100?null:values[Math.ceil(.99*values.length)-1]<=1000/60&&mean(values)<=1000/60;
+   result.intervalsMS=history.map(v=>+v.toFixed(2));
+   result.simulationMS=steps.map(v=>+v.toFixed(3));
+   result.hardware=world.renderer?.getContext().getParameter(world.renderer.getContext().RENDERER);
+   result.profile={width:view.w,height:view.h,qualityScale:Meter.scale,wasm:!!globalThis.TQKernel?.solve};
    showDialog('bench','昆仑隘 · '+n+'人','<p class="lore">'+(low?'低画质':'高画质')+'　·　战场 '+res+'　·　'+result.frames+' 帧</p>'+
     '<div class="benchResult"><div><strong>'+result.fps+'</strong>平均 FPS</div><div><strong>'+(values.length<100?'—':result.low)+'</strong>1% Low</div><div><strong>'+result.p99+'</strong>P99 毫秒</div></div>'+
     '<p class="lore">'+(values.length<100?'样本不足 100 帧，暂不显示 1% Low。':result.stable60?'99% 的帧间隔不超过 16.7 毫秒。':'长帧超过 16.7 毫秒，建议使用自动画质。')+'</p>'+
@@ -77,7 +84,7 @@ else (()=>{
     '<button id="savePerf" class="ghost">保存测试数据</button><button id="retryLoad" class="red">再测一组</button><button id="benchBack" class="ghost">返回主菜单</button>',true);
    $('savePerf').onclick=()=>{
     const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
-    a.href=url;a.download='Tianqing-v41-'+n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+    a.href=url;a.download='Tianqing-v5-'+n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
    };
    $('retryLoad').onclick=choose;$('benchBack').onclick=$('closePanel').onclick=()=>location.replace(homeURL())
   }

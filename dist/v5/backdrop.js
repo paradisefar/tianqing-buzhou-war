@@ -3,7 +3,7 @@
 // as well as colour so moving actors still disappear behind cliffs and rooftops.
 function backdrop(T,renderer,cam){
  let target,stamp='',age=0,prevGame,quad,frames=0,settled=0,shadowFrame=0,priorCount=-1;
- const caps=renderer.capabilities;
+ const caps=renderer.capabilities,gpu=Battalion5(T,renderer,cam);let exported=false;
  function allocate(w,h){
   if(!target){
    const depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);
@@ -33,7 +33,7 @@ function backdrop(T,renderer,cam){
    if(o.isMesh&&o!==water&&!o.material.transparent)o.layers.set(1)
   });
  }
- function draw(scene,v,changed,visible){
+ function draw(scene,v,changed,visible,units){
   const w=renderer.domElement.width,h=renderer.domElement.height;
   const key=[v.x,v.y,v.sx,orbit,tilt,w,h,low,Patina.revision].join('/');
   const invalidate=prevGame!==game||stamp!==key||changed;
@@ -42,6 +42,7 @@ function backdrop(T,renderer,cam){
   const cache=caps.isWebGL2&&w*h<=3000000&&visible>=48&&!savedLens&&++settled>=2;
   renderer.shadowMap.autoUpdate=false;
   if(!cache){
+   gpu.hide();exported=false;
    if(visible<48||savedLens)settled=0;
    const restore=!!quad?.visible;
    if(quad)quad.visible=false;
@@ -53,7 +54,9 @@ function backdrop(T,renderer,cam){
    priorCount=visible;
    renderer.render(scene,cam);return
   }
-  if(settled===2||frames>=10&&game.time-age>=.2||game.time<age){
+  const native=gpu.eligible(units);
+  if(settled===2||frames>=(10+TQE5.load*3)&&!native&&game.time-age>=.2||game.time<age){
+   exported=false;
    allocate(w,h);
    if(quad.parent!==scene)scene.add(quad);
    cam.layers.set(1);renderer.setRenderTarget(target);
@@ -62,6 +65,7 @@ function backdrop(T,renderer,cam){
    renderer.setRenderTarget(null);
    frames=0;age=game.time
   }
+  if(native){if(!exported){gpu.take(target);exported=true}gpu.draw(units)}else gpu.hide();
   ++frames;quad.visible=true;cam.layers.set(0);
   renderer.render(scene,cam)
  }

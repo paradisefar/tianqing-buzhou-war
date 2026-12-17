@@ -1,11 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {War,cell,dist,teams}=require('../dist/v41/war.js');
+const {War,cell,dist,teams}=require('../dist/v5/war.js');
 const {Duel,server}=require('../start.cjs');
 const wait=(g,n,cpu=0)=>{for(let i=0;i<n*20;i++)g.tick(cpu)};
 const pt=(x,y)=>({x,y});
 const test=(label,fn)=>{fn();console.log('OK',label)};
-const {recruits,kinds,names,traits,builds,W,H,ground,isArmy}=require('../dist/v41/war.js');
+const {recruits,kinds,names,traits,builds,W,H,ground,isArmy}=require('../dist/v5/war.js');
 const nearby=(g,x,y,s=0)=>pt(g.sides[s].hq.x+x,g.sides[s].hq.y+y);
 test('All 18 building variants use double health during construction, after completion and under damage',()=>{
  const old=new Map([[4,2280],[5,500],[9,620],[10,530],[11,600],[12,610]]);
@@ -79,7 +79,7 @@ test('LAN room starts all 27 faction/map pairings × both vision modes × both w
  }
 });
 test('Shared clock, six LAN rates, pauses, authority, invalid values and rematch default',()=>{
- const {GAME_RATES,DEFAULT_RATE}=require('../dist/v41/war');
+ const {GAME_RATES,DEFAULT_RATE}=require('../dist/v5/war');
  assert.deepEqual(GAME_RATES,[.25,.5,.75,1,1.5,2]);assert.equal(DEFAULT_RATE,1);
  let d=new Duel(),a=d.join(d.code),b=d.join(d.code),now=Date.now();
  startReady(d);
@@ -163,7 +163,7 @@ test('Manual focus, queued actions and loss of vision',()=>{
  let g=new War(2,1,()=>{},4,2,1),a=g.army(0).find(e=>e.k===2);
  let e=g.add(1,1,a.x+112,a.y),other=g.add(1,1,a.x+55,a.y);
  g.vision();assert(!g.execute(0,{kind:'order',ids:[a.id],mode:'march',enemy:e.id,pos:pt(e.x,e.y)}));
- g.stepUnit(a);assert.equal(e.hp,e.max);assert.equal(g.shots[0].id,e.id);for(let i=0;i<5;i++){g.frame++;require('../dist/v41/war').stepD(g)}assert(e.hp<e.max);assert.equal(other.hp,other.max);
+ g.stepUnit(a);assert.equal(e.hp,e.max);assert.equal(g.shots[0].id,e.id);for(let i=0;i<5;i++){g.frame++;require('../dist/v5/war').stepD(g)}assert(e.hp<e.max);assert.equal(other.hp,other.max);
  e.x=3500;e.y=1875;g.vision();g.stepUnit(a);assert.equal(a.lock,0);assert(a.goal.x<2000)
 });
 test('Army orders, waypoints, skill cooldown, stop, patrol, enemy ownership',()=>{

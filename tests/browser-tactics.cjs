@@ -2,7 +2,7 @@
 'use strict';
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
-const base = new URL(process.argv[2] || 'http://127.0.0.1:18540/v41/');
+const base = new URL(process.argv[2] || 'http://127.0.0.1:18540/v5/');
 assert(['127.0.0.1','localhost'].includes(base.hostname));
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME, args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});

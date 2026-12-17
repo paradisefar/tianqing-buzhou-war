@@ -657,6 +657,22 @@ const Pavilion=(()=>{
      if(mid){
       egg(arm,.38,s*(span+1.76),.07,.98,.42,1.22,3,7,4);
       if(hi){
+       // Enamel cloud scrolls and double-hung tassels on hero pauldrons.
+       if(hero){
+        for(let u=0;u<2;u++){
+         const arc=[];
+         for(let i=0;i<11;i++){
+          const a=i*.58+u*PI,rr=2.15-.154*i;
+          arc.push([-.9+rr*cos(a),s*(span+2.04+.32*sin(a)),.13+rr*sin(a),.22])
+         }
+         sweep(arm,arc,u?15:3,4)
+        }
+        for(let j=0;j<3;j++){
+         const x=-2.32+j*1.46,y=s*(span+1.54);
+         gem(arm,x,y,-2.43,.49,7,1.4);
+         sweep(arm,[[x,y,-2.81,.2],[x-.34,y+s*.33,-4.1,.31],[x-.87,y+s*.6,-5.11-j*.37,0]],j===1?3:1,5)
+        }
+       }
        const rx=span+.24,dy=1.73;
        for(let i=0;i<7;i++){
         let a=PI*i/7;

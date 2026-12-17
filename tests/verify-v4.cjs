@@ -1,5 +1,5 @@
 'use strict';
-const {War,arts,branches,codeOf,ground,dist}=require('../dist/v41/war'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {War,arts,branches,codeOf,ground,dist}=require('../dist/v5/war'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 let fail=0,pass=0;
 function test(key,f){try{f();pass++;console.log('OK',key)}catch(e){fail++;console.log('FAIL',key,e.stack)}}
 function fixture(k){

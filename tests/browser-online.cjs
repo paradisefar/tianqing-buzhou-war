@@ -31,7 +31,7 @@ async function run(){
  if(app)await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
  const origin=tencent?new URL(tencent).origin:'http://127.0.0.1:'+app.address().port;
  console.log('Origin:',origin);
- const gameURL=origin+(portable?'/Tianqing-v3.3.html':'/v41/');
+ const gameURL=origin+(portable?'/Tianqing-v3.3.html':'/v5/');
  const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  const errors=[],pages=[];
  try {

@@ -1,7 +1,7 @@
 'use strict';
 const {chromium}=require('playwright');
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
-const dist=path.resolve(process.env.TQ_DIST||'dist/v41');
+const dist=path.resolve(process.env.TQ_DIST||'dist/v5');
 const server=http.createServer((req,res)=>{
  const p=path.resolve(dist,'.'+new URL(req.url,'http://localhost').pathname);
  if(!p.startsWith(dist+'/')||!fs.existsSync(p)||!fs.statSync(p).isFile()){res.writeHead(404);return res.end()}

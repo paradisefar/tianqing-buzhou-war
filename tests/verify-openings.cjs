@@ -1,5 +1,5 @@
-const {War,ground}=require('../dist/v41/war.js');
-const {openings:plans}=require('../dist/v41/war.js');
+const {War,ground}=require('../dist/v5/war.js');
+const {openings:plans}=require('../dist/v5/war.js');
 function run(i,m,s){
  const f=Math.floor(i/5),enemy=(f+1)%3;
  const g=new War(s?enemy:f,1,()=>{},32032,m,s?f:enemy,0,false),p=g.sides[s],h=p.hq,near=g.camps[5*s+1],d=s?-1:1;

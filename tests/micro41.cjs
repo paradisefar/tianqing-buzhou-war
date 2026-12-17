@@ -1,6 +1,6 @@
 'use strict';
-const {field}=require('./composition.cjs'),{War,arts,names,recruits,openings,counter41,dist,match41}=require('../dist/v41/war.js');
-const School=require('../dist/v41/school.js'), assert=require('node:assert/strict');
+const {field}=require('./composition.cjs'),{War,arts,names,recruits,openings,counter41,dist,match41}=require('../dist/v5/war.js');
+const School=require('../dist/v5/school.js'), assert=require('node:assert/strict');
 const issue=(w,o)=>assert.equal(w.execute(0,o),'');
 const order=(w,u,mode,x=u.x,y=u.y)=>issue(w,{kind:'order',ids:[u.id],mode,pos:{x,y}});
 const cast=(w,u,x,y,target)=>issue(w,{kind:'skill',ids:[u.id],pos:{x,y},target});

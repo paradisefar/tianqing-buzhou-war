@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'build/cloudrun');
 fs.mkdirSync(out,{recursive:true});
-for(const f of ['server/Dockerfile','server/main.cjs','server/package.json','server/package-lock.json','dist/v41/war.js','dist/v41/kernel.js','dist/v41/authority.js','dist/v41/wire.js']){
+for(const f of ['server/Dockerfile','server/main.cjs','server/package.json','server/package-lock.json','dist/v5/war.js','dist/v5/kernel.js','dist/v5/authority.js','dist/v5/wire.js']){
  fs.copyFileSync(path.join(root,f),path.join(out,path.basename(f)))
 }
 const ws=path.resolve(root,'server/node_modules/ws');

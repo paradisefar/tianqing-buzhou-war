@@ -5,7 +5,7 @@ const {Worker,isMainThread,parentPort}=require('node:worker_threads');
 // always uses the negotiated protocol, even on reconnect with the same code.
 const protocols=['tq33','tq41'];
 function rules(version){
- const dir=fs.existsSync(__dirname+'/war.js')?(version==='tq33'?'./classic/':'./'):(version==='tq33'?'../dist/v3/':'../dist/v41/');
+ const dir=fs.existsSync(__dirname+'/war.js')?(version==='tq33'?'./classic/':'./'):(version==='tq33'?'../dist/v3/':'../dist/v5/');
  return {Duel:require(dir+'authority.js'),Stream:require(dir+'wire.js')}
 }
 const {WebSocketServer}=require(fs.existsSync(__dirname+'/vendor/ws')?'./vendor/ws':'ws');

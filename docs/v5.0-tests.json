@@ -1,0 +1,1287 @@
+{
+  "release": "5.0.0-alpha.1",
+  "baseline": "82278895cceb5460af1431a5bf959075ce55fcc5",
+  "host": {
+    "os": "Linux x86_64",
+    "browser": "Chromium 156.0.8078.79",
+    "node": "24.22.3",
+    "backend": "SwiftShader software rasterization",
+    "physicalGPU": false
+  },
+  "physicalGPU60FPS": "unverified",
+  "simulation": {
+    "script": "tests/bench5.cjs",
+    "stepsPerSecond": 5,
+    "seed": 3232,
+    "hpMultiplier": 12,
+    "warmupSteps": 20,
+    "fields": [
+      "id",
+      "x",
+      "y",
+      "hp",
+      "focus",
+      "seen",
+      "cd"
+    ],
+    "sampleHashEverySteps": 20,
+    "v41": [
+      {
+        "n": 100,
+        "steps": 180,
+        "loops": 3,
+        "samples": 480,
+        "median": 0.96,
+        "p95": 1.638,
+        "p99": 2.326,
+        "hash": "7638f0e3f50452c25bf055a6fb55816a69815a4470e643684a4f735e01388537"
+      },
+      {
+        "n": 400,
+        "steps": 180,
+        "loops": 3,
+        "samples": 480,
+        "median": 5.559,
+        "p95": 9.295,
+        "p99": 16.11,
+        "hash": "83284b1a54905bb419c424c44d937bdb1edef14933a4575afbe2592446531b42"
+      },
+      {
+        "n": 1000,
+        "steps": 180,
+        "loops": 3,
+        "samples": 480,
+        "median": 19.761,
+        "p95": 36.497,
+        "p99": 46.019,
+        "hash": "ab236190150b5c4a643414873edd44df020023a540cfb5f26e4736ade6d0287b"
+      }
+    ],
+    "v5": [
+      {
+        "n": 100,
+        "steps": 180,
+        "loops": 3,
+        "samples": 480,
+        "median": 0.361,
+        "p95": 0.783,
+        "p99": 1.433,
+        "hash": "7638f0e3f50452c25bf055a6fb55816a69815a4470e643684a4f735e01388537"
+      },
+      {
+        "n": 400,
+        "steps": 180,
+        "loops": 3,
+        "samples": 480,
+        "median": 1.655,
+        "p95": 2.789,
+        "p99": 3.716,
+        "hash": "83284b1a54905bb419c424c44d937bdb1edef14933a4575afbe2592446531b42"
+      },
+      {
+        "n": 1000,
+        "steps": 180,
+        "loops": 3,
+        "samples": 480,
+        "median": 4.758,
+        "p95": 9.158,
+        "p99": 10.945,
+        "hash": "ab236190150b5c4a643414873edd44df020023a540cfb5f26e4736ade6d0287b"
+      }
+    ]
+  },
+  "sustainedSimulation": [
+    {
+      "step": 600,
+      "minutes": 2,
+      "units": 1024,
+      "fields": 0,
+      "paths": 16,
+      "events": 0,
+      "heapUsed": 12819992,
+      "external": 3699428,
+      "rss": 134189056
+    },
+    {
+      "step": 1200,
+      "minutes": 4,
+      "units": 1024,
+      "fields": 0,
+      "paths": 16,
+      "events": 0,
+      "heapUsed": 12835960,
+      "external": 3699468,
+      "rss": 132907008
+    },
+    {
+      "step": 1800,
+      "minutes": 6,
+      "units": 1024,
+      "fields": 0,
+      "paths": 16,
+      "events": 0,
+      "heapUsed": 12822136,
+      "external": 3699468,
+      "rss": 199700480
+    },
+    {
+      "step": 2400,
+      "minutes": 8,
+      "units": 1024,
+      "fields": 0,
+      "paths": 16,
+      "events": 0,
+      "heapUsed": 12818352,
+      "external": 3699468,
+      "rss": 200224768
+    },
+    {
+      "step": 3000,
+      "minutes": 10,
+      "units": 1024,
+      "fields": 0,
+      "paths": 16,
+      "events": 0,
+      "heapUsed": 12858200,
+      "external": 3699468,
+      "rss": 200224768
+    },
+    {
+      "step": 3600,
+      "minutes": 12,
+      "units": 1024,
+      "fields": 0,
+      "paths": 16,
+      "events": 0,
+      "heapUsed": 12787808,
+      "external": 3699468,
+      "rss": 201535488
+    },
+    {
+      "step": 4200,
+      "minutes": 14,
+      "units": 1024,
+      "fields": 0,
+      "paths": 32,
+      "events": 0,
+      "heapUsed": 12858640,
+      "external": 3699468,
+      "rss": 201822208
+    },
+    {
+      "step": 4800,
+      "minutes": 16,
+      "units": 1024,
+      "fields": 0,
+      "paths": 36,
+      "events": 0,
+      "heapUsed": 12846376,
+      "external": 3699468,
+      "rss": 201953280
+    },
+    {
+      "step": 5400,
+      "minutes": 18,
+      "units": 1024,
+      "fields": 0,
+      "paths": 43,
+      "events": 0,
+      "heapUsed": 12896120,
+      "external": 3699468,
+      "rss": 202346496
+    },
+    {
+      "step": 6000,
+      "minutes": 20,
+      "units": 1024,
+      "fields": 0,
+      "paths": 48,
+      "events": 0,
+      "heapUsed": 12928704,
+      "external": 3699468,
+      "rss": 202346496
+    },
+    {
+      "step": 6600,
+      "minutes": 22,
+      "units": 1024,
+      "fields": 0,
+      "paths": 48,
+      "events": 0,
+      "heapUsed": 12927464,
+      "external": 3699468,
+      "rss": 202608640
+    },
+    {
+      "step": 7200,
+      "minutes": 24,
+      "units": 1024,
+      "fields": 0,
+      "paths": 48,
+      "events": 0,
+      "heapUsed": 12949856,
+      "external": 3699468,
+      "rss": 202608640
+    },
+    {
+      "step": 7800,
+      "minutes": 26,
+      "units": 1024,
+      "fields": 0,
+      "paths": 48,
+      "events": 0,
+      "heapUsed": 12908264,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 8400,
+      "minutes": 28,
+      "units": 1024,
+      "fields": 0,
+      "paths": 48,
+      "events": 0,
+      "heapUsed": 12977936,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 9000,
+      "minutes": 30,
+      "units": 1024,
+      "fields": 0,
+      "paths": 48,
+      "events": 0,
+      "heapUsed": 12925400,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 9600,
+      "minutes": 32,
+      "units": 1024,
+      "fields": 0,
+      "paths": 48,
+      "events": 0,
+      "heapUsed": 12960856,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 10200,
+      "minutes": 34,
+      "units": 1024,
+      "fields": 0,
+      "paths": 48,
+      "events": 0,
+      "heapUsed": 12913440,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 10800,
+      "minutes": 36,
+      "units": 1024,
+      "fields": 0,
+      "paths": 48,
+      "events": 0,
+      "heapUsed": 12916488,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 11400,
+      "minutes": 38,
+      "units": 1024,
+      "fields": 0,
+      "paths": 49,
+      "events": 0,
+      "heapUsed": 12921056,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 12000,
+      "minutes": 40,
+      "units": 1024,
+      "fields": 0,
+      "paths": 49,
+      "events": 0,
+      "heapUsed": 12918992,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 12600,
+      "minutes": 42,
+      "units": 1024,
+      "fields": 0,
+      "paths": 52,
+      "events": 0,
+      "heapUsed": 12891160,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 13200,
+      "minutes": 44,
+      "units": 1024,
+      "fields": 0,
+      "paths": 69,
+      "events": 0,
+      "heapUsed": 12922312,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 13800,
+      "minutes": 46,
+      "units": 1024,
+      "fields": 0,
+      "paths": 93,
+      "events": 0,
+      "heapUsed": 12998384,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 14400,
+      "minutes": 48,
+      "units": 1024,
+      "fields": 0,
+      "paths": 117,
+      "events": 0,
+      "heapUsed": 12941968,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 15000,
+      "minutes": 50,
+      "units": 1024,
+      "fields": 0,
+      "paths": 125,
+      "events": 0,
+      "heapUsed": 12948128,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 15600,
+      "minutes": 52,
+      "units": 1024,
+      "fields": 0,
+      "paths": 133,
+      "events": 0,
+      "heapUsed": 12966880,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 16200,
+      "minutes": 54,
+      "units": 1024,
+      "fields": 0,
+      "paths": 142,
+      "events": 0,
+      "heapUsed": 12967064,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 16800,
+      "minutes": 56,
+      "units": 1024,
+      "fields": 0,
+      "paths": 146,
+      "events": 0,
+      "heapUsed": 12972120,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 17400,
+      "minutes": 58,
+      "units": 1024,
+      "fields": 0,
+      "paths": 155,
+      "events": 0,
+      "heapUsed": 12973232,
+      "external": 3699468,
+      "rss": 202866688
+    },
+    {
+      "step": 18000,
+      "minutes": 60,
+      "units": 1024,
+      "fields": 0,
+      "paths": 157,
+      "events": 0,
+      "heapUsed": 13021416,
+      "external": 3699468,
+      "rss": 203128832
+    },
+    {
+      "elapsedMS": 138944.284808,
+      "steps": 18000,
+      "simSeconds": 3600,
+      "postGC": true
+    }
+  ],
+  "pixelComparison": {
+    "initial72": {
+      "mae": 0.0,
+      "changedPixels": 0,
+      "pixels": 709120
+    },
+    "final72": {
+      "mae": 5.73091,
+      "changedPixels": 115169,
+      "pixels": 709120
+    },
+    "initial1000": {
+      "mae": 0.0,
+      "changedPixels": 0,
+      "pixels": 709120
+    },
+    "final1000": {
+      "mae": 3.17129,
+      "changedPixels": 83904,
+      "pixels": 709120
+    },
+    "webgpu1000": {
+      "mae": 3.69705,
+      "changedPixels": 125435,
+      "pixels": 709120
+    }
+  },
+  "staticSlice": {
+    "baseline": [
+      {
+        "n": 72,
+        "zoom": 2.9,
+        "sx": 2.632624113475177,
+        "ms": [
+          15.800000004470348,
+          6.0999999940395355,
+          10.899999998509884,
+          8.899999998509884,
+          14.300000004470348,
+          16,
+          12.199999995529652,
+          14.199999995529652,
+          18.30000000447035,
+          5.799999997019768,
+          3.899999998509884
+        ],
+        "frames": [
+          2016.7000000000007,
+          1933.2000000000007,
+          1983.199999999997,
+          1849.9000000000015,
+          1983.2999999999993,
+          2083.2000000000007,
+          1983.2999999999993,
+          2083.2000000000007,
+          2016.5999999999985,
+          1966.5999999999985
+        ],
+        "draws": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "triangles": [
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842
+        ],
+        "stats": {
+          "calls": 6,
+          "triangles": 1034696,
+          "shared": 0,
+          "bones": 2821,
+          "levels": [
+            57,
+            15,
+            0,
+            0,
+            0
+          ],
+          "uploadBytes": 196608
+        },
+        "pbr": {
+          "loaded": 9,
+          "failed": 0
+        },
+        "mode": "v4.1",
+        "fps": 0.502532765136287,
+        "median": 12.199999995529652
+      },
+      {
+        "n": 1000,
+        "zoom": 0.64,
+        "sx": 0.5809929078014184,
+        "ms": [
+          2.3000000044703484,
+          2.2999999970197678,
+          2.2999999970197678,
+          2.6999999955296516,
+          2.2999999970197678,
+          2.1999999955296516,
+          2.100000001490116,
+          2.5,
+          2.6999999955296516,
+          2.899999998509884,
+          2.8000000044703484
+        ],
+        "frames": [
+          216.79999999999563,
+          199.90000000000146,
+          216.59999999999854,
+          233.40000000000146,
+          216.59999999999854,
+          250,
+          233.3000000000029,
+          216.79999999999563,
+          216.60000000000582,
+          250
+        ],
+        "draws": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "triangles": [
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242
+        ],
+        "stats": {
+          "calls": 6,
+          "triangles": 194240,
+          "shared": 24,
+          "bones": 144,
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            1000
+          ],
+          "uploadBytes": 196608
+        },
+        "pbr": {
+          "loaded": 9,
+          "failed": 0
+        },
+        "mode": "v4.1",
+        "fps": 4.444444444444445,
+        "median": 2.3000000044703484
+      }
+    ],
+    "beforeArt": [
+      {
+        "n": 72,
+        "zoom": 2.9,
+        "sx": 2.632624113475177,
+        "ms": [
+          3.2999999970197678,
+          3,
+          7.100000001490116,
+          3.0999999940395355,
+          2.6999999955296516,
+          10.399999998509884,
+          4.299999997019768,
+          6.100000001490116,
+          3.5999999940395355,
+          7.399999998509884,
+          10.700000002980232
+        ],
+        "frames": [
+          1933.2000000000007,
+          1966.7000000000007,
+          1999.7999999999993,
+          1933.2999999999993,
+          2016.6000000000022,
+          2116.5,
+          2066.699999999997,
+          1999.9000000000015,
+          1916.5,
+          2016.5999999999985
+        ],
+        "draws": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "triangles": [
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842,
+          1034842
+        ],
+        "stats": {
+          "calls": 6,
+          "triangles": 1034696,
+          "shared": 0,
+          "bones": 2821,
+          "levels": [
+            57,
+            15,
+            0,
+            0,
+            0
+          ],
+          "uploadBytes": 196608
+        },
+        "pbr": {
+          "loaded": 9,
+          "failed": 0
+        },
+        "mode": "v4.1",
+        "fps": 0.500856464554388,
+        "median": 4.299999997019768
+      },
+      {
+        "n": 1000,
+        "zoom": 0.64,
+        "sx": 0.5809929078014184,
+        "ms": [
+          7.100000001490116,
+          2.600000001490116,
+          8.700000002980232,
+          2.899999998509884,
+          10.599999994039536,
+          8.300000004470348,
+          6.199999995529652,
+          3.5,
+          3.0999999940395355,
+          3.4000000059604645,
+          3.600000001490116
+        ],
+        "frames": [
+          216.59999999999854,
+          200.09999999999854,
+          216.59999999999854,
+          216.70000000000437,
+          216.59999999999854,
+          216.6999999999971,
+          250,
+          200,
+          183.3000000000029,
+          166.59999999999854
+        ],
+        "draws": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "triangles": [
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242
+        ],
+        "stats": {
+          "calls": 6,
+          "triangles": 194240,
+          "shared": 24,
+          "bones": 144,
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            1000
+          ],
+          "uploadBytes": 196608
+        },
+        "pbr": {
+          "loaded": 9,
+          "failed": 0
+        },
+        "mode": "v4.1",
+        "fps": 4.800307219662065,
+        "median": 3.600000001490116
+      }
+    ],
+    "final": [
+      {
+        "n": 72,
+        "zoom": 2.9,
+        "sx": 2.632624113475177,
+        "ms": [
+          18.799999997019768,
+          8.5,
+          12.699999995529652,
+          8.799999997019768,
+          5.399999998509884,
+          10.200000002980232,
+          4.100000001490116,
+          6.899999998509884,
+          4,
+          4.199999995529652,
+          12.899999998509884
+        ],
+        "frames": [
+          1966.6000000000004,
+          2083.2000000000007,
+          2066.6000000000004,
+          1850,
+          2049.899999999998,
+          1899.9000000000015,
+          1900,
+          1966.5999999999985,
+          1966.5,
+          2083.300000000003
+        ],
+        "draws": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "triangles": [
+          1055568,
+          1055568,
+          1055568,
+          1055568,
+          1055568,
+          1055568,
+          1055568,
+          1055568,
+          1055568,
+          1055568,
+          1055568
+        ],
+        "stats": {
+          "calls": 6,
+          "triangles": 1055422,
+          "shared": 0,
+          "bones": 2821,
+          "levels": [
+            57,
+            15,
+            0,
+            0,
+            0
+          ],
+          "uploadBytes": 196608,
+          "activeBytes": 135408
+        },
+        "pbr": {
+          "loaded": 9,
+          "failed": 0
+        },
+        "mode": "WebGL2",
+        "fps": 0.5042203241128242,
+        "median": 8.5
+      },
+      {
+        "n": 1000,
+        "zoom": 0.64,
+        "sx": 0.5809929078014184,
+        "ms": [
+          2.8000000044703484,
+          2.7000000029802322,
+          2.5,
+          6.699999995529652,
+          2.5,
+          2.5,
+          6.200000002980232,
+          2.7000000029802322,
+          2,
+          2.399999998509884,
+          2.3000000044703484
+        ],
+        "frames": [
+          200,
+          200,
+          233.3000000000029,
+          433.29999999999563,
+          33.400000000001455,
+          233.3000000000029,
+          216.6999999999971,
+          233.3000000000029,
+          216.59999999999854,
+          233.40000000000146
+        ],
+        "draws": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "triangles": [
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242
+        ],
+        "stats": {
+          "calls": 6,
+          "triangles": 194240,
+          "shared": 24,
+          "bones": 144,
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            1000
+          ],
+          "uploadBytes": 196608,
+          "activeBytes": 6912
+        },
+        "pbr": {
+          "loaded": 9,
+          "failed": 0
+        },
+        "mode": "WebGL2",
+        "fps": 4.477678771324939,
+        "median": 2.5
+      },
+      {
+        "n": 1000,
+        "zoom": 0.64,
+        "sx": 0.5809929078014184,
+        "ms": [
+          3.2000000029802322,
+          3.7000000029802322,
+          11.399999998509884,
+          3.8000000044703484,
+          2.899999998509884,
+          2.899999998509884,
+          2.5,
+          5.699999995529652,
+          7.799999997019768,
+          2.600000001490116,
+          7.5
+        ],
+        "frames": [
+          233.39999999999964,
+          233.3000000000011,
+          266.6999999999989,
+          233.3000000000011,
+          266.6999999999989,
+          250,
+          349.89999999999964,
+          266.7000000000007,
+          250,
+          266.7000000000007
+        ],
+        "draws": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "triangles": [
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242,
+          196242
+        ],
+        "stats": {
+          "calls": 6,
+          "triangles": 194240,
+          "shared": 24,
+          "bones": 144,
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            1000
+          ],
+          "uploadBytes": 24576,
+          "activeBytes": 6912
+        },
+        "pbr": {
+          "loaded": 9,
+          "failed": 0
+        },
+        "mode": "WebGPU + GL",
+        "fps": 3.8216073680590044,
+        "median": 3.7000000029802322
+      }
+    ]
+  },
+  "browser": {
+    "v41": {
+      "version": "4.1-beta",
+      "units": 1000,
+      "visible": 1000,
+      "drawCalls": 37,
+      "triangles": 316600,
+      "msSimulationP95": 56.9,
+      "webgpu": false,
+      "pbr": {
+        "loaded": 9,
+        "failed": 0
+      },
+      "quality": "high",
+      "frames": 24,
+      "fps": 1.7,
+      "p99": 1849.9,
+      "low": 0.5,
+      "resolution": "1280 × 553",
+      "stable60": null
+    },
+    "v5": {
+      "version": "5.0-alpha.1",
+      "engine": {
+        "renderer": "WebGL2",
+        "kernel": "SIMD",
+        "simulation": "主线程",
+        "ms": 12.399999998509884,
+        "p95": 25.100000381469727,
+        "peak": 35.899999998509884,
+        "flowHits": 0,
+        "pressure": 60,
+        "frameMS": 466.6999999999971
+      },
+      "route": "/v5/",
+      "simSamples": 27,
+      "elapsedMs": 13599,
+      "p95": 583.4,
+      "units": 1000,
+      "visible": 1000,
+      "drawCalls": 25,
+      "triangles": 299234,
+      "msSimulationP95": 27.8,
+      "webgpu": false,
+      "pbr": {
+        "loaded": 9,
+        "failed": 0
+      },
+      "quality": "high",
+      "frames": 26,
+      "fps": 1.9,
+      "p99": 1549.9,
+      "low": 0.6,
+      "resolution": "1280 × 553",
+      "stable60": null,
+      "intervalsMS": [
+        400,
+        349.9,
+        416.7,
+        433.3,
+        466.7,
+        550,
+        433.3,
+        416.6,
+        500,
+        400,
+        466.6,
+        416.7,
+        1549.9,
+        450,
+        516.6,
+        583.3,
+        583.4,
+        433.3,
+        566.6,
+        566.7,
+        550,
+        550,
+        466.6,
+        566.6,
+        500,
+        466.7
+      ],
+      "simulationMS": [
+        15.1,
+        15.9,
+        19.1,
+        5.7,
+        13,
+        25.1,
+        18.2,
+        12.2,
+        8,
+        24.3,
+        35.9,
+        8.4,
+        4.9,
+        5.1,
+        9.9,
+        7.4,
+        9.8,
+        11.6,
+        13.5,
+        6.1,
+        7.9,
+        12.4,
+        17.4,
+        27.8,
+        5.2,
+        16.7,
+        12.4
+      ],
+      "hardware": "WebKit WebGL",
+      "profile": {
+        "width": 1280,
+        "height": 553,
+        "qualityScale": 1,
+        "wasm": true
+      }
+    },
+    "v5Full": {
+      "version": "5.0-alpha.1",
+      "engine": {
+        "renderer": "WebGL2",
+        "kernel": "SIMD",
+        "simulation": "主线程",
+        "ms": 7.799999997019768,
+        "p95": 32.20000076293945,
+        "peak": 32.20000000298023,
+        "flowHits": 0,
+        "pressure": 18,
+        "frameMS": 1549.9000000000015
+      },
+      "route": "/v5/",
+      "simSamples": 7,
+      "elapsedMs": 13233,
+      "p95": 5083.2,
+      "units": 1000,
+      "visible": 1000,
+      "drawCalls": 15,
+      "triangles": 655550,
+      "msSimulationP95": 32.2,
+      "webgpu": false,
+      "pbr": {
+        "loaded": 9,
+        "failed": 0
+      },
+      "quality": "high",
+      "frames": 7,
+      "fps": 0.5,
+      "p99": 5083.2,
+      "low": 0.2,
+      "resolution": "1920 × 1080",
+      "stable60": null,
+      "intervalsMS": [
+        5083.2,
+        1616.5,
+        1666.6,
+        1566.7,
+        16.7,
+        1733.2,
+        1549.9
+      ],
+      "simulationMS": [
+        32.2,
+        17.7,
+        6.4,
+        10.7,
+        5.4,
+        9.1,
+        7.8
+      ],
+      "hardware": "WebKit WebGL",
+      "profile": {
+        "width": 1920,
+        "height": 1080,
+        "qualityScale": 1,
+        "wasm": true
+      }
+    }
+  },
+  "flow": [
+    "PASS map 0 399",
+    "PASS map 1 399",
+    "PASS map 2 399",
+    "PASS map 3 399",
+    "PASS map 4 399",
+    "PASS map 5 399",
+    "PASS map 6 399",
+    "PASS map 7 399",
+    "pass5 outcome 685 1 0 75 1754 12 13261.532025999999",
+    "cast at 16s 0 631 48 50 守住了天门"
+  ],
+  "tests": [
+    "PASS site",
+    "PASS micro41",
+    "PASS composition",
+    "PASS models",
+    "PASS verify-film",
+    "PASS verify-openings",
+    "PASS check",
+    "PASS parity",
+    "PASS verify-lan",
+    "PASS verify-v4",
+    "PASS terrain",
+    "PASS frontier",
+    "PASS tactics",
+    "PASS crossing",
+    "PASS isolation41",
+    "PASS cloud",
+    "PASS wire",
+    "PASS room-smoke",
+    "PASS flow5",
+    "PASS classic"
+  ],
+  "browserTests": [
+    "controls 0",
+    "frame 0",
+    "crossing 0",
+    "army 0",
+    "tactics 0",
+    "render 0",
+    "school 0",
+    "lan 0",
+    "debrief 0",
+    "pass5 0"
+  ],
+  "downloadsCommit": "a71cf00e81e37157904981abf9b6106994268934",
+  "assetHashes": {
+    "Tianqing-v5.0-meshopt.zip": "c05662a750b10b8b4f5888f4f9b397dc1f18648a4adc26c358ae037aa67fd71e",
+    "Tianqing-v5.0-models.zip": "548a38174ca2b97d1e57c9fd63d66da5790c37b66d62e91939f60f4b080c5089",
+    "Tianqing-v5.0-play.zip": "aa314617d4f66d983c03ee72898cf9787314245d6c540c77c0a2e1bd801d3190",
+    "Tianqing-v5.0-studio.zip": "79669df8814bcdce390b81b29de52bf005dca42f48e88bd8655bcf37ff15e08c"
+  },
+  "screens": {
+    "home5-1366.jpg": "8d9a57b6f5349a15f2817da429f2125014725202f3823ddca22e87b8decb5c4f",
+    "pass5.jpg": "3177cc3d52087e0354a7a20f90324bad24343431ad5786c9f41d2da46cf083ff",
+    "v41-1000.png": "a033b8143a4f788dedb6c3df0032b236f623f0fe8cd2439c0519863755d092e8",
+    "v41-72.png": "5e5d882c3dcc535f27ee13e2c3b9f46333aab793aa6ee2b4ca1cd8b4aa723fbc",
+    "v5-1000.png": "0eeae9fccc410297667a29024ba6f0a05bd276ea2258d22b61c6d88b20fec17f",
+    "v5-72.png": "e12e27d1b0bdd1d3de0adbcc07797a50925e5b2bb1e2fb97943b0cd9563e275c",
+    "v5-gpu-1000.png": "6dd48393e289aad9da3b693c773946c5f7b35ec3bf1c2ed8585359fabd77a689"
+  },
+  "initialScreenHashes": {
+    "v41-1000.png": "a033b8143a4f788dedb6c3df0032b236f623f0fe8cd2439c0519863755d092e8",
+    "v41-72.png": "5e5d882c3dcc535f27ee13e2c3b9f46333aab793aa6ee2b4ca1cd8b4aa723fbc",
+    "v5-1000.png": "a033b8143a4f788dedb6c3df0032b236f623f0fe8cd2439c0519863755d092e8",
+    "v5-72.png": "5e5d882c3dcc535f27ee13e2c3b9f46333aab793aa6ee2b4ca1cd8b4aa723fbc"
+  },
+  "workerEndToEnd": "PASS Worker/WASM and serial JS replay 631 158 1 48 50 守住了天门",
+  "liveChecks": {
+    "livePass": [
+      "replay { frames: 44, same: true, commands: 1 }",
+      "PASS pass, worker, guard, pause, replay and F3"
+    ],
+    "liveCloud": [
+      "OK create and copy invitation",
+      "OK WebSocket and room settings",
+      "OK both skill acknowledgements",
+      "OK guest reconnect",
+      "OK surrender, result and replay",
+      "OK rematch lobby, guest leave, host close"
+    ],
+    "oldCloud": [
+      "OK create and copy invitation",
+      "OK WebSocket and room settings",
+      "OK both skill acknowledgements",
+      "OK guest reconnect",
+      "OK surrender, result and replay",
+      "OK rematch lobby, guest leave, host close"
+    ]
+  },
+  "hostingFiles": {
+    "v5": 114,
+    "index.html": 1,
+    "v3": 85,
+    "v0.2": 31,
+    "v41": 108
+  }
+}

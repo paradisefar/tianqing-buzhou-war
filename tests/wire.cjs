@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const Stream=require('../dist/v41/wire.js'),Duel=require('../dist/v41/authority.js');
+const Stream=require('../dist/v5/wire.js'),Duel=require('../dist/v5/authority.js');
 const {populate}=require('./storm.cjs');
 const normalize=row=>JSON.parse(JSON.stringify(row,(k,v)=>v??undefined));
 for(const n of [100,200,400,800]){
