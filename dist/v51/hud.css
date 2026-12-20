@@ -42,7 +42,11 @@
 @media(max-width:560px){#benchBar{font-size:12px;gap:7px}}
 #panel:has(.benchResult) h2{font-size:clamp(17px,4.6vw,25px);letter-spacing:.08em;white-space:nowrap}
 @media(max-width:470px){.benchResult{gap:5px;font-size:11px}.benchResult strong{font-size:17px}}
-#fieldPointer{position:fixed;left:-2px;top:-2px;width:23px;pointer-events:none;z-index:99999;filter:drop-shadow(1px 1px 2px #000)}
+#fieldPointer{position:fixed;left:-2px;top:-2px;width:23px;pointer-events:none;z-index:99999;will-change:transform;contain:layout style;transition:none}
+#fieldPointer svg{display:block}
+#fieldPointer .reticle,#fieldPointer.aiming .arrow{display:none}
+#fieldPointer.aiming{left:-12px;top:-12px;width:24px}
+#fieldPointer.aiming .reticle{display:block}
 #pointerFence{position:absolute;right:13px;top:54px;z-index:6;padding:4px 9px;border:1px solid #b69d687a;color:#efdbb4;background:#091919c7;font-size:12px}
 .virtualHover{outline:1px solid #eaca8f!important;filter:brightness(1.25)}
 @media(max-height:650px){#pointerFence{top:40px;font-size:10px}}

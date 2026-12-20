@@ -1,7 +1,7 @@
 // Single writer for the large offline battle. The main thread only requests
 // fixed steps, so pause, speed, replay and backgrounding retain their semantics.
 'use strict';
-importScripts('kernel.js','war.js','pass.js','crossing.js');
+importScripts('kernel.js','war.js?v=511','pass.js','crossing.js');
 let g,events=[];
 self.onmessage=({data:d})=>{
  if(d.opt){
@@ -11,13 +11,14 @@ self.onmessage=({data:d})=>{
   Pass5.seed(g,1000,true);
   return
  }
- const start=performance.now(),orders=[],frame=g.frame;
+ const start=performance.now(),orders=[],frame=g.orderFrame;
  for(const o of d.orders){
   const error=g.execute(0,o);
   if(!error)orders.push(o);else events.push([error,'warn'])
  }
  for(let i=0;i<d.steps&&g.over<0;i++){g.tick(0);Crossing.step(g)}
- const snap={};
+ if(d.half)g.skillMidpoint();
+ const snap={halfAt:g.halfAt};
  for(const k of ['frame','time','until','flood','over','seal','sides','fords','events','stats','crossing','fx','fields','rites','blocks','mines'])snap[k]=g[k];
  // Column data sent in one transferable buffer. Only active commands need metadata.
  const n=g.people.length,cols=Pass5.cols,bytes=cols.length*n*8;

@@ -5,7 +5,7 @@ const lockedCursor=()=>document.pointerLockElement===canvas;
 const mouseFence=(()=>{
  const pin=document.createElement('button'),tip=document.createElement('div');
  pin.id='pointerFence';pin.hidden=true;tip.hidden=true;tip.id='fieldPointer';tip.setAttribute('aria-hidden','true');
- tip.innerHTML='<svg viewBox="0 0 24 30"><path d="M2 2L20 16 12 17 16 26 12 28 8 19 2 24Z" fill="#ffe6ae" stroke="#121719" stroke-width="2"/><path fill="#397977" d="M5 8 12 14 5 16Z"/></svg>';
+ tip.innerHTML='<svg class="arrow" viewBox="0 0 24 30"><path d="M2 2L20 16 12 17 16 26 12 28 8 19 2 24Z" fill="#ffe6ae" stroke="#121719" stroke-width="2"/><path fill="#397977" d="M5 8 12 14 5 16Z"/></svg><svg class="reticle" viewBox="0 0 24 24"><g fill="none" stroke="#101b19"><circle cx="12" cy="12" r="7" stroke-width="3"/><path stroke-width="4" d="M12 0v8m0 8v8M0 12h8m8 0h8"/></g><g fill="none" stroke="#ffe6ae"><circle cx="12" cy="12" r="7"/><path stroke-width="2" d="M12 0v8m0 8v8M0 12h8m8 0h8"/></g></svg>';
  $('world').append(pin);document.body.append(tip);
  let x=0,y=0,pressed=null,over=null,enabled=true,busy=false,pending=false;
  function full(){
@@ -49,9 +49,21 @@ const mouseFence=(()=>{
   if(e.code==='F8'&&!e.repeat&&playing&&!dialog&&full()){e.preventDefault();toggle()}
   if(e.key==='Escape'&&lockedCursor()){enabled=false;document.exitPointerLock();e.stopImmediatePropagation()}
  },true);
+ let minY=1,motion=null,usesPointer=false;
+ function measure(){
+  if(!lockedCursor())return;
+  minY=canvas.getBoundingClientRect().top+1;
+  place()
+ }
+ new ResizeObserver(measure).observe(canvas);
+ window.addEventListener('resize',measure);
+ function syncAim(){
+  tip.classList.toggle('aiming',!!ability&&(pressed||over||canvas)===canvas)
+ }
+ window.syncFieldPointer=syncAim;
  function place(){
   x=clamp(x,1,innerWidth-2);
-  y=clamp(y,canvas.getBoundingClientRect().top+1,innerHeight-2);
+  y=clamp(y,minY,innerHeight-2);
   tip.style.transform='translate3d('+x+'px,'+y+'px,0)';
  }
  function asPointer(el,name,e){
@@ -62,29 +74,49 @@ const mouseFence=(()=>{
  function hover(el,e){
   if(over===el)return;
   if(over){over.classList.remove('virtualHover');asPointer(over,'pointerleave',e)}
-  over=el;
+  over=el;syncAim();
   if(el){if(el.matches('button'))el.classList.add('virtualHover');asPointer(el,'pointerenter',e)}
  }
+ function target(){
+  const node=document.elementFromPoint(x,y);
+  return node?.closest('button,input,select')||node||canvas
+ }
+ // Movement only adjusts a composited cursor. Coalesce hit testing and hover
+ // dispatch until the next draw, flushing before clicks, drags and wheel input.
+ function flush(){
+  if(!motion||!lockedCursor())return;
+  const e=motion;motion=null;
+  const el=target();
+  hover(el,e);
+  if(pressed===mini){miniMove({clientX:x,clientY:y,button:-1});return}
+  asPointer(pressed||el,'pointermove',e)
+ }
+ window.flushFieldPointer=flush;
  function redirect(e){
   if(!lockedCursor()||!e.isTrusted)return;
-  if(e.cancelable)e.preventDefault();
   e.stopImmediatePropagation();
-  if(e.type==='mousemove'){x+=e.movementX;y+=e.movementY;place()}
-  const node=document.elementFromPoint(x,y);
-  const el=node?.closest('button,input,select')||node||canvas;
-  hover(el,e);
-  if(e.type==='mousemove'){
-   if(pressed===mini){miniMove({clientX:x,clientY:y,button:-1});return}
-   asPointer(pressed||el,'pointermove',e)
-  }else if(e.type==='mousedown'){
+  if(e.type==='pointermove'||e.type==='mousemove'){
+   // Chromium sends both streams under lock. Consume every delta exactly once.
+   if(e.type==='pointermove')usesPointer=true;
+   else if(usesPointer)return;
+   x+=e.movementX;y+=e.movementY;motion=e;place();
+   return
+  }
+  if(e.cancelable)e.preventDefault();
+  if(e.type==='click'||e.type==='contextmenu')return;
+  if(e.type==='pointerdown'||e.type==='pointerup')usesPointer=true;
+  else if(usesPointer&&e.type!=='wheel')return;
+  flush();
+  const el=target();hover(el,e);
+  if(e.type==='pointerdown'||e.type==='mousedown'){
    if(pressed)return;
    if(e.button===2&&el.matches('.castSlot')){el.oncontextmenu?.(e);return}
    pressed=el;asPointer(el,'pointerdown',e)
-  }else if(e.type==='mouseup'){
-   const target=pressed;pressed=null;
-   if(!target)return;
-   asPointer(target,'pointerup',e);
-   if(target===el&&e.button===0&&el.matches('button'))el.click()
+  }else if(e.type==='pointerup'||e.type==='mouseup'){
+   const held=pressed;pressed=null;syncAim();
+   if(!held)return;
+   asPointer(held,'pointerup',e);
+   if(held===el&&e.button===0&&el.matches('button'))el.click()
   }else if(e.type==='wheel'){
    const scrollable=el.closest('#dock,#recruit,#pages');
    if(scrollable)scrollable.scrollLeft+=e.deltaY;
@@ -92,10 +124,10 @@ const mouseFence=(()=>{
   }
  }
  for(const type of ['mousemove','mousedown','mouseup','wheel','click','contextmenu','pointerdown','pointermove','pointerup'])
-  window.addEventListener(type,redirect,{capture:true,passive:false});
+  window.addEventListener(type,redirect,{capture:true,passive:type.endsWith('move')});
  document.addEventListener('pointerlockchange',()=>{
-  busy=false;pressed=null;drag=null;resetEdge();tip.hidden=!lockedCursor();
-  if(lockedCursor()){place();notify('鼠标已锁定 · F8 恢复顶部操作')}
+  busy=false;usesPointer=false;motion=pressed=drag=null;resetEdge();tip.hidden=!lockedCursor();
+  if(lockedCursor()){measure();syncAim();notify('鼠标已锁定 · F8 恢复顶部操作')}
   else{hover(null,{});pointer=null;hovered=null}
   update()
  });

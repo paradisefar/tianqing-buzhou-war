@@ -20,6 +20,8 @@ const TQE5=(()=>{
   let i=0;
   while(a.frame<target&&a.over===-1){
    while(tape.log[i]?.[0]===a.frame)a.execute(0,tape.log[i++][1]);
+   a.skillMidpoint();
+   while(tape.log[i]?.[0]===a.frame+.5)a.execute(0,tape.log[i++][1]);
    a.tick(0);Crossing.step(a)
   }
   const live=new Map(a.people.map(e=>[e.id,e])),remap=list=>list.map(e=>live.get(e.id)).filter(Boolean);
@@ -28,7 +30,7 @@ const TQE5=(()=>{
  }
  function start(opt){
   if(!window.Worker||location.protocol==='file:'||new URLSearchParams(location.search).has('serial'))return;
-  try{worker=new Worker('pass-worker.js?v=500')}catch{return}
+  try{worker=new Worker('pass-worker.js?v=511')}catch{return}
   owner=game;byId=new Map(game.people.map(u=>[u.id,u]));
   worker.onerror=()=>{if(owner===game)recover();else stop()};
   worker.onmessage=({data:d})=>{
@@ -52,9 +54,9 @@ const TQE5=(()=>{
  }
  function step(){
   if(!worker||game!==owner)return false;
-  if(!busy&&lag>=DT){
+  if(!busy&&(lag>=DT||game.splitSkills&&lag>=DT/2&&game.halfAt!==game.frame)){
    const steps=Math.min(4,Math.floor(lag/DT));lag-=steps*DT;
-   worker.postMessage({steps,orders:queue,buffer},buffer?[buffer]:[]);
+   worker.postMessage({steps,half:game.splitSkills&&lag>=DT/2,orders:queue,buffer},buffer?[buffer]:[]);
    queue=[];buffer=null;busy=true
   }
   return true

@@ -298,6 +298,10 @@ class Routes{
 class War{
  constructor(f=0,level=1,notify=()=>{},seed=137,map=0,foe=(f+1)%3,mode=0,clear=false){
   Object.assign(this,{level,notify,seed,map,mode,clear,fields:[],shots:[],frame:0,time:0,over:-1,id:0,seal:false,people:[],mines:[],rites:[],fx:[],sides:[],flood:false,until:60,stats:[],events:[],...landscape(map)});
+  // The world still advances at 5 Hz. Only battles with fractional skill
+  // timings need a second dispatch point between two world ticks.
+  this.splitSkills=TQBalance.splitSkills;
+  this.halfAt=-1;this.skillUpdate=0;
   this.fords=this.forts;this.initNav();
   for(let m of this.ores){
    let left=Math.max(1,Math.round(m.left*val51('e.reserves')/100));
@@ -879,7 +883,7 @@ class War{
   if(e.trait==='aegis'&&this.frame%180===0)e.shield=49;
   e.veil=e.wood&&e.exposed<=0;
   e.hit=Math.max(0,e.hit-DT);e.swing=Math.max(0,e.swing-DT);e.walking=false;
-  e.exposed-=DT;e.slow-=DT;e.boost-=DT;e.cool-=DT;if(e.cool<.00001)e.cool=0;
+  e.exposed-=DT;e.slow-=DT;e.boost-=DT;stepCooldown(e,e.midCool?DT/2:DT);
   if(e.wind||e.channel>this.frame||e.cover>this.frame||e.carrier)return;
   if(e.structure){this.produce(e);if(e.work||!e.atk)return}
   let v=e.slow>0?.68:1,h=e.haste?1.17:1;
@@ -1110,8 +1114,22 @@ class War{
    }
   }
  }
+ get orderFrame(){return this.frame+(this.halfAt===this.frame ? .5 : 0)}
+ skillMidpoint(){
+  if(!this.splitSkills||this.over!==-1||this.halfAt===this.frame)return;
+  this.halfAt=this.frame;
+  for(const e of this.people){
+   if(e.hp<=0)continue;
+   if(e.midCool){
+    stepCooldown(e,DT/2);
+    if(!e.midCool)this.skillUpdate++
+   }
+   if(e.wind&&e.wind.end<=this.frame+.5){resolveWind(this,e);this.skillUpdate++}
+  }
+ }
  tick(cpu=2){
   if(this.over!==-1)return;
+  this.skillMidpoint();
   this.time=++this.frame*DT;let phase=this.time%76,was=this.flood;this.flood=phase>=60;this.until=(this.flood?76:60)-phase;
   if(this.frame%1520===1000)this.note(-1,'40 秒后'+weatherNames[this.map]+'来临','warn');
   if(was!==this.flood)this.note(-1,this.flood?weatherNotes[this.map]:'天象平息','water');
@@ -1870,7 +1888,7 @@ function useD(g,s,o){
  id=t?.id;b=t?polar(e,angle(e,t),Math.min(d.range,dist(e,t))):polar(e,e.dir,d.range)
  }
  if(!point(b))continue;
- let q={pos:coords(b),id,name:d.name,end:g.frame+d.wind,auto};
+ let q={pos:coords(b),id,name:d.name,end:(e.k?g.orderFrame:g.frame)+d.wind,auto};
  if(!legal(g,e,q))continue;
  e.wind=q;e.wall=null;if(d.target!=="自")e.dir=angle(e,b);return ''
  }
@@ -1930,13 +1948,29 @@ function second(g,e,o){
  }
  e.follow=0;g.ring(e,paint[e.f]);return ''
 }
+function resolveWind(g,e){
+ const q=e.wind;e.wind=null;
+ if(e.stun>0){e.cool=1;return}
+ if(legal(g,e,q))commit(g,e,q);
+ else g.note(e.s,'战技中断 · 目标已失效','warn')
+}
+function stepCooldown(e,elapsed){
+ e.cool-=elapsed;
+ if(e.cool<.00001){e.cool=0;if(e.midCool)e.midCool=false}
+}
+function startCooldown(g,e,d){
+ // An integer-frame commit is followed by stepUnit in the very same tick.
+ const mid=g.halfAt===g.frame;
+ e.midCool=mid||Math.round(d.cd*PACE*10)%2===1;
+ e.cool=d.cd+(mid?0:e.midCool?DT/2:DT)
+}
 function commit(g,e,q){
  let k=codeOf(e),d=arts[k],a=unitBy(g,q.id),b=coords(q.pos),s=e.s,p=g.sides[s],t=g.frame,x=coords(e),dir=angle(e,b),end=polar(e,dir,d.range),has=id=>p.tree.includes(id);
  let foes=g.people.filter(u=>u.s!==s&&u.hp>0&&!u.structure&&!u.carrier),land=foes.filter(ground),
  hit=(u,n)=>g.damage(u,n,s),field=(b,r,n,more={},to=null)=>area(g,e,b,r,n,d.name,to,more),
  tide=(a,b,r=28,n=120)=>area(g,e,a,r,n,'潮痕',b),again=n=>e.follow=t+n,
  back=(u,n)=>{u.anchor=coords(u);u.follow=t+n};
- p.moves41.casts++;e.cool=d.cd+DT;e.swing=.24;e.commits=(e.commits||0)+1;e.lastD=t;if(d.target!=="自")e.dir=dir;
+ p.moves41.casts++;startCooldown(g,e,d);e.swing=.24;e.commits=(e.commits||0)+1;e.lastD=t;if(d.target!=="自")e.dir=dir;
  if(e.k===2)e.boost=3;
  if(e.k===6)e.glide=t+12;
  g.ring(e,paint[e.f],46);g.event(names[e.f][e.k]+' · '+d.name);pathCast(g,e);
@@ -1966,7 +2000,7 @@ function commit(g,e,q){
  case 21:field(e,52,120,{heal:8},end);again(120);break;
  case 100:e.shell=t;field(e,15,40);slide(g,e,polar(e,e.dir,-effect51(100)));break;
  case 101:{let mate=g.own(s,1).find(u=>u!==e&&u.pair===e.pair&&!u.wind&&!u.cool&&!u.carrier&&!(u.stun>0)&&dist(u,e)<120);
- for(let u of mate?[e,mate]:[e]){let src=coords(u);if(has('G1A'))back(u,40);if(has('G1B'))shield(g,u,val51('b.G1B.bonus'),40);slide(g,u,mate?polar(b,dir+Math.PI/2,u===e?45:-45):b);u.cool=d.cd+DT;tide(src,u,effect51(101),80)}break}
+ for(let u of mate?[e,mate]:[e]){let src=coords(u);if(has('G1A'))back(u,40);if(has('G1B'))shield(g,u,val51('b.G1B.bonus'),40);slide(g,u,mate?polar(b,dir+Math.PI/2,u===e?45:-45):b);startCooldown(g,u,d);tide(src,u,effect51(101),80)}break}
  case 102:for(let u of land)if(dist(b,u)<=80){hit(u,effect51(102));if(onTide(g,s,u)&&!(u.paved>t)){
   const start=coords(u);slide(g,u,polar(u,angle(u,b),Math.min(has('G3B')?val51('b.G3B.bonus'):42,dist(u,b))));
   if(dist(start,u)>1)p.moves41.combo++;if(g.drill&&e.s===0)g.drill.pulled+=dist(start,u)
@@ -2019,10 +2053,7 @@ function stepD(g){
  continue}
  if(t%10===0&&ground(e)){e.history??=[];e.history.push({...coords(e),t});if(e.history.length>11)e.history.shift()}
  if(e.carrier){let u=unitBy(g,e.carrier);if(!u){e.carrier=0;Object.assign(e,centers[g.snap(e)]);g.damage(e,20,1-e.s)}else Object.assign(e,coords(u))}
- if(e.wind){
- if(e.stun>0){e.wind=null;e.cool=1}
- else if(t>=e.wind.end){let q=e.wind;e.wind=null;if(legal(g,e,q))commit(g,e,q);else g.note(e.s,'战技中断 · 目标已失效','warn')}
- }
+ if(e.wind&&(e.stun>0||t>=e.wind.end))resolveWind(g,e);
  if(e.stun>0)e.channel=0;
  if((k===208||k===221||k===117)&&e.follow&&!(e.channel>t))e.follow=0;
  let a=unitBy(g,e.bind);
@@ -2136,8 +2167,8 @@ const TQBalance=(()=>{
    const mod=matchBase51({f,k,trait:traits[f][k]},{id:99,k:enemy});
    field('m.'+id+'.'+enemy,ranks41[enemy],mod,.1,5,.01)
   }
-  field('s.'+id+'.cd','冷却 · 秒',d.cd*PACE,.2,360,.2,x=>d.cd=x/PACE);
-  field('s.'+id+'.wind','前摇 · 秒',d.wind*.2,.2,12,.2,x=>d.wind=Math.round(x*5));
+  field('s.'+id+'.cd','冷却 · 秒',d.cd*PACE,.2,360,k ? .1 : .2,x=>d.cd=x/PACE);
+  field('s.'+id+'.wind','前摇 · 秒',d.wind*.2,k ? .1 : .2,12,k ? .1 : .2,x=>d.wind=Math.round(x*10)/2);
   if(d.range>0&&id!==8)field('s.'+id+'.range','施法距离',d.range,1,740,1,x=>d.range=x);
   const [title,value]=effects[id];
   field('s.'+id+'.effect',title,value,id===0?.1:1,title.endsWith('秒')?120:id===200?50:500,id===0?.1:title.endsWith('秒')?.2:1)
@@ -2227,13 +2258,15 @@ const TQBalance=(()=>{
   }
   return clean
  }
+ let splitSkills=false;
  function apply(revision){
   const values=validate(revision.values);
   for(const k of new Set([...Object.keys(applied),...Object.keys(values)]))changes.get(k)?.(values[k]??base[k]);
+  splitSkills=Object.keys(values).some(k=>(k.endsWith('.wind')||k.endsWith('.cd'))&&Math.round(values[k]*10)%2===1);
   applied=Object.freeze(values);current=Object.freeze({id:revision.id,values:applied});
   return current
  }
- return {validate,apply,base:Object.freeze(base),fields,stats,get current(){return current},get(k){return applied[k]??base[k]},research,branches,teams,names,arts,recruits,ranks:ranks41}
+ return {validate,apply,get splitSkills(){return splitSkills},base:Object.freeze(base),fields,stats,get current(){return current},get(k){return applied[k]??base[k]},research,branches,teams,names,arts,recruits,ranks:ranks41}
 })();
 function val51(k){return TQBalance.get(k)}
 function effect51(id){return val51('s.'+id+'.effect')}

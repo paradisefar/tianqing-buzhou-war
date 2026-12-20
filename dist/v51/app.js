@@ -255,10 +255,22 @@ function issue(o){
  let msg=game.execute(me,o);
  if(msg){notify(msg,'warn');return false}
  if(!game.crossing?.pass&&o.kind==='order'&&o.ids?.length>=6)planFormation(o.ids);
- Soundscape.order(o);planAccepted(o);recording.log.push([game.frame,o]);tone(330,.16,.018);refresh();return true
+ Soundscape.order(o);planAccepted(o);recording.log.push([game.orderFrame,o]);tone(330,.16,.018);refresh();return true
+}
+function replayThrough(phase){
+ while(seek<lastGame.log.length&&lastGame.log[seek][0]<=phase){
+  const row=lastGame.log[seek++];game.execute(row[2]??me,row[1])
+ }
+}
+function skillHalfStep(){
+ if(replaying)replayThrough(game.frame);
+ game.skillMidpoint()
 }
 function advance(){
- if(replaying)while(seek<lastGame.log.length&&lastGame.log[seek][0]===game.frame){let row=lastGame.log[seek++];game.execute(row[2]??me,row[1])}
+ if(replaying){
+  skillHalfStep();
+  if(game.splitSkills)replayThrough(game.frame+.5)
+ }
  if(replaying&&lastGame.lan&&game.frame>=lastGame.frames){game.over=lastGame.winner;game.surrender=lastGame.surrender;return}
  game.tick(game.crossing||game.lab||replaying&&lastGame.lan?0:2);if(game.crossing?.arena)Trial51.step(game,true);else if(game.crossing)Crossing.step(game);if(game.drill)School41.step(game)
 }
@@ -321,7 +333,7 @@ function milOrder(i){
 }
 function setMode(mode){
  if(mode!=='skill'){skillKind=-1;skillStage=0}
- ability=mode;$('hint').hidden=true;$('targetMsg').hidden=!mode;
+ ability=mode;canvas.classList.toggle('targeting',!!mode);window.syncFieldPointer?.();$('hint').hidden=true;$('targetMsg').hidden=!mode;
  $('targetMsg').innerText=({build:'在己方附近建造'+names[faction][buildK],cast:'选区域施展「'+gods[faction]+'」',move:'点地强制移动',march:'点地进攻或集火',patrol:'点选巡逻终点',skill:'选择战技目标'})[mode]+'　× 取消';
  $('god').classList.toggle('armed',mode==='cast')
 }
@@ -379,6 +391,7 @@ function rateMenu(){
 clockButton.onclick=rateMenu;
 window.addEventListener('pointerdown',e=>{
  resetEdge();
+ if(e.isTrusted&&document.pointerLockElement===canvas)return;
  if(speedMenu.hidden||speedMenu.contains(e.target)||clockButton.contains(e.target))return;
  hideRates();
  // Do not issue an order on the map when just dismissing the popup.
@@ -407,17 +420,18 @@ function detectEdge(e){
  const r=onField?canvas.getBoundingClientRect():null;
  let {dx,dy}=r?edgeVector(x,y,r.left,r.top,r.right,r.bottom,Math.min(23,r.height*.06)):edgeVector(x,y,0,0,innerWidth,innerHeight,10);
  if(!dx&&!dy)return resetEdge();
- let since=edgeMotion&&(dx*edgeMotion.dx+dy*edgeMotion.dy>0)?edgeMotion.since:performance.now();
- edgeMotion={x,y,dx,dy,onField,since};
+ const prev=edgeMotion;
+ edgeMotion={x,y,dx,dy,onField};
+ if(prev&&Math.sign(prev.dx)===Math.sign(dx)&&Math.sign(prev.dy)===Math.sign(dy))return;
  rim.style.boxShadow=[dx&&('inset '+(-Math.sign(dx)*14)+'px 0 17px -13px #ffe3a8aa'),dy&&('inset 0 '+(-Math.sign(dy)*14)+'px 17px -13px #ffe3a8aa')].filter(Boolean).join(',');
 }
 function scrollEdges(now,seconds){
  let motion=edgeMotion;
  if(!motion)return;
  if(edgeBlocked()||keyMove.size)return resetEdge();
- let ramp=clamp((now-motion.since-55)/130,0,1);
- if(!ramp)return;
- const travel=clamp(Math.min(innerWidth,innerHeight*1.7)*.94,640,1370)*Math.min(.1,seconds)*ramp;
+ // Apply the existing distance curve on the very first frame. The multiplier
+ // follows the clamp, including at the minimum and maximum screen sizes.
+ const travel=clamp(Math.min(innerWidth,innerHeight*1.7)*.94,640,1370)*1.25*Math.min(.1,seconds);
  let oldX=view.x,oldY=view.y;
  panAt(oldX,oldY,motion.dx*travel/view.sx,motion.dy*travel/view.sy);
  rim.hidden=oldX===view.x&&oldY===view.y;
@@ -425,7 +439,7 @@ function scrollEdges(now,seconds){
  if(replaying&&followBattle)stopFollow();
  if(motion.onField){
   pointer=worldPos(motion.x,motion.y);
-  hovered=hit(pointer);canvas.style.cursor=hovered?'pointer':'crosshair'
+  hoverPending=true
  }
 }
 window.addEventListener('pointermove',detectEdge,{passive:true});
@@ -485,12 +499,14 @@ function refresh(){
 }
 function showLife(a){return clamp(Math.ceil(a.hp-1e-7),0,a.max)+' / '+a.max}
 $('trainQ').onclick=e=>{let t=e.target.closest('button');if(t)issue({kind:'cancel',id:+t.dataset.id,i:+t.dataset.index})};
+// Resolve hover at most once per rendered frame. Clicks always query immediately.
+let hoverPending=false;
 function hit(b){
+ const projected=project(b);
  let unit,score=1e6;
  for(const e of game.people){
   if(e.carrier||e.hp<=0||!game.sees(me,e))continue;
-  let w=e.w,h=w*.82;
-  const delta=dist(project(b),bodyPoint(e))/view.sx;
+  const w=e.w,delta=dist(projected,bodyPoint(e))/view.sx;
   if((delta<Math.max(w*.52,14/view.sx)||dist(e,b)<e.r*1.3)&&delta<score){score=delta;unit=e}
  }
  return unit
@@ -548,7 +564,7 @@ canvas.addEventListener('pointerdown',e=>{
 canvas.addEventListener('pointermove',e=>{
  if(dialog||drag&&e.pointerId!==drag.id)return;
  let p=worldPos(e.clientX,e.clientY);pointer=p;
- if(!drag){hovered=hit(p);canvas.style.cursor=hovered?'pointer':'crosshair';return}
+ if(!drag){hoverPending=true;return}
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(ability&&drag.button===0)return;
  if(!drag.pan&&!drag.box&&Math.hypot(dx,dy)>(drag.mouse?5:10)){
@@ -568,7 +584,7 @@ canvas.addEventListener('pointerup',e=>{
  drag=null;pointer=a.mouse?p:null;
 });
 canvas.onpointercancel=()=>drag=pointer=null;
-canvas.onpointerleave=()=>{if(!drag){pointer=hovered=null}};
+canvas.onpointerleave=()=>{hoverPending=false;if(!drag){pointer=hovered=null}};
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(!drag)zoomBy(e.deltaY>0?.84:1.19,worldPos(e.clientX,e.clientY))},{passive:false});
 $('zplus').onclick=()=>zoomBy(1.25);$('zminus').onclick=()=>zoomBy(.8);$('zreset').onclick=()=>{view.z=view.z>.6?.48:1;center(view.x,view.y)};
 function centerHome(){
@@ -664,11 +680,14 @@ function animate(now){
  let dt=Math.min(2,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
  if(dialog==='book')exhibit(now);
  if(!dialog&&playing&&!scrubbing){
+  window.flushFieldPointer?.();
   Motion.step(dt);Meter.frame(now);scrollEdges(now,dt);
+  if(hoverPending){hoverPending=false;if(pointer&&!drag)hovered=hit(pointer)}
   if(keyMove.size)panAt(view.x,view.y,dt*1030*(keyMove.has('ARROWRIGHT')-keyMove.has('ARROWLEFT')),dt*1030*(keyMove.has('ARROWDOWN')-keyMove.has('ARROWUP')));
   lag+=dt*rate/PACE;
   if(localGame)lag=0;
   if(!TQE5.step())while(lag>=DT&&game.over<0){lag-=DT;const tic=performance.now();advance();TQE5.sample(performance.now()-tic)}
+  if(!localGame&&!TQE5.worker&&game.splitSkills&&lag>=DT/2)skillHalfStep();
   if(replaying&&followBattle&&game.frame>=eyeFrame){
    const focus=game.people.filter(e=>e.hp>0&&(wide||game.sees(me,e))&&(e.hit>0||e.swing>0)&&!e.structure);
    if(focus.length){
@@ -1079,7 +1098,7 @@ const planFormation=(()=>{
   if(disabled||!window.Worker||location.protocol==='file:'||document.querySelector('meta[http-equiv="Content-Security-Policy"]'))return;
   try{
    if(!worker){
-    worker=new Worker('routes-worker.js?v=510');
+    worker=new Worker('routes-worker.js?v=511');
     worker.onerror=()=>{disabled=true;worker.terminate()};
     worker.onmessage=({data})=>{
      if(current!==game||data.version!==batch||version!==game.version)return;

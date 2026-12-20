@@ -62,7 +62,7 @@
    if(this.closed)throw Error('已退出');
    const peer=this.peer=new Peer(this.host?this.target:'tq51guest-'+random(),options);
    if(this.host){
-    this.worker=new Worker('host-worker.js?v=510');
+    this.worker=new Worker('host-worker.js?v=511');
     this.worker.onmessage=({data:{id,result}})=>this.resolve(id,result);
     this.worker.onerror=()=>{this.failure='房主模拟器加载失败，请刷新游戏页重试。';this.rejectAll()};
    }

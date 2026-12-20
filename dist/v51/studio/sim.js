@@ -1,5 +1,5 @@
 'use strict';
-importScripts('../kernel.js','../war.js','../trial51.js');
+importScripts('../kernel.js','../war.js?v=511','../trial51.js');
 self.onmessage=({data:{settings,live,draft,rounds}})=>{
  try{
   if(!Number.isInteger(rounds)||rounds>1000||rounds<1)throw Error('场次数无效');

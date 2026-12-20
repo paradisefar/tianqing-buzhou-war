@@ -111,6 +111,7 @@ class Duel{
   if(this.waiting(now)||this.game.over!==-1)return;
   this.fraction+=this.rate/PACE;
   while(this.fraction>=1){this.fraction-=1;this.game.tick(0)}
+  if(this.fraction>=.5)this.game.skillMidpoint()
  }
  act(p,cmd){
   if(!cmd)return;
@@ -136,7 +137,7 @@ class Duel{
   const msg=g.execute(s,cmd);
   if(msg)p.notes.push([msg,'warn']);
   else{
-   this.tape.log.push([g.frame,cmd,s]);
+   this.tape.log.push([g.orderFrame,cmd,s]);
    const {seq,kind,id,k:type,mode}=cmd;
    p.acknowledged.push({seq,kind,id,k:type,mode});
    if(p.acknowledged.length>20)p.acknowledged.shift();

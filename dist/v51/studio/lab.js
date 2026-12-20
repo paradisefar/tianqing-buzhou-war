@@ -65,7 +65,7 @@
    $('run').textContent='停止试炼';$('saveResults').disabled=true;
    for(const c of document.querySelectorAll('#lab select,#lab input,#sandbox'))c.disabled=true;
    paint();
-   worker=new Worker('studio/sim.js?v=510');
+   worker=new Worker('studio/sim.js?v=511');
    worker.onmessage=({data:d})=>{
     if(d.error){toast(d.error);stop();return}
     if(d.points){plot(d.points,o.mode==='ai');return}

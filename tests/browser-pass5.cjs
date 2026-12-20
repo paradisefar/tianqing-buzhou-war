@@ -13,6 +13,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await p.setViewportSize({width,height});await shot('home5-'+width);
    console.log(width,await p.evaluate(()=>['pass5','begin','online','trial','atlas'].map(id=>{const a=$(id).getBoundingClientRect();return [id,Math.round(a.y),Math.round(a.bottom)]})))
   }
+  // A Studio rule can hide this entry. Exercise the scenario on the test
+  // page only, without enabling it on the deployed homepage.
+  await p.evaluate(async()=>{await Rules51.ready;document.getElementById('pass5').hidden=false});
   await p.click('#pass5');await p.waitForFunction(()=>game?.crossing?.pass&&game.frame>=3);
   console.log('start',await p.evaluate(()=>[TQE5.worker,game.frame,game.people.length,TQE5.stats()]));
   assert(await p.evaluate(()=>TQE5.worker));await p.keyboard.press('1');await p.keyboard.press('h');

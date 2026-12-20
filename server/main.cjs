@@ -92,10 +92,10 @@ function referee(){
   for(const r of rooms.values()){
    try{
     if(now-r.at>90000||now-r.born>10800000){endRoom(r);continue}
-    pin(r);const m=r.match,prev=m.game?.frame;
+    pin(r);const m=r.match,prev=m.game?.frame,skills=m.game?.skillUpdate;
     for(const p of m.seats)if(now-p.at>timeout&&m.game?.over===-1)m.act(p,{kind:'surrender'});
     m.tick(now);
-    const changed=m.game?.frame!==prev;
+    const changed=m.game?.frame!==prev||m.game?.skillUpdate!==skills;
     if(changed||r.dirty||now-r.last>=350){
      r.last=now;r.dirty=false;
      for(const c of r.sockets.values())if(m.seats.includes(c.seat))update(c);
