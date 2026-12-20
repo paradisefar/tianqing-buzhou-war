@@ -2,7 +2,7 @@
 // Draw troops from the actual jade budget. Compare both approach directions
 // in the open field. No special skills or orders after the initial march.
 const assert=require('node:assert/strict');
-const {War,kinds}=require(require('node:path').resolve(process.env.TQ_RULES||'dist/v5/war.js'));
+const {War,kinds}=require(require('node:path').resolve(process.env.TQ_RULES||'dist/v51/war.js'));
 function field(f=0,g=1,seed=7){
  const w=new War(f,1,()=>{},seed,0,g,1,true);
  w.people=w.people.filter(e=>e.k===4);

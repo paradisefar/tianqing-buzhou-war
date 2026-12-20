@@ -1,19 +1,33 @@
-# 天倾 · 昆仑千军 v5.0 Alpha 1
+# 天倾 v5.1 Beta 1 · 造化工坊
 
-[进入 v5.0](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v5/) · [千人压力测试](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v5/?stress=1000) · [离线游戏和模型包](https://github.com/paradisefar/tianqing-buzhou-war/releases/tag/v5.0.0-alpha.1) · [引擎、画面对照和复测方法](docs/v5.0.md) · [原始数据](docs/v5.0-tests.json)
+[游戏](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v51/) · [造化工坊](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v51/studio/) · [下载 Windows x64 版](https://raw.githubusercontent.com/paradisefar/tianqing-buzhou-war/e09da62c935d9afa730465263fdffa84e4a281b7/v5.1/Tianqing-v5.1-win-x64.zip) · [使用及测试说明](https://github.com/paradisefar/tianqing-buzhou-war/blob/v5.1.0-beta.1/docs/v5.1.md)
 
-在主菜单点 **千军争渡**，指挥 500 名娲皇氏部众迎战 500 名共工氏守军。持续控制天门 45 秒或全歼对军即可获胜。按 1 到 4 选队，右键行军，A 后左键进攻，H 驻守，D 战技，F 补天。按 F3 查看性能。
+- 工坊提供三族 27 个兵种的属性、战技与克制编辑，以及研究与传承配置。
+- 全局控制可改人口、经济、18 套建筑参数、对局规则和首页显示项。调整首页时可以直接看到真实菜单。
+- 用相同种子对比已发布版与草稿，可选择等人数、等灵玉或完整 AI 模拟。可进入试玩、导出报告。
+- 发布和回滚须使用管理员密钥。新规则只应用到新对局，新房间的两个席位共享一个规则版本。
+- Windows 解压后运行 `Start.cmd`。本机首次启动自动生成 `build/local51/studio.key`。它仅用于本机服务。
 
-![千军争渡实机画面，软件渲染](docs/images/v5/pass5.jpg)
+线上初始规则为 R2，已撤销上线前测试数据。旧站和旧版对战服务独立运行。本版没有新的千人 60 FPS 验收结论。
 
-千军争渡是单机固定战局。首页「联网对战」仍使用常规双人规则，可建房并分享邀请。经济、研究、八张地图、兵种克制、演武场、中渡之战和上局回放均保留。操作与配兵可查 [v4.1 玩法说明](docs/v4.1.md)。
+Windows 包 SHA-256 为 `8e3e6cd8418a2d5e0c6bbeb1bf19e050b502a8fc24f01356784b4ef25f7733f0`。解压服务在 Linux 上验证，Windows 启动脚本待真机验证。
 
-**性能验收尚未达到千人稳定 60 FPS。** 千人模拟的单步中位耗时从 19.76 ms 降至 4.76 ms。云端工作机仅有软件光栅化，1280 × 553 战场的动态千人测试从 1.7 FPS 到 1.9 FPS。独显表现待测。
+![工坊兵种编辑与三维预览](docs/images/v51/studio51.jpg)
 
-本分支的游戏入口是 `dist/v5/index.html`。在源码根目录运行 `python3 tools/play4.py` 启动本机游戏。离线下载包请解压后运行 `python3 play.py`，Windows 也可双击「启动游戏.cmd」。两种方式都需要 Python 3.8 或更高版本。
+## 从源码启动
+
+使用 Node.js 22 或 24。在源码根目录运行以下命令。
+
+```sh
+npm ci --prefix server
+node server/local.cjs
+```
+
+打开 [本机工坊](http://127.0.0.1:18551/v51/studio/) 或 [本机游戏](http://127.0.0.1:18551/v51/)。云端管理密钥不包含在源码和离线包中。查阅 [测试数据](docs/v5.1-tests.json) 与 [44 场自动试炼明细](docs/v5.1-trials.json)。
 
 ## 保留版本
 
-- [v4.1](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v41/) · [源码](https://github.com/paradisefar/tianqing-buzhou-war/tree/v4.1)
-- [v4.0](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v4/) · [源码](https://github.com/paradisefar/tianqing-buzhou-war/tree/v4.0)
-- [v3.3](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v3/) · [主分支](https://github.com/paradisefar/tianqing-buzhou-war/tree/main)
+- [v5.0](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v5/)
+- [v4.1](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v41/)
+- [v4.0](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v4/)
+- [v3.3](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v3/)

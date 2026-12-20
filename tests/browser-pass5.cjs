@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
   p.on('console',e=>{if(e.type()==='error')console.error(e.text().slice(-200))});
   const shot=name=>p.screenshot({path:'evidence/'+name+'.jpg',quality:91,animations:'disabled'});
-  await p.goto(process.argv[2]||'http://127.0.0.1:18550/v5/');
+  await p.goto(process.argv[2]||'http://127.0.0.1:18550/v51/');
   for(const [width,height] of [[600,380],[960,540],[1366,820]]){
    await p.setViewportSize({width,height});await shot('home5-'+width);
    console.log(width,await p.evaluate(()=>['pass5','begin','online','trial','atlas'].map(id=>{const a=$(id).getBoundingClientRect();return [id,Math.round(a.y),Math.round(a.bottom)]})))

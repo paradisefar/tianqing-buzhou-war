@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),fs=require('node:fs');
   const errors=[];
   p.on('pageerror',e=>{errors.push(e);console.error(e)});
   p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')){console.error(m.text().slice(0,900));errors.push(m.text())}});
-  await p.goto(process.argv[2]||'http://127.0.0.1:18540/v5/');
+  await p.goto(process.argv[2]||'http://127.0.0.1:18540/v51/');
   await p.evaluate(async()=>{mapID=0;startGame();dialog='freeze';world.draw();await Patina.ready();
    if(Patina.status.loaded!==9)throw Error('Missing map textures')});
   const shots=[[2150,1350,1.19],[1840,1150,1.06],[1890,1020,1.08],[2090,1030,1.19],
@@ -22,7 +22,7 @@ const {chromium}=require('playwright'),fs=require('node:fs');
     return picture.toDataURL('image/webp',.87).split(',')[1]
    },{id,x,y,z});
    if(errors.length)throw Error('Unable to render region '+id);
-   fs.writeFileSync('dist/v5/art/region-'+id+'.webp',Buffer.from(data,'base64'));
+   fs.writeFileSync('dist/v51/art/region-'+id+'.webp',Buffer.from(data,'base64'));
    console.log(id,data.length)
   }
  }finally{await b.close()}

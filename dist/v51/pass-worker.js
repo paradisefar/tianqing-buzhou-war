@@ -5,6 +5,7 @@ importScripts('kernel.js','war.js','pass.js','crossing.js');
 let g,events=[];
 self.onmessage=({data:d})=>{
  if(d.opt){
+  if(d.balance)TQBalance.apply(d.balance);
   const [f,l,seed,map,b,mode,fog]=d.opt;
   g=new War(f,l,(msg,k,s)=>{if(s<=0)events.push([msg,k])},seed,map,b,mode,!!fog);
   Pass5.seed(g,1000,true);

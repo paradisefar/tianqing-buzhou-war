@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  try{
   const p=await b.newPage({viewport:full?{width:1920,height:1080}:{width:1280,height:720}});
   const errors=[];p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
-  const url=process.argv[2]||'http://127.0.0.1:18550/v5/';
+  const url=process.argv[2]||'http://127.0.0.1:18550/v51/';
   await p.goto(url+(full?'?stress='+n+'&full=1':''));
   if(!full){
   await p.click('#benchOpen');await p.click('[data-army="'+n+'"]');

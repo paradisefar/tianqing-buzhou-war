@@ -1,5 +1,5 @@
 'use strict';
-const {War}=require(require('path').resolve(process.argv[2]||'dist/v5','war.js')), {populate}=require('../dist/v5/benchmark.js'),crypto=require('crypto');
+const {War}=require(require('path').resolve(process.argv[2]||'dist/v51','war.js')), {populate}=require('../dist/v51/benchmark.js'),crypto=require('crypto');
 function battle(n,steps,loops=1){
  const timings=[],digests=[];
  for(let r=0;r<loops;r++){

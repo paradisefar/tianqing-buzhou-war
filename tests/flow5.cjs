@@ -1,6 +1,6 @@
 'use strict';
-const {War,Flow5,centers}=require('../dist/v5/war.js'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const api=vm.runInNewContext(['war','pass','crossing'].map(n=>fs.readFileSync('dist/v5/'+n+'.js','utf8')).join('\n')+';({War,Pass5,Crossing})',{TQKernel:globalThis.TQKernel});
+const {War,Flow5,centers}=require('../dist/v51/war.js'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const api=vm.runInNewContext(['war','pass','crossing'].map(n=>fs.readFileSync('dist/v51/'+n+'.js','utf8')).join('\n')+';({War,Pass5,Crossing})',{TQKernel:globalThis.TQKernel});
 for(let map=0;map<8;map++){
  const g=new War(0,1,()=>{},3232,map,1,1,true),q=new Flow5(g),dest=g.snap(g.fords[1]);
  for(let i=0;i<400;i++){

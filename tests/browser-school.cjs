@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
   p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(-220))});
   const shot=name=>p.screenshot({path:'evidence/'+name+'.jpg',quality:90,animations:'disabled'});
-  await p.goto(process.argv[2]||'http://127.0.0.1:18550/v5/');
+  await p.goto(process.argv[2]||'http://127.0.0.1:18550/v51/');
   await shot('home41');await p.click('#dojo');await shot('dojo41');console.log('menu');
   await p.click('[data-drill="0"]');await p.keyboard.press('h');
   await p.waitForFunction(()=>game.drill?.done);
@@ -39,7 +39,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
   await p.keyboard.press('2');await shot('tide41');await cast(1242,750);
   await p.waitForFunction(()=>game.drill.done);console.log('pull',await p.evaluate(()=>[game.drill.pulled,game.frame]));
   assert(await p.evaluate(()=>game.drill.win));await p.click('#exit41');
-  await p.click('#trial');await p.keyboard.press('z');await p.waitForFunction(()=>skillKinds().length>=3);
+  await p.click('#trial');await p.waitForFunction(()=>game?.crossing&&!game.drill&&game.frame>0);await p.keyboard.press('z');await p.waitForFunction(()=>skillKinds().length>=3);
   await p.locator('.castSlot').first().click({button:'right'});
   assert.equal(await p.evaluate(()=>skillKinds().length),1);
   await p.keyboard.press('Backquote');assert(await p.evaluate(()=>skillKinds().length>=3));

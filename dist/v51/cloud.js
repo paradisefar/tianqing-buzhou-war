@@ -2,7 +2,7 @@
 // Only the published origin uses the production room pool. Self-hosters can
 // configure their own server before this file loads. No endpoint from a URL.
 const productionSite='https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com';
-const cloudEndpoint=globalThis.TQ_SERVER??(location.origin===productionSite?'wss://tianqing-duel-366843-12-1562608434.sh.run.tcloudbase.com/duel':'');
+const cloudEndpoint=globalThis.TQ_SERVER??(Rules51.api?Rules51.api.replace(/^http/,'ws')+'/duel':'');
 class CloudDuel{
  constructor(code,host){
   Object.assign(this,{code,host,push:true,latency:0,last:0,tick:50,jitter:0,failures:0});
@@ -13,7 +13,7 @@ class CloudDuel{
   ws.binaryType='arraybuffer';this.codec=new TQStream();this.at=performance.now();
   this.decoder?.terminate();this.decoder=null;this.last=0;
   if(!this.serial&&globalThis.Worker)try{
-   const worker=this.decoder=new Worker('stream-worker.js?v=500');
+   const worker=this.decoder=new Worker('stream-worker.js?v=510');
    worker.onmessage=({data})=>{
     if(this.closed||this.ws!==ws||this.decoder!==worker)return;
     if(data.invalid){ws.close();return}
@@ -27,7 +27,7 @@ class CloudDuel{
    }
   }catch{this.serial=true}
   this.joinTimeout=setTimeout(()=>{if(ws===this.ws&&!this.joined)ws.close()},12000);
-  ws.onopen=()=>this.post({op:'join',api:'tq41',code:this.code,create:this.host&&!this.token,token:this.token});
+  ws.onopen=()=>this.post({op:'join',api:'tq51',code:this.code,create:this.host&&!this.token,token:this.token});
   ws.onmessage=({data})=>{
    if(this.closed||ws!==this.ws)return;
    this.at=performance.now();
@@ -37,7 +37,7 @@ class CloudDuel{
      if(packet.error||packet.leftRoom){this.exit(packet.error);return}
      if(packet.seat){
       clearTimeout(this.joinTimeout);
-      const {side,token,seq}=packet.seat;
+      Rules51.seat(packet.seat.balance);const {side,token,seq}=packet.seat;
       this.joined=true;this.token=token;net.active=true;net.token=token;
       net.side=side;net.seq=Math.max(this.retrying?net.seq:0,seq);
       net.pending=net.pending.filter(a=>a.seq>seq);

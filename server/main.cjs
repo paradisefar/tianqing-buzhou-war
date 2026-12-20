@@ -3,10 +3,10 @@ const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:f
 const {Worker,isMainThread,parentPort}=require('node:worker_threads');
 // Load the two immutable rule sets in the simulation worker only. Room lookup
 // always uses the negotiated protocol, even on reconnect with the same code.
-const protocols=['tq33','tq41'];
+const protocols=process.env.TQ_DEDICATED==='1'?['tq51']:['tq33','tq41','tq51'];
 function rules(version){
- const dir=fs.existsSync(__dirname+'/war.js')?(version==='tq33'?'./classic/':'./'):(version==='tq33'?'../dist/v3/':'../dist/v5/');
- return {Duel:require(dir+'authority.js'),Stream:require(dir+'wire.js')}
+ const dir=version==='tq41'?'./compat41/':fs.existsSync(__dirname+'/war.js')?(version==='tq33'?'./classic/':'./'):(version==='tq33'?'../dist/v3/':'../dist/v51/');
+ return {balance:require(dir+'war.js').TQBalance,Duel:require(dir+'authority.js'),Stream:require(dir+'wire.js')}
 }
 const {WebSocketServer}=require(fs.existsSync(__dirname+'/vendor/ws')?'./vendor/ws':'ws');
 const origin=process.env.TQ_ORIGIN||'https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com';
@@ -40,23 +40,31 @@ function referee(){
   rooms.delete(r.key);
   for(const c of r.sockets.values()){send(c.id,{error:'房间已关闭'});remove(c)}
  }
- parentPort.on('message',({id,msg,ack,closed})=>{
+ let last;
+ function pin(r){
+  // All simulation methods are synchronous in this worker. Switch rules
+  // before *every* room entry, including reconnects and timer ticks.
+  if(r?.balance&&last!==r.rules){r.balance.apply(r.rules);last=r.rules}
+ }
+ parentPort.on('message',({id,msg,ack,closed,revision})=>{
   let c=clients.get(id);
   try{
    if(closed){if(c)remove(c);return}
    if(ack){if(c)c.busy=false;return}
+   pin(c?.room);
    if(!c){
     if(msg.op!=='join'||!engines.has(msg.api)||!/^C[A-F0-9]{9}$/.test(msg.code))throw Error('请刷新游戏并核对房间码');
     const code=msg.code,key=msg.api+':'+code;
-    const {Duel,Stream}=engines.get(msg.api);
+    const {Duel,Stream,balance}=engines.get(msg.api);
     let r=rooms.get(key);
     if(msg.create===true){
      if(r||rooms.size>=limit)throw Error('房间已满，请稍后再试');
-     const match=new Duel();match.code=code;
-     r={code,key,match,sockets:new Map(),at:Date.now(),born:Date.now(),last:0};rooms.set(key,r)
+     const binding={balance,rules:revision};
+     pin(binding);const match=new Duel();match.code=code;
+     r={...binding,code,key,match,sockets:new Map(),at:Date.now(),born:Date.now(),last:0};rooms.set(key,r)
     }
     if(!r)throw Error('房间不存在，请检查房间码');
-    const seat=r.match.join(code,msg.token);
+    pin(r);const seat=r.match.join(code,msg.token);
     if(seat.error)throw Error(seat.error);
     const owner=r.match.seats.find(x=>x.token===seat.token);
     for(const o of r.sockets.values())if(o.seat===owner){send(o.id,{error:'该席位已重连'});remove(o)}
@@ -84,7 +92,7 @@ function referee(){
   for(const r of rooms.values()){
    try{
     if(now-r.at>90000||now-r.born>10800000){endRoom(r);continue}
-    const m=r.match,prev=m.game?.frame;
+    pin(r);const m=r.match,prev=m.game?.frame;
     for(const p of m.seats)if(now-p.at>timeout&&m.game?.over===-1)m.act(p,{kind:'surrender'});
     m.tick(now);
     const changed=m.game?.frame!==prev;
@@ -98,11 +106,15 @@ function referee(){
 }
 if(!isMainThread)referee();
 else{
+ const api=require('./control.cjs').api();
  const simulation=new Worker(__filename);
  const clients=new Map();
  const server=http.createServer((req,res)=>{
+  if(process.env.TQ_SERVE==='1'&&req.headers.host!==new URL(origin).host){res.writeHead(403);res.end();return}
+  if(req.url.startsWith('/api/51/'))return api.handle(req,res,origin);
+  if(process.env.TQ_SERVE==='1'&&req.url!=='/health')return require('./static.cjs')(req,res);
   res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
-  res.end(JSON.stringify({ok:true,version:'4.1',protocol:'tq33',protocols}))
+  res.end(JSON.stringify({ok:true,version:'5.1',protocol:'tq51',revision:api.revision.id,protocols}))
  });
  const wss=new WebSocketServer({noServer:true,maxPayload:32768,perMessageDeflate:{threshold:1024,serverNoContextTakeover:true,clientNoContextTakeover:true}});
  server.on('upgrade',(req,socket,head)=>{
@@ -115,7 +127,7 @@ else{
    try{
     if(Date.now()-ws.start>=1000){ws.start=Date.now();ws.burst=0}
     if(binary||++ws.burst>60)throw Error();
-    ws.last=Date.now();simulation.postMessage({id,msg:JSON.parse(data.toString())})
+    ws.last=Date.now();const msg=JSON.parse(data.toString());simulation.postMessage({id,msg,revision:msg?.op==='join'?api.revision:null})
    }catch{ws.close(1008)}
   });
   ws.on('error',()=>ws.terminate());
@@ -128,5 +140,5 @@ else{
   else {ws.send(JSON.stringify(msg));if(msg.error||msg.leftRoom)ws.close()}
  });
  setInterval(()=>{for(const ws of clients.values())if(Date.now()-ws.last>24000)ws.terminate()},5000).unref();
- server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('tq41 ready',server.address().port))
+ api.ready.then(()=>server.listen(Number(process.env.PORT||8080),process.env.TQ_LOCAL==='1'?'127.0.0.1':'0.0.0.0',()=>console.log('tq51 ready',server.address().port))).catch(e=>{console.error('Unable to initialize configuration store',e.code||'storage');process.exit(1)})
 }

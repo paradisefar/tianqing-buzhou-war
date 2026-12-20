@@ -1,7 +1,7 @@
 'use strict';
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
- const gpu=process.env.GPU==='1',name=process.argv[2]||'v5',label=name+(gpu?'-gpu':'');
+ const gpu=process.env.GPU==='1',name=process.argv[2]||'v51',label=name+(gpu?'-gpu':'');
  const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader',...(gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan']:[])]});
  try{
  const p=await b.newPage({viewport:{width:1280,height:720}}),errors=[];
@@ -9,7 +9,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  p.on('console',e=>{if(['error','warning'].includes(e.type()))console.log(e.text().slice(0,380))});
  if(gpu)await p.addInitScript(()=>window.TQ_TEST_WEBGPU=true);
  await p.goto((process.env.ORIGIN||'http://127.0.0.1:18550/')+name+'/'+(gpu?'?gpu=1':''));
- if(name==='v41')await p.addScriptTag({path:'dist/v5/pass.js'});
+ if(name==='v41')await p.addScriptTag({path:'dist/v51/pass.js'});
  await p.evaluate(async()=>{
   mapID=1;faction=0;opponent=1;startGame();dialog='bench';pick([]);
   await Patina.ready();$('hint').hidden=true; pointer=drag=null

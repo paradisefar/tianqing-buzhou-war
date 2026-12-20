@@ -31,7 +31,7 @@ function openInternet(code='',error=''){
 function loadNetScript(src){
  return new Promise((ok,fail)=>{
   const script=document.createElement('script');
-  script.src=src+'?v=410';script.onload=ok;script.onerror=()=>{script.remove();fail(Error('联机组件未加载，请刷新后重试。'))};
+  script.src=src+'?v=510';script.onload=ok;script.onerror=()=>{script.remove();fail(Error('联机组件未加载，请刷新后重试。'))};
   document.head.append(script)
  })
 }
@@ -59,7 +59,7 @@ async function startInternet(host,code=''){
   const seat=await room.request('join',{room:code,token:host?null:storedSeat()});
   if(attempt!==net.epoch)return;
   if(seat.error)throw Error(seat.error);
-  net.side=seat.side;net.token=seat.token;net.seq=seat.seq;net.active=true;
+  Rules51.seat(seat.balance);net.side=seat.side;net.token=seat.token;net.seq=seat.seq;net.active=true;
   if(!host){
    storedSeat(seat.token);
    history.replaceState(null,'',location.pathname+location.search+'#duel='+code)
@@ -119,7 +119,7 @@ function lobby(title,text,retry=false){
 }
 
 function storedSeat(value){
- const seatKey=net.transport?'tq50-seat-'+net.transport.code:'seat'+location.hash.slice(1);
+ const seatKey=net.transport?'tq51-seat-'+net.transport.code:'seat'+location.hash.slice(1);
  try{
   if(value===undefined)return sessionStorage.getItem(seatKey);
   if(value)sessionStorage.setItem(seatKey,value);else sessionStorage.removeItem(seatKey)
@@ -279,7 +279,7 @@ function applySnapshot(st){
  g.people=st.people.map(row=>{
    let {id,s,k,f}=row;
    let [max,speed,atk,range,period,cost,sec,pop,r,w]=kinds[f][k];
-   let obj=old.get(id)||{id,s,k,f,max,speed,atk,range,period,sight:kinds[f][k][12],trait:traits[f][k],pop:f===1&&k===1?1:pop,r,w};
+   let obj=old.get(id)||{id,s,k,f,max,speed,atk,range,period,sight:kinds[f][k][12],trait:traits[f][k],pop:f===1&&k===1?pop/2:pop,r,w};
    byId.set(id,obj);return Object.assign(obj,row)
   });
  g.viewIndex5=byId;g.spareIndex5=old;
@@ -292,7 +292,7 @@ function applySnapshot(st){
  if(st.over>=0){
   if(dialog!=='over'||fresh){
    refresh();render();ending();$('quit').hidden=true;
-   if(st.tape){$('replay').hidden=false;$('replay').textContent='另页复盘';$('replay').onclick=()=>{localStorage.setItem('tq50-film',JSON.stringify(st.tape));window.open(location.pathname+'?replay=1','_blank','noopener')}}
+   if(st.tape){$('replay').hidden=false;$('replay').textContent='另页复盘';$('replay').onclick=()=>{localStorage.setItem('tq51-film',JSON.stringify(st.tape));window.open(location.pathname+'?replay=1','_blank','noopener')}}
    $('rematch').innerText='返回大厅';$('change').innerText='改用对方种族回大厅';
    const again=swap=>{send('again',{swap});$('rematch').disabled=$('change').disabled=true};
    $('rematch').onclick=()=>again(false);$('change').onclick=()=>again(true)
@@ -312,10 +312,10 @@ function applySnapshot(st){
  net.lastFrame=now
 }
 if(localGame){
- document.title='天倾 · 局域网对战 v5.0 开发版';
+ document.title='天倾 · 局域网对战 v5.1 开发版';
  $('watch').hidden=true;
  $('begin').innerText='加入对战';$('begin').onclick=joinDuel;
- el('.version').innerText='局域网双人对战  /  v5.0 开发版';
+ el('.version').innerText='局域网双人对战  /  v5.1 开发版';
 }
 {
  const originalPause=pause;
@@ -338,7 +338,7 @@ if(localGame){
 // Only a static host publishes the sibling v0.2 directory.
 if(!localGame){
  const classic=$('classic');
- if(!location.pathname.endsWith('/v5/')&&!location.pathname.endsWith('/v5/index.html'))classic.hidden=true;
+ if(!location.pathname.endsWith('/v51/')&&!location.pathname.endsWith('/v51/index.html'))classic.hidden=true;
  else classic.search=location.search;
 }
 if($('online')){
@@ -348,3 +348,18 @@ if($('online')){
 window.addEventListener('pagehide',()=>net.transport?.close());
 if(!localGame&&location.search==='?replay=1'&&lastGame.lan)startGame(lastGame);
 else if(!localGame&&invitation())openInternet(invitation());
+
+if(Rules51.entry&&!localGame&&!Rules51.entry.opts?.home){
+ const entry=Rules51.entry;
+ const banner=document.createElement('div');
+ banner.style.cssText='position:fixed;z-index:490;left:50%;top:0;transform:translateX(-50%);color:#ffe3a6;background:#18332fe6;border-radius:0 0 10px 10px;font-size:11px;padding:3px 12px;pointer-events:none';
+ banner.textContent='工坊试玩 · 未发布';document.body.append(banner);
+ try{
+  const o=entry.opts?Trial51.check(entry.opts):null,arena=o&&o.mode!=='ai';
+  if(o){mapID=o.map;faction=Math.floor(o.left/100);opponent=Math.floor(o.right/100)}
+  else{faction=[0,1,2].includes(entry.f)?entry.f:0;opponent=(faction+1)%3}
+  fogID=arena?1:0;difficulty=1;modeID=1;
+  if(arena){Trial51.count(o.left,o);Trial51.count(o.right,o)}
+  startGame(null,!!arena,false,arena?o:null)
+ }catch(e){banner.textContent=e.message}
+}

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { Pavilion, names, recruits, builds } = vm.runInNewContext(
-  ['war', 'sculpture'].map(file => fs.readFileSync(__dirname + '/../dist/v5/' + file + '.js','utf8')).join('\n') +
+  ['war', 'sculpture'].map(file => fs.readFileSync(__dirname + '/../dist/v51/' + file + '.js','utf8')).join('\n') +
   '\n;({Pavilion, names, recruits, builds})'
 );
 

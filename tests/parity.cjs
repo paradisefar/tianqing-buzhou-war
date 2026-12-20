@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),crypto=require('node:crypto');
-const {War}=require('../dist/v5/war.js'),{populate}=require('./storm.cjs');
+const {War}=require('../dist/v51/war.js'),{populate}=require('./storm.cjs');
 const wasm=globalThis.TQKernel;
 assert(wasm?.ready());
 const digest=g=>crypto.createHash('sha256').update(JSON.stringify([g.frame,g.people,g.sides,g.shots,g.mines,g.fx,g.seed])).digest('hex');

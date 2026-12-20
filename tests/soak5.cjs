@@ -1,6 +1,6 @@
 // One hour of fixed-step battle simulation. Not a wall-clock browser soak.
 'use strict';
-const {War}=require('../dist/v5/war.js'),{populate}=require('./storm.cjs');
+const {War}=require('../dist/v51/war.js'),{populate}=require('./storm.cjs');
 const assert=require('node:assert/strict'),g=new War(0,1,()=>{},3232,1,1,1,false);
 populate(g,1000);
 const start=performance.now(),samples=[];

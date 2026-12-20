@@ -27,7 +27,9 @@ function order(input) {
   return action;
 }
 
-self.onmessage = ({data:{id,remote,endpoint,body}}) => {
+let pinned=false;
+self.onmessage = ({data:{id,remote,endpoint,body,balance}}) => {
+  if(!pinned&&balance){TQBalance.apply(balance);pinned=true}
   let result;
   try {
     const token = remote ? body.token : owner.token;

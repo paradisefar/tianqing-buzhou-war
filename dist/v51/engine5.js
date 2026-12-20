@@ -48,7 +48,7 @@ const TQE5=(()=>{
    flowHits=d.flows;sample(d.ms);buffer=d.buf;busy=false;
    if(game.over>=0){worker.terminate();worker=null;refresh();render();ending()}
   };
-  worker.postMessage({opt})
+  worker.postMessage({opt,balance:TQBalance.current})
  }
  function step(){
   if(!worker||game!==owner)return false;

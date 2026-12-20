@@ -1,0 +1,1247 @@
+{
+ "versions": [
+  {},
+  {
+   "u.1.attack": 35,
+   "e.cap": 180,
+   "h.4.hp": 6010,
+   "g.capture": 25,
+   "s.1.cd": 8,
+   "t.0.jade": 50
+  }
+ ],
+ "results": [
+  {
+   "mode": "equal",
+   "id": 0,
+   "seed": 5100,
+   "swap": 0,
+   "seconds": 25,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1184,
+    "casts": 15,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 1,
+   "seed": 5100,
+   "swap": 0,
+   "seconds": 12.8,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1289,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 8,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 0,
+   "seed": 5100,
+   "swap": 1,
+   "seconds": 24.4,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1165,
+    "casts": 14,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 10,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 1,
+   "seed": 5100,
+   "swap": 1,
+   "seconds": 12.8,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1287,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 8,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 0,
+   "seed": 5101,
+   "swap": 0,
+   "seconds": 25,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1184,
+    "casts": 15,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 1,
+   "seed": 5101,
+   "swap": 0,
+   "seconds": 12.8,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1289,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 8,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 0,
+   "seed": 5101,
+   "swap": 1,
+   "seconds": 24.4,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1165,
+    "casts": 14,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 10,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 1,
+   "seed": 5101,
+   "swap": 1,
+   "seconds": 12.8,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1287,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 8,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 0,
+   "seed": 5102,
+   "swap": 0,
+   "seconds": 26.2,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1186,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 1,
+   "seed": 5102,
+   "swap": 0,
+   "seconds": 13.4,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1287,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 8,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 0,
+   "seed": 5102,
+   "swap": 1,
+   "seconds": 26.6,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1180,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 1,
+   "seed": 5102,
+   "swap": 1,
+   "seconds": 13.8,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1287,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 8,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 0,
+   "seed": 5103,
+   "swap": 0,
+   "seconds": 26.2,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1186,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 1,
+   "seed": 5103,
+   "swap": 0,
+   "seconds": 13.4,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1287,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 8,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 0,
+   "seed": 5103,
+   "swap": 1,
+   "seconds": 26.6,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1180,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 1,
+   "seed": 5103,
+   "swap": 1,
+   "seconds": 13.8,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1287,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 8,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 0,
+   "seed": 5104,
+   "swap": 0,
+   "seconds": 27.6,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1158,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 10,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 1,
+   "seed": 5104,
+   "swap": 0,
+   "seconds": 17.2,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1276,
+    "casts": 14,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 8,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 0,
+   "seed": 5104,
+   "swap": 1,
+   "seconds": 27.6,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1171,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "equal",
+   "id": 1,
+   "seed": 5104,
+   "swap": 1,
+   "seconds": 15,
+   "count": [
+    8,
+    8
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1282,
+    "casts": 13,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 8
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 8,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 0,
+   "seed": 5100,
+   "swap": 0,
+   "seconds": 28.2,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1140,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 1,
+   "seed": 5100,
+   "swap": 0,
+   "seconds": 12.4,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1274,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 0,
+   "seed": 5100,
+   "swap": 1,
+   "seconds": 28.2,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1121,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 13,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 1,
+   "seed": 5100,
+   "swap": 1,
+   "seconds": 13.2,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1268,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 0,
+   "seed": 5101,
+   "swap": 0,
+   "seconds": 28.6,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1147,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 1,
+   "seed": 5101,
+   "swap": 0,
+   "seconds": 13.4,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1281,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 0,
+   "seed": 5101,
+   "swap": 1,
+   "seconds": 30.2,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1121,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 12,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 1,
+   "seed": 5101,
+   "swap": 1,
+   "seconds": 13.6,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1279,
+    "casts": 12,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 0,
+   "seed": 5102,
+   "swap": 0,
+   "seconds": 28.4,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1138,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 1,
+   "seed": 5102,
+   "swap": 0,
+   "seconds": 15,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1279,
+    "casts": 13,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 0,
+   "seed": 5102,
+   "swap": 1,
+   "seconds": 30.8,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1138,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 10,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 1,
+   "seed": 5102,
+   "swap": 1,
+   "seconds": 16.2,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1274,
+    "casts": 13,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 0,
+   "seed": 5103,
+   "swap": 0,
+   "seconds": 28.8,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1142,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 10,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 1,
+   "seed": 5103,
+   "swap": 0,
+   "seconds": 13.6,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1279,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 0,
+   "seed": 5103,
+   "swap": 1,
+   "seconds": 28.8,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1130,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 1,
+   "seed": 5103,
+   "swap": 1,
+   "seconds": 16.2,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1272,
+    "casts": 13,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 0,
+   "seed": 5104,
+   "swap": 0,
+   "seconds": 30,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1114,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 12,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 1,
+   "seed": 5104,
+   "swap": 0,
+   "seconds": 16,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1277,
+    "casts": 14,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 0,
+   "seed": 5104,
+   "swap": 1,
+   "seconds": 31,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1132,
+    "casts": 16,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 11,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "cost",
+   "id": 1,
+   "seed": 5104,
+   "swap": 1,
+   "seconds": 15.8,
+   "count": [
+    8,
+    9
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 8,
+    "health": 1272,
+    "casts": 13,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 9
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 9,
+    "harvest": 0,
+    "gems": 0,
+    "kills": 0
+   }
+  },
+  {
+   "mode": "ai",
+   "id": 0,
+   "seed": 5100,
+   "swap": 0,
+   "seconds": 1200,
+   "count": [
+    4,
+    6
+   ],
+   "result": "timeout",
+   "left": {
+    "remaining": 17,
+    "health": 2321,
+    "casts": 49,
+    "harvest": 9964,
+    "gems": 3451,
+    "kills": 92
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 29,
+    "harvest": 6712,
+    "gems": 2538,
+    "kills": 36
+   }
+  },
+  {
+   "mode": "ai",
+   "id": 1,
+   "seed": 5100,
+   "swap": 0,
+   "seconds": 880.6,
+   "count": [
+    4,
+    6
+   ],
+   "result": "win",
+   "left": {
+    "remaining": 20,
+    "health": 2340,
+    "casts": 29,
+    "harvest": 7368,
+    "gems": 2583,
+    "kills": 78
+   },
+   "right": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 11,
+    "harvest": 4230,
+    "gems": 1192,
+    "kills": 18
+   }
+  },
+  {
+   "mode": "ai",
+   "id": 0,
+   "seed": 5100,
+   "swap": 1,
+   "seconds": 1016.6,
+   "count": [
+    4,
+    6
+   ],
+   "result": "loss",
+   "left": {
+    "remaining": 0,
+    "health": 0,
+    "casts": 15,
+    "harvest": 3360,
+    "gems": 1253,
+    "kills": 42
+   },
+   "right": {
+    "remaining": 18,
+    "health": 1905,
+    "casts": 53,
+    "harvest": 8608,
+    "gems": 2808,
+    "kills": 64
+   }
+  },
+  {
+   "mode": "ai",
+   "id": 1,
+   "seed": 5100,
+   "swap": 1,
+   "seconds": 1200,
+   "count": [
+    4,
+    6
+   ],
+   "result": "timeout",
+   "left": {
+    "remaining": 2,
+    "health": 319,
+    "casts": 35,
+    "harvest": 7338,
+    "gems": 2723,
+    "kills": 58
+   },
+   "right": {
+    "remaining": 11,
+    "health": 1037,
+    "casts": 43,
+    "harvest": 9706,
+    "gems": 3544,
+    "kills": 59
+   }
+  }
+ ]
+}

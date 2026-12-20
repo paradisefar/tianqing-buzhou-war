@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(['warning','error'].includes(m.type()))console.log(m.text().slice(0,190))});
   await p.addInitScript(()=>window.TQ_TEST_WEBGPU=true);
-  await p.goto(process.argv[2]||'http://127.0.0.1:18540/v5/');
+  await p.goto(process.argv[2]||'http://127.0.0.1:18540/v51/');
   await p.click('#begin');await p.click('#start');await p.keyboard.press('F3');
   await p.waitForFunction(()=>$('telemetry').textContent.includes('FPS'),null,{timeout:65000});
   console.log(await p.locator('#telemetry').innerText());

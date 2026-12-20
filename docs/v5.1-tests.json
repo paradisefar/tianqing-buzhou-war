@@ -1,0 +1,169 @@
+{
+  "version": "5.1.0-beta.1",
+  "baseline": "52adbe2a47c000d801b8217ab5d6ed735144bdf8",
+  "utc": "2026-12-20T01:53:32.125129+00:00",
+  "platform": {
+    "node": "v24.22.3",
+    "browser": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+    "renderer": "SwiftShader · Linux"
+  },
+  "localExitCodes": {
+    "site": 0,
+    "verify-film": 0,
+    "verify-openings": 0,
+    "check": 0,
+    "parity": 0,
+    "verify-lan": 0,
+    "verify-v4": 0,
+    "terrain": 0,
+    "frontier": 0,
+    "tactics": 0,
+    "crossing": 0,
+    "micro41": 0,
+    "composition": 0,
+    "models": 0,
+    "flow5": 0
+  },
+  "localBrowserAndSocketFirstRun": {
+    "cloud": 0,
+    "isolation41": 0,
+    "classic": 0,
+    "web-online": 0,
+    "controls": 0,
+    "pass5": 0,
+    "school": 1
+  },
+  "schoolRetest": {
+    "change": "Wait for the battle to load the selected rules before pressing Z.",
+    "exitCode": 0,
+    "lines": [
+      "menu",
+      "hold [ 2, 22 ]",
+      "order frame and mark frame [ 22, 22 ]",
+      "dodge [ true, 89, 38 ]",
+      "pull [ 41.000005740934185, 31 ]",
+      "PASS school and subgroup commands"
+    ]
+  },
+  "site": "OK: v5.1, v3.3 and v0.2, 218 site files, 8 maps, 27 active skills, 27 research nodes, 3 paths and 15 openings.",
+  "schemaAndControl": "PASS 980 fields, numeric bounds, dependencies, gameplay, login, concurrency, persistence and rollback",
+  "studioLocal": [
+    "PASS draft persistence, 3D, seven edited values in all five tabs",
+    "PASS population, 18 building choices, spell cost, live home preview and visibility",
+    "PASS paired simulations 线上 R2",
+    "100.0%",
+    "",
+    "2 胜　0 负　0 平　0 超时　·　平均 24.7 秒",
+    "",
+    "当前草稿",
+    "100.0%",
+    "",
+    "2 胜　0 负　0 平　0 超时　·　平均 7.9 秒",
+    "",
+    "我方胜率变化 0.0 个百分点",
+    "PASS manual sandbox",
+    "PASS game preview [ 333, 888.7799999999997, 2, 25, 4 ]",
+    "PASS publish, login, rollback and running-game rule lock"
+  ],
+  "balance": {
+    "data": "v5.1-trials.json",
+    "runs": 44,
+    "aiTimeouts": 2,
+    "seedReplay": "matched",
+    "sample": "玄甲卫 vs 九尾 / 娲皇氏 vs 共工氏",
+    "aiLimitSeconds": 1200
+  },
+  "cloud": {
+    "staticBase": "https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v51/",
+    "hashMatches": 122,
+    "allFrontEndFilesByteIdentical": true,
+    "currentRevision": 2,
+    "currentChanges": 0,
+    "server": "tianqing-studio51-002",
+    "cpu": 0.25,
+    "memoryGiB": 0.5,
+    "instances": [
+      0,
+      1
+    ],
+    "unauthenticatedTableSelect": "denied",
+    "invalidRpcProof": "denied",
+    "configurationTest": "PASS login, publish, conflict, PG or local readback, rollback, logout and 3 room snapshots R0–R2",
+    "studio": [
+      "PASS draft persistence, 3D, seven edited values in all five tabs",
+      "PASS population, 18 building choices, spell cost, live home preview and visibility",
+      "PASS paired simulations 线上 R2",
+      "100.0%",
+      "",
+      "2 胜　0 负　0 平　0 超时　·　平均 24.7 秒",
+      "",
+      "当前草稿",
+      "100.0%",
+      "",
+      "2 胜　0 负　0 平　0 超时　·　平均 7.9 秒",
+      "",
+      "我方胜率变化 0.0 个百分点",
+      "PASS manual sandbox",
+      "PASS game preview [ 333, 888.7799999999997, 2, 25, 4 ]"
+    ],
+    "admin": [
+      "PASS admin UI login and retrieve R0 to R2",
+      "PASS history review, load old version, diff, sign out"
+    ],
+    "browserMatch": [
+      "Cloud server 1",
+      "Origin: https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com",
+      "OK create and copy invitation",
+      "OK WebSocket and room settings",
+      "Issued skill [ 1, 2, 30 ]",
+      "Issued skill [ 0, 0, 30 ]",
+      "OK both skill acknowledgements",
+      "OK guest reconnect",
+      "OK surrender, result and replay",
+      "OK rematch lobby, guest leave, host close"
+    ],
+    "oldGameMatch": [
+      "Cloud server 1",
+      "Origin: https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com",
+      "OK create and copy invitation",
+      "OK WebSocket and room settings",
+      "Issued skill [ 1, 2, 35 ]",
+      "Issued skill [ 0, 0, 35 ]",
+      "OK both skill acknowledgements",
+      "OK guest reconnect",
+      "OK surrender, result and replay",
+      "OK rematch lobby, guest leave, host close"
+    ],
+    "legacyEntrypoints": {
+      "status200": [
+        "/",
+        "v3/",
+        "v4/",
+        "v41/",
+        "v5/"
+      ],
+      "unchangedVsV50Branch": [
+        "index.html",
+        "v3/index.html",
+        "v5/index.html",
+        "v5/war.js",
+        "v5/app.js"
+      ]
+    }
+  },
+  "portable": {
+    "githubCommit": "e09da62c935d9afa730465263fdffa84e4a281b7",
+    "file": "Tianqing-v5.1-win-x64.zip",
+    "sizeBytes": 48096195,
+    "sha256": "8e3e6cd8418a2d5e0c6bbeb1bf19e050b502a8fc24f01356784b4ef25f7733f0",
+    "readBack": "verified GitHub zip",
+    "unpackedLocalFiles": 122,
+    "localTest": "PASS login, publish, conflict, PG or local readback, rollback, logout and 3 room snapshots R0–R2",
+    "testedOnWindows": false
+  },
+  "limitations": [
+    "No physical GPU or Windows desktop benchmark",
+    "Fixed encounters and scripted AI do not predict competitive win rate",
+    "Browser-online local fixture lacks a rules API. Its WebSocket server sends the authoritative room version. The production test uses both the real API and WSS."
+  ]
+}

@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
     page.on('pageerror', error => errors.push(error.stack));
     await page.setContent('<canvas id="layer" width="1000" height="720"></canvas>');
     for (const name of ['war.js','splendor.js']) {
-      await page.addScriptTag({path:path.join(__dirname, '../dist/v5', name)});
+      await page.addScriptTag({path:path.join(__dirname, '../dist/v51', name)});
     }
     const stats = await page.evaluate(async () => {
       const canvas = document.getElementById('layer');

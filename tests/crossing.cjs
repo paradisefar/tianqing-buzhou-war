@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),crypto=require('crypto');
-const {War,Crossing}=vm.runInNewContext(['war','crossing'].map(n=>fs.readFileSync('dist/v5/'+n+'.js','utf8')).join('\n')+';({War,Crossing})');
+const {War,Crossing}=vm.runInNewContext(['war','crossing'].map(n=>fs.readFileSync('dist/v51/'+n+'.js','utf8')).join('\n')+';({War,Crossing})');
 function play(act=0){
  const g=new War(0,1,()=>{},4009,0,1,1,true);
  Crossing.seed(g);

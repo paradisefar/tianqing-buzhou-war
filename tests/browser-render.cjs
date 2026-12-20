@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const url=new URL(process.argv[2]||'http://127.0.0.1:18540/v5/');
+const url=new URL(process.argv[2]||'http://127.0.0.1:18540/v51/');
 assert(['127.0.0.1','localhost'].includes(url.hostname));
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});

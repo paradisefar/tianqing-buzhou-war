@@ -54,15 +54,15 @@
    this.failure='';
   }
   async start(){
-   const digest=await crypto.subtle.digest('SHA-256',encoder.encode('tq-buzhou-room-v5:'+this.code));
-   this.target='tq50-'+Array.from(new Uint8Array(digest).slice(0,16),v=>v.toString(16).padStart(2,'0')).join('');
+   const digest=await crypto.subtle.digest('SHA-256',encoder.encode('tq-buzhou-room-v51:'+this.code));
+   this.target='tq51-'+Array.from(new Uint8Array(digest).slice(0,16),v=>v.toString(16).padStart(2,'0')).join('');
    if(this.closed)throw Error('已退出');
    const source=window.TQ_PEER_OPTIONS;
    const options={debug:0,...(typeof source==='function'?await source():source)};
    if(this.closed)throw Error('已退出');
-   const peer=this.peer=new Peer(this.host?this.target:'tq50guest-'+random(),options);
+   const peer=this.peer=new Peer(this.host?this.target:'tq51guest-'+random(),options);
    if(this.host){
-    this.worker=new Worker('host-worker.js?v=410');
+    this.worker=new Worker('host-worker.js?v=510');
     this.worker.onmessage=({data:{id,result}})=>this.resolve(id,result);
     this.worker.onerror=()=>{this.failure='房主模拟器加载失败，请刷新游戏页重试。';this.rejectAll()};
    }
@@ -98,7 +98,7 @@
    try {
     return await deadline((resolve,reject)=>{
      this.jobs.set(id,{resolve,reject});
-     this.worker.postMessage({id,remote,endpoint,body});
+     this.worker.postMessage({id,remote,endpoint,body,balance:Rules51.live});
     },5000,'模拟器没有响应');
    }finally{this.jobs.delete(id)}
   }

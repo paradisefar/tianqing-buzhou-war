@@ -1,6 +1,6 @@
 'use strict';
 // Paired mirror starts. Keep the same seeds and maps when swapping armies.
-const {War,recruits}=require(process.env.TQ_RULES||'../dist/v5/war.js'),assert=require('node:assert/strict');
+const {War,recruits}=require(process.env.TQ_RULES||'../dist/v51/war.js'),assert=require('node:assert/strict');
 for(const [f,g,map,base] of (process.env.EXTENDED?[[0,1,2,53],[1,2,3,64],[2,0,4,67],[0,1,7,104],[1,2,5,72],[2,0,6,81]]:[[0,1,0,73],[1,2,1,77],[2,0,2,72],[0,1,5,80],[1,2,6,99],[2,0,7,102]])){
  const seed=base+Number(process.env.SEED_OFFSET||0);
  if(process.env.SKIP_MIRRORS&&f===2)continue;

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="../">
+<meta name="referrer" content="no-referrer"><title>造化工坊 · Tianqing Studio</title>
+<link rel="icon" href="art/1.webp"><link rel="stylesheet" href="studio/studio.css?v=510">
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M30 2 55 17V44L30 58 5 44V17Z M5 39 20 18 24 25 30 12 48 43H12L30 12 M20 43 30 26 40 43M11 17 30 6 49 17M20 48H40L30 53Z"/></svg><div><strong>造化工坊</strong><small>TIANQING STUDIO</small></div></div>
+ <nav id="nav"><button data-page="edit" class="active">数值设计</button><button data-page="global">全局控制</button><button data-page="lab">平衡试炼</button><button data-page="history">发布记录</button></nav>
+ <div class="tools"><span id="status" class="badge">连接中</span><button id="account">管理登录</button><button id="publish" class="gold">发布配置 ↗</button></div>
+</header>
+<div id="notice" hidden></div>
+<main>
+ <section id="edit">
+ <aside class="card">
+  <div class="asideTitle">阵营 <span>01 — 03</span></div>
+  <div id="clans" class="switch"></div>
+  <div class="asideTitle">兵种 <span>09</span></div>
+  <div id="roster"></div>
+  <div class="asideFoot"><a href="./" target="_blank" rel="noopener">进入 v5.1 游戏 ↗</a></div>
+ </aside>
+ <div class="work">
+ <div class="titleRow"><div><div class="overline" id="category"></div><h1 id="name"></h1></div><div class="buttons"><button id="undo">撤销</button><button id="restore">还原本页</button><button id="play" class="jade">▷　试玩草稿</button></div></div>
+ <div class="editorGrid">
+ <div class="card preview">
+  <div class="view"><span class="overline">三维预览</span><button id="rotate" title="自动旋转">⟳</button>
+   <canvas width="560" height="530" id="model" aria-label="当前兵种三维预览，拖动旋转，滚轮缩放"></canvas>
+   <div class="modeltools"><button id="minus" aria-label="缩小">−</button><span>拖动旋转</span><button id="plus" aria-label="放大">＋</button></div>
+  </div>
+  <div class="switch" id="motions"><button data-pose="0" class="active">待机</button><button data-pose="1">行军</button><button data-pose="2">攻击</button></div>
+  <div class="previewInfo" id="metrics"></div>
+ </div>
+ <div class="card props">
+  <div id="tabs"><button data-tab="u" class="active">兵种</button><button data-tab="s">战技</button><button data-tab="m">克制</button><button data-tab="t">科技树</button><button data-tab="e">经济</button></div>
+  <div id="form"></div>
+ </div>
+ </div>
+ <footer><span id="draftState" role="status"></span><div class="buttons"><button id="diff">查看改动</button><button id="export">导出</button><button id="import">导入</button><input type="file" id="file" accept=".json" hidden></div></footer>
+ </div></section>
+ <section id="global" hidden>
+  <div class="titleRow"><div><div class="overline">WORLD SETTINGS</div><h1>全局控制</h1></div>
+   <div class="buttons"><button id="gUndo">撤销</button><button id="gReset">还原本页</button><button id="gTry" class="jade">▷　试玩草稿</button></div>
+  </div>
+  <div class="worldGrid">
+   <article class="card pad">
+    <div class="switch" id="gSwitch"><button data-panel="e">人口与经济</button><button data-panel="h">建筑</button><button data-panel="g">对局规则</button><button data-panel="home">首页布局</button></div>
+    <div id="globalForm"></div>
+   </article>
+   <article class="card pad" id="globalView"></article>
+  </div>
+  <footer><span id="gState"></span><div class="buttons"><button id="gDiff">查看改动</button><button id="gExport">导出</button><button id="gImport">导入</button></div></footer>
+ </section>
+ <section id="lab" hidden>
+  <div class="titleRow"><div><div class="overline">BALANCE LAB</div><h1>平衡试炼</h1></div><button id="sandbox" class="jade">进入自定义战场 ↗</button></div>
+  <div class="labgrid">
+  <article class="card pad"><h2>试炼设置</h2>
+   <label>对战方式<select id="method"><option value="equal">等人数交锋</option><option value="cost">等灵玉预算</option><option value="ai">完整 AI 对局</option></select></label>
+   <label>我方<select id="left"></select></label><label>对手<select id="right"></select></label>
+   <div class="pair"><label id="sizeLabel"><span id="sizeCaption">每队人数</span><input type="number" id="size" value="8" min="1" max="100"></label>
+   <label>每版场次<select id="rounds"><option>2</option><option selected>10</option><option>30</option><option>100</option><option>1000</option></select></label></div>
+   <label>战场<select id="map"></select></label>
+   <label id="spellrow" class="check"><input id="spells" type="checkbox" checked> 尝试施放主动战技</label>
+   <p id="methodInfo"></p><button id="run" class="gold wide">开始对照试炼</button>
+  </article>
+  <article class="card pad"><div class="titleRow"><h2>实战对照</h2><button id="saveResults" disabled>导出报告</button></div>
+   <p id="reportNote">同一批种子分别运行已发布版和当前草稿，轮换起始方。</p>
+   <progress id="progress" value="0" max="1"></progress>
+   <div id="report"></div>
+   <div class="labscene"><canvas id="battle" width="960" height="360"></canvas><span>对局抽样 · 俯视图</span></div>
+  </article>
+  </div>
+ </section>
+ <section id="history" hidden>
+  <div class="titleRow"><div><div class="overline">VERSION HISTORY</div><h1>发布记录</h1></div><button id="reload">刷新版本</button></div>
+  <article class="card pad"><p>新对局和新房间使用最新版本。回滚会生成一条新记录，保留原有历史。</p><div id="historyRows"></div></article>
+ </section>
+</main>
+<dialog id="modal"><form id="box" method="dialog"></form></dialog>
+<div id="toast" hidden role="status"></div>
+<script src="three.js"></script><script src="kernel.js"></script><script src="war.js"></script>
+<script src="sculpture.js"></script><script src="patina.js"></script><script src="legion.js"></script>
+<script src="endpoint.js"></script><script src="studio/ui.js"></script><script src="studio/lab.js"></script>
+</body></html>

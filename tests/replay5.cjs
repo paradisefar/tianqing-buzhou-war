@@ -3,7 +3,7 @@
 // Replay the same tick-stamped command in the JS fallback without the worker.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{Worker}=require('node:worker_threads');
 const {once}=require('node:events'),assert=require('node:assert/strict');
-const dir=path.resolve(__dirname,'../dist/v5'),opt=[0,1,3232,1,1,1,1];
+const dir=path.resolve(__dirname,'../dist/v51'),opt=[0,1,3232,1,1,1,1];
 const {War,Pass5,Crossing}=vm.runInNewContext(['war','pass','crossing'].map(n=>fs.readFileSync(dir+'/'+n+'.js','utf8')).join('\n')+';({War,Pass5,Crossing})');
 async function run(){
  const worker=new Worker(`

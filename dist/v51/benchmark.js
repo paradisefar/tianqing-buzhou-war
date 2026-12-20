@@ -64,7 +64,7 @@ else (()=>{
    stopped=true;bar.remove();$('play').inert=false;
    const values=history.slice().sort((a,b)=>a-b),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
    const sorted=steps.slice().sort((a,b)=>a-b);
-   const result={version:'5.0-alpha.1',engine:TQE5.stats(),route:location.pathname,simSamples:steps.length,elapsedMs:Math.round(values.reduce((x,y)=>x+y,0)),p95:+values[Math.ceil(.95*values.length)-1].toFixed(2),units:n,visible:Math.round(mean(visible)),drawCalls:Math.round(mean(calls)),triangles:Math.round(mean(triangles)),
+   const result={version:'5.1-beta.1',engine:TQE5.stats(),route:location.pathname,simSamples:steps.length,elapsedMs:Math.round(values.reduce((x,y)=>x+y,0)),p95:+values[Math.ceil(.95*values.length)-1].toFixed(2),units:n,visible:Math.round(mean(visible)),drawCalls:Math.round(mean(calls)),triangles:Math.round(mean(triangles)),
     msSimulationP95:+(sorted[Math.ceil(sorted.length*.95)-1]||0).toFixed(2),
     webgpu:MistGPU.available,pbr:Patina.status,quality:low?'low':'high',frames:values.length,fps:+(1000/mean(values)).toFixed(1),p99:+values[Math.ceil(.99*values.length)-1].toFixed(2),
     low:+(1000/mean(values.slice(-Math.ceil(.01*values.length)))).toFixed(1)};

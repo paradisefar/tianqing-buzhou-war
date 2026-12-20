@@ -6,9 +6,9 @@ import webbrowser
 root=Path(__file__).resolve().parent
 if root.name=='tools':
     root=root.parent/'dist'
-root=root/'v5'
+root=root/'v51'
 if not (root/'index.html').is_file():
-    raise SystemExit('Missing v5/index.html. Extract the entire ZIP first.')
+    raise SystemExit('Missing v51/index.html. Extract the entire ZIP first.')
 class Handler(SimpleHTTPRequestHandler):
     extensions_map={**SimpleHTTPRequestHandler.extensions_map,'.js':'application/javascript','.wasm':'application/wasm','.ktx2':'image/ktx2','.webp':'image/webp'}
     def log_message(self,format,*args):
