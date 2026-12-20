@@ -2233,6 +2233,47 @@ const TQBalance=(()=>{
  for(const [key,label,initial,length] of [['title','首页副标题','昆仑千军',8],['notice','首页公告','',56]]){
   base['home.'+key]=initial;fields['home.'+key]={label,length}
  }
+ // Combat rates operate on editable base stats. Workers, rooms and replays
+ // exchange the raw rule set, never an already scaled table.
+ const rateKeys=new Map(),combatKeys=new Map();
+ for(const [rate,label,initial,pattern] of [
+  ['move','移动速度',1,'u.#.speed'],['attack','普通攻击速度',1,'u.#.period'],
+  ['cooldown','技能冷却时长',1,'s.#.cd'],['windup','技能前摇时长',1,'s.#.wind'],
+  ['mouse','锁定鼠标灵敏度',1],['edge','边缘移屏速度',1.25]
+ ]){
+  const key='rate.'+rate;
+  field(key,label,initial,.25,4,.05);
+  if(!pattern)continue;
+  const list=[];
+  for(let f=0;f<teams.length;f++)for(const k of recruits)if(k){
+   const stat=pattern.replace('#',100*f+k);
+   rateKeys.set(stat,key);list.push(stat)
+  }
+  combatKeys.set(key,list)
+ }
+ function effective(key,values){
+  const raw=values[key]??base[key],rate=rateKeys.get(key);
+  if(!rate||!Object.hasOwn(values,rate))return raw;
+  const n=rate==='rate.attack'?raw/values[rate]:raw*values[rate];
+  const {min,max}=fields[key],scale=key.startsWith('s.')?10:100;
+  return clamp(Math.round(n*scale+1e-8)/scale,min,max)
+ }
+ // Fold old uniform per-unit edits only when all 24 entries agree exactly.
+ // A mixed table, even one with a single exception, remains editable as is.
+ function asDraft(data){
+  const values=validate(data);
+  if(Object.keys(values).some(k=>k.startsWith('rate.')))return values;
+  for(const [rate,list] of combatKeys){
+   if(!list.every(key=>Object.hasOwn(values,key)))continue;
+   const first=list[0],ratio=values[first]/base[first];
+   const n=Math.round((rate==='rate.attack'?1/ratio:ratio)*20)/20;
+   if(n===1||n<fields[rate].min||n>fields[rate].max)continue;
+   if(!list.every(key=>Math.abs(values[key]/base[key]-ratio)<1e-8&&effective(key,{[rate]:n})===values[key]))continue;
+   for(const key of list)delete values[key];
+   values[rate]=n
+  }
+  return values
+ }
  function validate(data){
   if(!data||typeof data!=='object'||Array.isArray(data))throw Error('配置格式不正确');
   const clean={};
@@ -2260,13 +2301,16 @@ const TQBalance=(()=>{
  }
  let splitSkills=false;
  function apply(revision){
-  const values=validate(revision.values);
-  for(const k of new Set([...Object.keys(applied),...Object.keys(values)]))changes.get(k)?.(values[k]??base[k]);
-  splitSkills=Object.keys(values).some(k=>(k.endsWith('.wind')||k.endsWith('.cd'))&&Math.round(values[k]*10)%2===1);
-  applied=Object.freeze(values);current=Object.freeze({id:revision.id,values:applied});
+  const values=validate(revision.values),resolved={...values};
+  for(const [rate,list] of combatKeys)if(Object.hasOwn(values,rate)){
+   for(const key of list)resolved[key]=effective(key,values)
+  }
+  for(const k of new Set([...Object.keys(applied),...Object.keys(resolved)]))changes.get(k)?.(resolved[k]??base[k]);
+  splitSkills=Object.keys(resolved).some(k=>k.startsWith('s.')&&(k.endsWith('.wind')||k.endsWith('.cd'))&&Math.round(resolved[k]*10)%2===1);
+  applied=Object.freeze(resolved);current=Object.freeze({id:revision.id,values:Object.freeze(values)});
   return current
  }
- return {validate,apply,get splitSkills(){return splitSkills},base:Object.freeze(base),fields,stats,get current(){return current},get(k){return applied[k]??base[k]},research,branches,teams,names,arts,recruits,ranks:ranks41}
+ return {validate,apply,asDraft,effective,rateKey:k=>rateKeys.get(k),get splitSkills(){return splitSkills},base:Object.freeze(base),fields,stats,get current(){return current},get(k){return applied[k]??base[k]},research,branches,teams,names,arts,recruits,ranks:ranks41}
 })();
 function val51(k){return TQBalance.get(k)}
 function effect51(id){return val51('s.'+id+'.effect')}

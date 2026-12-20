@@ -431,7 +431,7 @@ function scrollEdges(now,seconds){
  if(edgeBlocked()||keyMove.size)return resetEdge();
  // Apply the existing distance curve on the very first frame. The multiplier
  // follows the clamp, including at the minimum and maximum screen sizes.
- const travel=clamp(Math.min(innerWidth,innerHeight*1.7)*.94,640,1370)*1.25*Math.min(.1,seconds);
+ const travel=clamp(Math.min(innerWidth,innerHeight*1.7)*.94,640,1370)*val51('rate.edge')*Math.min(.1,seconds);
  let oldX=view.x,oldY=view.y;
  panAt(oldX,oldY,motion.dx*travel/view.sx,motion.dy*travel/view.sy);
  rim.hidden=oldX===view.x&&oldY===view.y;
@@ -1098,7 +1098,7 @@ const planFormation=(()=>{
   if(disabled||!window.Worker||location.protocol==='file:'||document.querySelector('meta[http-equiv="Content-Security-Policy"]'))return;
   try{
    if(!worker){
-    worker=new Worker('routes-worker.js?v=511');
+    worker=new Worker('routes-worker.js?v=512');
     worker.onerror=()=>{disabled=true;worker.terminate()};
     worker.onmessage=({data})=>{
      if(current!==game||data.version!==batch||version!==game.version)return;

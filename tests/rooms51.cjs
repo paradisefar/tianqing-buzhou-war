@@ -36,7 +36,8 @@ async function main(){
  const key=fs.readFileSync(process.env.TQ_OWNER_FILE||'build/local51/studio.key','utf8').trim();
  token=(await request('login',{key})).token;
  assert.deepEqual(await seat(a,true),old);
- const values={'h.4.hp':6312,'e.cap':185,'g.magic':45,'u.1.hp':191,'home.title':'试炼测试','home.trial':0};
+ const values={'h.4.hp':6312,'e.cap':185,'g.magic':45,'u.1.hp':191,'home.title':'试炼测试','home.trial':0,
+  'rate.move':1.5,'rate.attack':1.6,'rate.cooldown':.75,'rate.windup':.75,'rate.mouse':1.5,'rate.edge':2};
  const next=await request('publish',{base:old.id,values,note:'上线前规则隔离检查'});
  try{
   assert.deepEqual(next,{id:old.id+1,values});

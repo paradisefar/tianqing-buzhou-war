@@ -1,9 +1,10 @@
 # 天倾 v5.1 Beta 1 · 造化工坊
 
-[游戏](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v51/) · [造化工坊](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v51/studio/) · [下载 Windows x64 版](https://raw.githubusercontent.com/paradisefar/tianqing-buzhou-war/e09da62c935d9afa730465263fdffa84e4a281b7/v5.1/Tianqing-v5.1-win-x64.zip) · [使用及测试说明](https://github.com/paradisefar/tianqing-buzhou-war/blob/v5.1.0-beta.1/docs/v5.1.md)
+[游戏](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v51/) · [造化工坊](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v51/studio/) · [下载 Windows x64 版](https://raw.githubusercontent.com/paradisefar/tianqing-buzhou-war/e09da62c935d9afa730465263fdffa84e4a281b7/v5.1/Tianqing-v5.1-win-x64.zip) · [使用及测试说明](docs/v5.1.md)
 
 - 工坊提供三族 27 个兵种的属性、战技与克制编辑，以及研究与传承配置。
 - 全局控制可改人口、经济、18 套建筑参数、对局规则和首页显示项。调整首页时可以直接看到真实菜单。
+- [全局控制 → 速度倍率](https://buzhoushan2-bruce-playground-d9encpr4a67ccf7.webapps.tcloudbase.com/v51/studio/#rates) 可统一调整 24 个战斗兵种的移速、攻速、技能冷却和前摇时长，以及锁定鼠标灵敏度和边缘移屏速度。
 - 用相同种子对比已发布版与草稿，可选择等人数、等灵玉或完整 AI 模拟。可进入试玩、导出报告。
 - 发布和回滚须使用管理员密钥。新规则只应用到新对局，新房间的两个席位共享一个规则版本。
 - Windows 解压后运行 `Start.cmd`。本机首次启动自动生成 `build/local51/studio.key`。它仅用于本机服务。

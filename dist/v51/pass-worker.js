@@ -1,7 +1,7 @@
 // Single writer for the large offline battle. The main thread only requests
 // fixed steps, so pause, speed, replay and backgrounding retain their semantics.
 'use strict';
-importScripts('kernel.js','war.js?v=511','pass.js','crossing.js');
+importScripts('kernel.js','war.js?v=512','pass.js','crossing.js');
 let g,events=[];
 self.onmessage=({data:d})=>{
  if(d.opt){

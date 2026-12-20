@@ -129,3 +129,30 @@ dialog .buttons{justify-content:flex-end;margin-top:20px}
 @media(max-width:1100px){nav{gap:12px}.tools{gap:6px}header{gap:14px}.tools .badge{margin-right:0}}
 @media(max-width:950px){.worldGrid{grid-template-columns:1fr}#globalView{position:static}.tools .badge{display:none}}
 @media(max-width:570px){#global .titleRow{flex-wrap:wrap;gap:12px}#gSwitch button{font-size:12px}nav{gap:3px}nav button{font-size:14px}}
+.appliedStat{display:block;color:var(--mint);font-size:12px;margin-top:4px;font-variant-numeric:tabular-nums}
+.rateField{min-width:0}
+.rateField .num input{color:var(--gold)}
+.rateField input[type=range]{display:block;margin:5px 0 0;height:20px;border:0;padding:0;accent-color:var(--mint);cursor:pointer;touch-action:pan-y}
+.rateHelp{margin:12px 0 19px}
+.rateHelp+.group,.rateFoot{border-top:1px solid var(--line);padding-top:16px}
+.rateFoot{margin-top:18px}
+.rateFoot button{font-size:13px;padding:6px 10px}
+.rateUnit{display:flex;align-items:center;gap:16px;margin:18px 0}
+.rateUnit img{width:72px;height:72px;object-fit:cover;border:1px solid #7b6545;border-radius:8px}
+.rateUnit label{flex:1}
+.rateTable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.rateTable th,.rateTable td{color:#bfd0c9;font-weight:400;border-bottom:1px solid var(--line);padding:13px 0;text-align:right}
+.rateTable th:first-child{text-align:left}
+.rateTable thead th{color:var(--muted);font-size:12px;padding:7px 0}
+.rateTable td:last-child{color:var(--gold);font-size:16px}
+.rateTable .changed td:last-child{color:var(--mint);font-weight:600}
+.rateTable tr:nth-child(5) th,.rateTable tr:nth-child(5) td{padding-top:20px}
+@media(max-width:570px){
+ #gSwitch{flex-wrap:wrap}
+ #gSwitch button{min-width:28%}
+ #globalForm .fields:has(.rateField){gap:14px 10px}
+ #globalForm .rateField label small{float:none;display:block;height:16px;max-width:100%}
+ .rateTable th,.rateTable td,.rateTable td:last-child{font-size:12px}
+ .rateUnit{gap:10px}
+ .rateUnit img{width:54px;height:54px}
+}

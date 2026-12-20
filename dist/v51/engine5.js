@@ -30,7 +30,7 @@ const TQE5=(()=>{
  }
  function start(opt){
   if(!window.Worker||location.protocol==='file:'||new URLSearchParams(location.search).has('serial'))return;
-  try{worker=new Worker('pass-worker.js?v=511')}catch{return}
+  try{worker=new Worker('pass-worker.js?v=512')}catch{return}
   owner=game;byId=new Map(game.people.map(u=>[u.id,u]));
   worker.onerror=()=>{if(owner===game)recover();else stop()};
   worker.onmessage=({data:d})=>{

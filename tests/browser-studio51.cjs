@@ -55,7 +55,7 @@ const local='http://127.0.0.1:18551/v51/',base=process.argv[2]||local;
   assert(sample[0]===333&&sample[1]>=888&&sample[2]===2&&sample[3]===25&&sample[4]===4);
   await play.close();console.log('PASS game preview',sample);
   if(base===local){
-   await tap('#publish');await p.fill('#owner',fs.readFileSync('build/local51/studio.key','utf8').trim());await tap('#proceed');await p.fill('#note','e2e');await tap('#proceed');
+   await tap('#publish');await p.fill('#owner',fs.readFileSync((process.env.TQ_DATA||'build/local51')+'/studio.key','utf8').trim());await tap('#proceed');await p.fill('#note','e2e');await tap('#proceed');
    await p.waitForFunction(v=>UI51.live.id===v+1,revision);
    const g=await ctx.newPage();await g.goto(base);await g.click('#begin');await g.click('#start');
    await g.waitForFunction(()=>game?.frame>0,null,{timeout:95000});

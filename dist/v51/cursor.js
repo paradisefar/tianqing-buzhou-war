@@ -99,7 +99,8 @@ const mouseFence=(()=>{
    // Chromium sends both streams under lock. Consume every delta exactly once.
    if(e.type==='pointermove')usesPointer=true;
    else if(usesPointer)return;
-   x+=e.movementX;y+=e.movementY;motion=e;place();
+   const gain=val51('rate.mouse');
+   x+=e.movementX*gain;y+=e.movementY*gain;motion=e;place();
    return
   }
   if(e.cancelable)e.preventDefault();

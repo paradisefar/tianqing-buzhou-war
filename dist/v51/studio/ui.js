@@ -60,7 +60,7 @@ const UI51=(()=>{
   }catch{localSaved=false}
  }
  function metrics(){
-  const u=key=>get('u.'+id()+'.'+key),d=arts[id()],s=key=>get('s.'+id()+'.'+key);
+  const u=key=>B.get('u.'+id()+'.'+key),d=arts[id()],s=key=>B.get('s.'+id()+'.'+key);
   const metrics=tab==='e'?[['开局灵玉',get('e.jade')],['采集者',get('e.workers')],['人口上限',get('e.cap')]]:tab==='s'?[['冷却秒数',s('cd')],['前摇秒数',s('wind')],['施法距离',s('range')||'自身']]:tab==='t'?[['研究灵玉',get(prefix()+'jade')],['研究琥珀',get(prefix()+'amber')],['研究秒数',get(prefix()+'time')]]:[['生命值',u('hp')],['基础秒伤',num(u('attack')/u('period'))],['每分钟训练',num(60/u('time')*(id()===101?2:1))]];
   const desc=tab==='e'?'每分钟基础收入 '+get('e.income')+' 灵玉，神力恢复 '+get('e.regen')+'。资源和采集设定作用于常规对局。':tab==='t'?'完成研究需 '+get(prefix()+'time')+' 秒，消耗 '+get(prefix()+'jade')+' 灵玉、'+get(prefix()+'amber')+' 琥珀。':tab==='s'?B.fields['s.'+id()+'.effect'].label+' '+s('effect')+'，从开始施法到再次就绪约 '+num(s('wind')+s('cd'))+' 秒。':blurbs[f][k]+'。'+(id()===101?'每批训练两只。':'')+'单次训练消耗 '+u('jade')+' 灵玉和 '+u('amber')+' 琥珀。';
   $('metrics').innerHTML='<div class="readouts">'+metrics.map(([name,v])=>'<div><span>'+name+'</span><strong>'+v+'</strong></div>').join('')+'</div><div class="info"><b>'+(tab==='e'?'经济预览':tab==='t'?'研究预览':'战技 · '+d.name)+'</b><p>'+desc+'</p></div>'
@@ -76,14 +76,21 @@ const UI51=(()=>{
   for(const input of document.querySelectorAll('#form [data-key],#globalForm [data-key]')){
    const key=input.dataset.key,changed=dirty.includes(key),label=input.closest('label');
    label.classList.toggle('dirty',changed);
-   label.querySelector('small').textContent=changed?'原 '+(B.fields[key].options?.[old(key)]??old(key)):''
+   const rate=B.rateKey(key),isRate=key.startsWith('rate.');
+   label.querySelector('small').textContent=changed?'原 '+(B.fields[key].options?.[old(key)]??old(key))+(isRate?'×':''):'';
+   if(rate){
+    const note=label.querySelector('.appliedStat');
+    note.textContent='基础 '+(rate==='rate.attack'?'÷':'×')+' '+get(rate)+' → 实战 '+B.get(key)+(key.endsWith('.speed')?'':' 秒');
+    note.hidden=get(rate)===1
+   }
   }
   metrics();globalPreview()
  }
- function update(next,render=true){
+ function update(next,render=true,merge=false){
   const clean=B.validate(next);
   if(JSON.stringify(clean)!==JSON.stringify(draft)){
-   stack.push({...draft});if(stack.length>100)stack.shift();draft=clean;edited=true
+   if(!merge){stack.push({...draft});if(stack.length>100)stack.shift()}
+   draft=clean;edited=true
   }
   if(render)form();else track()
  }
@@ -97,7 +104,8 @@ const UI51=(()=>{
   const {label,min,max,step,options}=B.fields[key],n=get(key);
   if(B.fields[key].length)return '<label>'+label+'<small></small><input type="text" data-key="'+key+'" value="'+esc(n)+'" maxlength="'+B.fields[key].length+'" placeholder="留空隐藏"></label>';
   const ctrl=options?'<select data-key="'+key+'">'+selectHTML(options,n)+'</select>':'<div class="num"><button data-step="-1" aria-label="减少'+label+'">−</button><input type="number" data-key="'+key+'" aria-label="'+label+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+n+'"><button data-step="1" aria-label="增加'+label+'">＋</button></div>';
-  return '<label>'+label+'<small></small>'+ctrl+'</label>'
+  const rate=B.rateKey(key);
+  return '<label>'+(rate?'基础':'')+label+(key.startsWith('rate.')?' · ×':'')+'<small></small>'+ctrl+(rate?'<span class="appliedStat"></span>':'')+'</label>'
  }
  function form(save=true){
   const p=prefix();
@@ -106,7 +114,7 @@ const UI51=(()=>{
   let body='';
   if(tab==='u')body=group('作战属性',keys.slice(0,6),'基础数值','triple')+group('视野与训练',keys.slice(6),id()===101?'一批两名':'一批一名','triple');
   if(tab==='s'){
-   const a=arts[id()];body=group(a.name,keys,'目标 · '+a.target)+'<p>基础机制　'+a.text+'</p><p>以上机制描述保留出厂数值，实际取值以输入框为准。</p><div class="group"><h3>配合与反制</h3><p>'+a.combo+'</p><p>'+a.counter+'</p></div>'
+   const a=arts[id()];body=group(a.name,keys,'目标 · '+a.target)+'<p>基础机制　'+a.text+'</p><p>机制描述保留出厂数值。实战数值已计入全局倍率。</p><div class="group"><h3>配合与反制</h3><p>'+a.combo+'</p><p>'+a.counter+'</p></div>'
   }
   if(tab==='m')body=group('对各类敌军的伤害倍率',keys,'× 基础伤害')+'<p>跨阵营按兵种定位计算。1 表示原伤害，实际承伤另计护甲、地形和战技。</p>';
   if(tab==='e')body=group('开局资源',keys.slice(0,3).concat(keys.slice(-1)))+group('人口与建筑',keys.slice(3,7))+group('生产与采集',keys.slice(7,-1));
@@ -167,20 +175,20 @@ const UI51=(()=>{
   if(spin)angle+=Math.min(100,t-prev)*.00055;
   prev=t;dirtyView=false;ctx.clearRect(0,0,560,530);
   const a={f,k,dir:angle,walking:pose===1};
-  const scale=pose===1?clamp(get('u.'+id()+'.speed')/90,.35,3):pose===2?clamp(2/get('u.'+id()+'.period'),.12,4):1;
+  const scale=pose===1?clamp(B.get('u.'+id()+'.speed')/90,.35,3):pose===2?clamp(2/B.get('u.'+id()+'.period'),.12,4):1;
   if(!archiveModel(ctx,a,{time:t*.001*scale,pose,zoom})){
    const img=Pavilion.frame(a,t*.001,480,0,true);ctx.drawImage(img,40,25,480,480)
   }
  }
  requestAnimationFrame(frame);
- const captions={u:'兵种',s:'战技',m:'克制',t:'研究',b:'传承',e:'经济',g:'对局',h:'建筑',home:'首页'};
+ const captions={rate:'速度倍率',u:'兵种',s:'战技',m:'克制',t:'研究',b:'传承',e:'经济',g:'对局',h:'建筑',home:'首页'};
  function detail(key){
   const [group,n]=key.split('.');
-  let obj=['e','home','g'].includes(group)?'':group==='t'?research[n]:group==='b'?branches[n][0]:teams[Math.floor(n/100)]+' '+names[Math.floor(n/100)][+n%100];
+  let obj=['e','home','g','rate'].includes(group)?'':group==='t'?research[n]:group==='b'?branches[n][0]:teams[Math.floor(n/100)]+' '+names[Math.floor(n/100)][+n%100];
   return captions[group]+' '+obj+' · '+B.fields[key].label
  }
  function delta(){
-  return dirty.length?dirty.map(key=>'<div class="row"><span>'+detail(key)+'</span><em>'+esc(B.fields[key].options?.[old(key)]??old(key))+' → '+esc(B.fields[key].options?.[get(key)]??get(key))+'</em></div>').join(''):'<p>当前草稿与线上一致。</p>'
+  return dirty.length?dirty.map(key=>'<div class="row"><span>'+detail(key)+'</span><em>'+esc(B.fields[key].options?.[old(key)]??old(key))+' → '+esc(B.fields[key].options?.[get(key)]??get(key))+(key.startsWith('rate.')?' ×':'')+'</em></div>').join(''):'<p>当前草稿与线上一致。</p>'
  }
  $('diff').onclick=()=>modal('改动明细',delta(),'重置全部',dirty.length?()=>{parent=live.id;update(live.values);notice()}:null);
  function download(data,name){
@@ -193,7 +201,7 @@ const UI51=(()=>{
    const file=e.target.files[0];if(!file)return;
    if(file.size>65536)throw Error('配置文件超过 64 KB');
    const x=JSON.parse(await file.text());if(x.schema!==51)throw Error('需要 v5.1 配置文件');
-   update(x.values);toast('已导入为草稿')
+   update(B.asDraft(x.values));toast('已导入为草稿')
   }catch(e){toast(e.message)}finally{$('file').value=''}
  };
  function sandbox(opts){
@@ -208,7 +216,7 @@ const UI51=(()=>{
  }
  $('play').onclick=()=>sandbox(null);
  function adopt(v){
-  live={id:v.id,values:B.validate(v.values)};online=true;
+  live={id:v.id,values:B.asDraft(v.values)};online=true;
   $('status').textContent=(TQ51_STATIC?'云托管 R':location.port==='18551'?'本机 R':'在线 R')+live.id
  }
  function conflict(){
@@ -256,7 +264,7 @@ const UI51=(()=>{
     const div=document.createElement('div');div.className='row';
     div.innerHTML='<div><strong>R'+Number(r.id)+(r.id===live.id?'　·　当前':'')+'</strong>　'+(r.kind==='rollback'?'回滚至 R'+Number(r.from):esc(r.note)||'发布配置')+'<br><span>'+(r.at?new Date(r.at).toLocaleString():'初始版本')+'　/　相对初始配置 '+Number(r.count)+' 项变化</span></div><div class="buttons"><button>载入草稿</button>'+(r.id!==live.id?'<button class="jade">回滚</button>':'')+'</div>';
     div.querySelector('button').onclick=async()=>{
-     try{const d=await call('version',{id:r.id});parent=live.id;clearConflict();update(d.values);show('edit');toast('已载入 R'+r.id+' 的配置')}catch(e){toast(e.message)}
+     try{const d=await call('version',{id:r.id});parent=live.id;clearConflict();update(B.asDraft(d.values));show('edit');toast('已载入 R'+r.id+' 的配置')}catch(e){toast(e.message)}
     };
     const back=div.querySelector('.jade');
     if(back)back.onclick=()=>modal('回滚到 R'+r.id,'<p>将生成新版本并保留原有记录。'+(dirty.length?'当前草稿会被替换，请先导出保存。':'')+'</p>','确认回滚',()=>commit('rollback',{id:r.id}));
@@ -267,8 +275,49 @@ const UI51=(()=>{
  async function refresh(){await sync();await historyRows()}
  $('reload').onclick=refresh;
  let panel='e',clan=0,house=4,gKeys=[],resize;
- const blocks={e:'人口与经济',h:'建筑',g:'对局规则',home:'首页布局'};
+ const blocks={rate:'速度倍率',e:'人口与经济',h:'建筑',g:'对局规则',home:'首页布局'};
  const homes=[4,5,9,10,11,12];
+ let rateUnit=1;
+ function rateGroup(title,list,caption){
+  const render=key=>{
+   const {min,max,step,label}=B.fields[key];
+   return '<div class="rateField">'+inputHTML(key)+'<input type="range" aria-label="'+label+'滑杆" data-slider="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+get(key)+'"></div>'
+  };
+  return '<div class="group"><div class="line"><h3>'+title+'</h3><small>'+caption+'</small></div><div class="fields">'+list.map(render).join('')+'</div></div>'
+ }
+ function bindRates(root){
+  for(const slider of root.querySelectorAll('[data-slider]')){
+   const key=slider.dataset.slider,input=slider.parentElement.querySelector('[data-key]');
+   let dragging=false;
+   slider.oninput=()=>{
+    input.value=slider.value;input.setCustomValidity('');input.style.borderColor='';
+    update({...draft,[key]:+slider.value},false,dragging);
+    dragging=true
+   };
+   slider.onchange=slider.onblur=slider.onpointercancel=()=>dragging=false
+  }
+  $('neutralRates').onclick=()=>update({...draft,...Object.fromEntries(gKeys.map(k=>[k,1]))});
+  $('rateUnit').onchange=e=>{rateUnit=+e.target.value;globalPreview()}
+ }
+ function previewRates(){
+  for(const slider of $('globalForm').querySelectorAll('[data-slider]')){
+   const value=get(slider.dataset.slider);
+   if(+slider.value!==value)slider.value=value;
+   slider.setAttribute('aria-valuetext',value+' 倍')
+  }
+  const unit='u.'+rateUnit+'.',art='s.'+rateUnit+'.',photo=$('rateArt');
+  const src='art/'+icon(Math.floor(rateUnit/100),rateUnit%100)+'.webp';
+  if(photo.getAttribute('src')!==src)photo.src=src;
+  const rows=[
+   ['移动速度',unit+'speed',''],['普攻间隔',unit+'period',' 秒'],
+   ['技能冷却',art+'cd',' 秒'],['技能前摇',art+'wind',' 秒'],
+   ['锁定输入 100 像素','rate.mouse',' 像素',100],['边缘移屏速度','rate.edge','×']
+  ];
+  $('summary51').innerHTML='<table class="rateTable"><thead><tr><th>实战参数</th><th>'+(online?'线上 R'+live.id:'本地基线')+'</th><th>当前草稿</th></tr></thead><tbody>'+rows.map(([title,key,suffix,factor=1])=>{
+   const prev=B.effective(key,live.values),next=B.get(key);
+   return '<tr class="'+(prev!==next?'changed':'')+'"><th scope="row">'+title+'</th><td>'+num(prev*factor)+suffix+'</td><td>'+num(next*factor)+suffix+'</td></tr>'
+  }).join('')+'</tbody></table>'
+ }
  function globalPanel(){
   resize?.disconnect();
   const root=$('globalForm'),side=$('globalView'),prefix=panel==='h'?'h.'+(100*clan+house)+'.':panel+'.';
@@ -279,6 +328,14 @@ const UI51=(()=>{
   if(panel==='e'){
    html=group('人口与扩建',gKeys.slice(3,7))+group('开局资源',gKeys.slice(0,3).concat(gKeys.slice(-1)))+group('生产与采集',gKeys.slice(7,-1));
    hint='防御台和矿坊完工时增加人口容量。人口上限限制后续招募，千军争渡与演武关卡有各自的开局编制。'
+  }else if(panel==='rate'){
+   const units=teams.map((team,f)=>'<optgroup label="'+team+'">'+selectHTML(Object.fromEntries(B.recruits.slice(1).map(k=>[100*f+k,team+' · '+names[f][k]])),rateUnit)+'</optgroup>').join('');
+   html=rateGroup('战斗单位',gKeys.slice(0,4),'三阵营 · 24 个兵种')+
+    '<p class="rateHelp">攻速 2× 表示普攻间隔减半。冷却、前摇按时长计算，0.5× 表示用时减半。采集者和建筑保持原值。</p>'+
+    rateGroup('鼠标与视角',gKeys.slice(4),'未锁定时沿用系统指针')+
+    '<div class="line rateFoot"><small>0.25–4×　每格 0.05×</small><button id="neutralRates">全部设为 1×</button></div>';
+   top='<div class="rateUnit"><img alt="" id="rateArt"><label>预览兵种<select id="rateUnit" aria-label="预览兵种">'+units+'</select></label></div>';
+   hint='各兵种基础值可在「数值设计」里微调。结果受属性上下限约束，技能时长取整到 0.1 秒。发布后用于新对局和新房间。'
   }else if(panel==='h'){
    const list=Object.fromEntries(homes.map(k=>[k,names[clan][k]]));
    html='<div class="pair building"><label>阵营<select id="gClan">'+selectHTML(teams,clan)+'</select></label><label>建筑<select id="gHouse">'+selectHTML(list,house)+'</select></label></div>'+group(list[house]+' · 独立参数',gKeys);
@@ -294,6 +351,7 @@ const UI51=(()=>{
   }
   root.innerHTML=html;
   side.innerHTML='<div class="overline">草稿预览　/　'+blocks[panel]+'</div>'+top+'<div id="summary51"></div><p>'+hint+'</p>';
+  if(panel==='rate')bindRates(root);
   if(panel==='home'){
    const frame=$('gFrame');
    resize=new ResizeObserver(()=>frame.style.transform='scale('+frame.parentElement.clientWidth/1280+')');
@@ -311,6 +369,7 @@ const UI51=(()=>{
   $('gState').textContent=$('draftState').textContent;
   $('gUndo').disabled=!stack.length;
   $('gReset').disabled=!gKeys.some(k=>dirty.includes(k));
+  if(panel==='rate')return previewRates();
   if(panel==='home')$('gFrame')?.contentWindow?.postMessage({layout51:draft},location.origin);
   const h='h.'+(clan*100+house)+'.';
   const arr=panel==='e'?['e.base','e.cap','e.tower','e.mine','e.jade','e.income']:panel==='h'?gKeys.filter(k=>!k.endsWith('.sight')).slice(0,6):panel==='g'?['g.clan','g.map','g.difficulty','g.magic','g.control','g.speed']:[];
@@ -332,9 +391,13 @@ const UI51=(()=>{
  $('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.page)};
  try{
   const data=JSON.parse(localStorage.getItem(storeKey));if(data&&Number.isSafeInteger(data.parent)){
-   draft=B.validate(data.values);parent=data.parent;edited=true
+   draft=B.asDraft(data.values);parent=data.parent;edited=true
   }
  }catch{notice('旧草稿未能载入，请检查文件格式。')}
  draw(false);const ready=sync(true);
+ function openRates(){
+  if(location.hash==='#rates'){panel='rate';show('global')}
+ }
+ openRates();window.addEventListener('hashchange',openRates);
  return {$,toast,download,sandbox,selectHTML,ready,get live(){return live},get draft(){return {...draft}},get unit(){return id()}}
 })();

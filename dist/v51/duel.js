@@ -31,7 +31,7 @@ function openInternet(code='',error=''){
 function loadNetScript(src){
  return new Promise((ok,fail)=>{
   const script=document.createElement('script');
-  script.src=src+'?v=511';script.onload=ok;script.onerror=()=>{script.remove();fail(Error('联机组件未加载，请刷新后重试。'))};
+  script.src=src+'?v=512';script.onload=ok;script.onerror=()=>{script.remove();fail(Error('联机组件未加载，请刷新后重试。'))};
   document.head.append(script)
  })
 }
